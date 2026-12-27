@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>gap-fs</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 25mm 25mm 40mm; @footnote { margin-top: 5mm; padding-top: 2mm; max-height: 60mm; } } section { break-before: page; } section:first-of-type { break-before: auto; }
+.fn { float: footnote; font-size: 9pt; } table { width: 100%; } td { border: 1px solid #000; } .perpage { counter-reset: footnote; }
+.sym::footnote-call { content: counter(footnote, lower-alpha); } .sym::footnote-marker { content: counter(footnote, lower-alpha) ") "; }
+</style>
+</head>
+<body>
+<section>
+<p>FS-TAB The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<table><tr><td>Call01<span class="fn ">Note01 source</span></td><td>x</td></tr></table></section>
+<section>
+<p>FS-LIST The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<ul><li>Call02<span class="fn ">Note02 source</span></li></ul></section>
+<section>
+<p>FS-HEAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<h2>Call03<span class="fn ">Note03 source</span></h2></section>
+<section>
+<p>FS-FLEX The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="display:flex"><div>Call04<span class="fn ">Note04 source</span></div><div>x</div></div></section>
+<section>
+<p>FS-GRID The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div style="display:grid;grid-template-columns:1fr 1fr"><div>Call05<span class="fn ">Note05 source</span></div><div>x</div></div></section>
+<section>
+<p>FS-BLOCK The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call06<span class="fn"><span style="display:block">Note06 one</span><span style="display:block">Lineb two</span></span></p></section>
+<section>
+<p>FS-LINK The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call07<span class="fn">Note07 <a href="https://example.com/">site</a> <code>code</code> <sup>2</sup></span></p></section>
+<section>
+<p>FS-SYM The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<p>Call08<span class="fn sym">Note08 source</span></p></section>
+<section>
+<p>FS-THEAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<table><thead><tr><th>FHEAD</th></tr></thead><tr><td>FR01</td></tr><tr><td>FR02</td></tr><tr><td>FR03</td></tr><tr><td>FR04</td></tr><tr><td>FR05</td></tr><tr><td>FR06</td></tr><tr><td>FR07</td></tr><tr><td>FR08</td></tr><tr><td>FR09</td></tr><tr><td>FR10</td></tr><tr><td>FR11</td></tr><tr><td>FR12</td></tr><tr><td>FR13</td></tr><tr><td>FR14</td></tr><tr><td>FR15</td></tr><tr><td>FR16</td></tr><tr><td>FR17</td></tr><tr><td>FR18</td></tr><tr><td>FR19</td></tr><tr><td>FR20</td></tr><tr><td>FR21</td></tr><tr><td>FR22</td></tr><tr><td>FR23</td></tr><tr><td>FR24</td></tr><tr><td>FR25</td></tr><tr><td>FR26</td></tr><tr><td>FR27</td></tr><tr><td>FR28</td></tr><tr><td>FR29</td></tr><tr><td>FR30</td></tr><tr><td>FR31</td></tr><tr><td>FR32</td></tr><tr><td>FR33</td></tr><tr><td>FR34</td></tr><tr><td>FR35</td></tr><tr><td>FR36</td></tr><tr><td>FR37</td></tr><tr><td>FR38</td></tr><tr><td>FR39</td></tr><tr><td>FR40</td></tr><tr><td>FR41</td></tr><tr><td>FR42</td></tr><tr><td>FR43</td></tr><tr><td>FR44</td></tr><tr><td>FR45</td></tr><tr><td>FR46</td></tr><tr><td>FR47</td></tr><tr><td>FR48</td></tr><tr><td>FR49</td></tr><tr><td>FR50</td></tr><tr><td>FR51</td></tr><tr><td>FR52</td></tr><tr><td>FR53</td></tr><tr><td>FR54</td></tr><tr><td>FR55</td></tr><tr><td>FR56</td></tr><tr><td>FR57</td></tr><tr><td>FR58</td></tr><tr><td>FR59</td></tr><tr><td>FR60</td></tr><tr><td>FR61</td></tr><tr><td>FR62</td></tr><tr><td>FR63</td></tr><tr><td>FR64</td></tr><tr><td>FR65</td></tr><tr><td>FR66</td></tr><tr><td>FR67</td></tr><tr><td>FR68</td></tr><tr><td>FR69</td></tr></table><p>Call09<span class="fn ">Note09 source</span></p></section>
+</body></html>

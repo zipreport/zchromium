@@ -1,0 +1,12 @@
+{
+ "note": "one wide box",
+ "assert": [
+  {
+   "type": "found_height",
+   "feature": "20pt text keeps its size",
+   "find": "WD-TWO",
+   "regex": "WD-TWO",
+   "min": 7
+  }
+ ]
+}

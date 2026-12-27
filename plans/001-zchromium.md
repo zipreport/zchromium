@@ -62,8 +62,22 @@ Each step ends with its tests passing.
 2. **Safety net.** Chromium's own print tests on an unpatched build and on ours; the paged media tests of
    web-platform-tests; the 113 paged.js documents; the ZWebKitGTK tests that check pages and not internals.
    *Done when* a list of known failures is recorded and every later step is compared with it.
+   *Result, 27 December 2026* (`scripts/test.sh`, baselines in `tests/baseline`):
+
+   | Suite | Chrome 156 | with `FragmentedOofInCb` | prototype |
+   |---|---|---|---|
+   | web-platform-tests, print | 346 of 413 | 338 | 338 |
+   | Blink `printing/` with a reference | 49 of 75 | 40 | 40 |
+   | Our feature checks | 164 of 280 | not run | 184 |
+   | paged.js documents, same number of pages | 85 of 114 | not run | 88 |
+
+   Our code lost no test. Turning on `FragmentedOofInCb`, which our footnotes use, lost 17: fixed boxes, and boxes
+   positioned in a clipped container, which gave 53 pages in place of 2. **Patch 0002 cannot stay as it is.**
+
+   Not done: Blink's tests that compare a text dump, which need Chromium's own test program; the ZWebKitGTK tests.
 3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
-   headers; right-to-left and vertical text; the upstream feature `FragmentedOofInCb` checked for faults.
+   headers; right-to-left and vertical text; without the 17 tests that `FragmentedOofInCb` loses: use it for documents
+   with footnotes only, or repair it, or do without it.
    *Done when* the prototype's tests and a note of three pages pass.
 4. **Running headers.** `string-set` with text, `attr()`, `content()` and more than one name; `string()` with `first`,
    `start`, `last`, `first-except`; inline elements; `position: running()` and `element()`, also with text beside it.
@@ -79,7 +93,7 @@ Each step ends with its tests passing.
 9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
 
 Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need. Rows marked
-**check** or **in Chromium** in `FEATURES.md` get their tests in step 2.
+**in Chromium** in `FEATURES.md` get their tests in step 2.
 
 ## Security updates
 

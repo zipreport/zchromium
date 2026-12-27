@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>gap-ms</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 30mm; }
+.mixrun { position: running(mixrun); }
+@page upper { size: A4; margin: 30mm; @top-left { content: "lowercase"; font-family: Body; font-size: 9pt; text-transform: uppercase; } }
+.pg-upper { page: upper; }
+@page newline { size: A4; margin: 30mm; @top-left { content: "LINEA\A LINEB"; font-family: Body; font-size: 9pt; white-space: pre; } }
+.pg-newline { page: newline; }
+@page spacing { size: A4; margin: 30mm; @top-left { content: "ABCD"; font-family: Body; font-size: 9pt; letter-spacing: 5mm; } }
+.pg-spacing { page: spacing; }
+@page deco { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; text-decoration: underline; text-decoration-color: #c80000; text-decoration-thickness: 1mm; } }
+.pg-deco { page: deco; }
+@page bdb { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; border-bottom: 1mm solid #c80000; } }
+.pg-bdb { page: bdb; }
+@page pad { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; padding-left: 15mm; text-align: left; } }
+.pg-pad { page: pad; }
+@page mar { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; margin-left: 15mm; text-align: left; } }
+.pg-mar { page: mar; }
+@page bgim { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Crect width='40' height='20' fill='%23008c3c'/%3E%3C/svg%3E") no-repeat; background-size: 10mm 10mm; } }
+.pg-bgim { page: bgim; }
+@page opac { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; color: #c80000; opacity: 0; } }
+.pg-opac { page: opac; }
+@page rgba { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; color: rgb(200 0 0 / 100%); font: bold 14pt Body; } }
+.pg-rgba { page: rgba; }
+@page lead { size: A4; margin: 30mm; @top-left { content: counter(page, decimal-leading-zero) "z"; font-family: Body; font-size: 9pt;  } }
+.pg-lead { page: lead; }
+@page uprom { size: A4; margin: 30mm; @top-left { content: "U" counter(page, upper-roman) "z"; font-family: Body; font-size: 9pt;  } }
+.pg-uprom { page: uprom; }
+@page center { size: A4; margin: 30mm; @top-left { content: "LL"; font-family: Body; font-size: 9pt; } @top-center { content: "a center title that is much longer than the boxes beside it are"; font-family: Body; font-size: 9pt; } @top-right { content: "RR"; font-family: Body; font-size: 9pt; } }
+.pg-center { page: center; }
+@page only { size: A4; margin: 30mm; @top-left { content: "a left title that is much longer than a third of the width of this page can hold"; font-family: Body; font-size: 9pt; } }
+.pg-only { page: only; }
+@page none { size: A4; margin: 30mm; @top-left { content: none; } }
+.pg-none { page: none; }
+@page elmix { size: A4; margin: 30mm; @top-left { content: "Pre " element(mixrun); font-family: Body; font-size: 9pt; } }
+.pg-elmix { page: elmix; }
+@page fontinh { size: A4; margin: 30mm; font: bold 20pt Body; @top-left { content: "INHERIT"; } }
+.pg-fontinh { page: fontinh; }
+@page colinh { size: A4; margin: 30mm; color: #c80000; @top-left { content: "INHERIT"; font: bold 20pt Body; } }
+.pg-colinh { page: colinh; }
+@page clinks { size: A4; margin: 30mm; @top-left { content: "SAMPLE words"; font-family: Body; font-size: 9pt; vertical-align: top; line-height: 3; } }
+.pg-clinks { page: clinks; }
+</style>
+</head>
+<body>
+<section class="pg-upper">
+<p>MS-UPPER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-newline">
+<p>MS-NEWLINE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-spacing">
+<p>MS-SPACING The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-deco">
+<p>MS-DECO The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-bdb">
+<p>MS-BDB The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-pad">
+<p>MS-PAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-mar">
+<p>MS-MAR The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-bgim">
+<p>MS-BGIM The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-opac">
+<p>MS-OPAC The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-rgba">
+<p>MS-RGBA The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-lead">
+<p>MS-LEAD The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-uprom">
+<p>MS-UPROM The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-center">
+<p>MS-CENTER The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-only">
+<p>MS-ONLY The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-none">
+<p>MS-NONE The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-elmix">
+<p>MS-ELMIX The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+<div class="mixrun">Mixhead</div></section>
+<section class="pg-fontinh">
+<p>MS-FONTINH The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-colinh">
+<p>MS-COLINH The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+<section class="pg-clinks">
+<p>MS-CLINKS The period closed with steady demand across the regions, and the figures below were checked against the ledger before release. </p>
+</section>
+</body></html>

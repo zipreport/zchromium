@@ -1,0 +1,123 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "table with break-inside: avoid",
+   "find": "TAA",
+   "regex": "TAB"
+  },
+  {
+   "type": "found_text",
+   "feature": "float with break-inside: avoid",
+   "find": "FLA",
+   "regex": "FLB"
+  },
+  {
+   "type": "found_text",
+   "feature": "row group with break-inside: avoid",
+   "find": "TBA",
+   "regex": "TBB"
+  },
+  {
+   "type": "found_text",
+   "feature": "overflow: hidden box with break-inside: avoid",
+   "find": "HIA",
+   "regex": "HIB"
+  },
+  {
+   "type": "all",
+   "feature": "forced break in a positioned box",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "ABA",
+     "regex": "ABB"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "ABB",
+     "regex": "ABB"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "forced break in a float",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "FBA",
+     "regex": "FBB"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "FBB",
+     "regex": "FBB"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "forced break in a block in an inline",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "BIA",
+     "regex": "BIB"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BIB",
+     "regex": "BIB"
+    }
+   ]
+  },
+  {
+   "type": "pairs_on_same_page",
+   "feature": "wrapped flex rows not split",
+   "regex": "WRA(\\d\\d)",
+   "second": "WRB(\\d\\d)",
+   "min": 4
+  },
+  {
+   "type": "found_text",
+   "feature": "table with a page name",
+   "find": "TNX",
+   "regex": "TABNAME"
+  },
+  {
+   "type": "found_word",
+   "feature": "margin at a page break is cut",
+   "find": "MGB",
+   "regex": "MGB",
+   "mm": [
+    20,
+    20,
+    190,
+    40
+   ]
+  },
+  {
+   "type": "found_text",
+   "feature": "heading with break-after: avoid",
+   "find": "HBA",
+   "regex": "HBB"
+  },
+  {
+   "type": "found_text",
+   "feature": "overflow: hidden box longer than a page keeps its text",
+   "find": "CL39",
+   "regex": "CL39"
+  }
+ ]
+}

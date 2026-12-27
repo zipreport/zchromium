@@ -1,0 +1,24 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_color",
+   "feature": "100vh and 100vw fill the page area",
+   "find": "VP",
+   "color": "0050c8",
+   "mm": [
+    26,
+    26,
+    184,
+    271
+   ],
+   "share": 0.97
+  },
+  {
+   "type": "found_text",
+   "feature": "@media (orientation)",
+   "find": "VPB",
+   "regex": "PORTRAIT"
+  }
+ ]
+}

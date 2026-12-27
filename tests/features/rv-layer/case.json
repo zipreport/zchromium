@@ -1,0 +1,29 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "@page in @layer",
+   "find": "LAYER",
+   "regex": "INLAYER"
+  },
+  {
+   "type": "found_text",
+   "feature": "@page in @supports",
+   "find": "LAYER",
+   "regex": "INSUPPORTS"
+  },
+  {
+   "type": "found_word",
+   "feature": "unlayered @page rule wins over a layer",
+   "find": "LAYER",
+   "regex": "LAYER",
+   "mm": [
+    19,
+    0,
+    28,
+    297
+   ]
+  }
+ ]
+}

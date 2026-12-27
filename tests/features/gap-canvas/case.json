@@ -1,0 +1,31 @@
+{
+ "note": "The background of the root element covers the page.",
+ "assert": [
+  {
+   "type": "found_color",
+   "feature": "root background covers the page margins",
+   "find": "CV-ONE",
+   "color": "0050c8",
+   "mm": [
+    2,
+    2,
+    20,
+    20
+   ],
+   "share": 0.9
+  },
+  {
+   "type": "found_color",
+   "feature": "root background covers the content area to its end",
+   "find": "CV-ONE",
+   "color": "0050c8",
+   "mm": [
+    60,
+    200,
+    120,
+    260
+   ],
+   "share": 0.9
+  }
+ ]
+}

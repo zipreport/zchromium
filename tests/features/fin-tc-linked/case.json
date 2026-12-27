@@ -1,0 +1,11 @@
+{
+ "note": "tc",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "number",
+   "find": "TC-ONE",
+   "regex": "p\\. ?2\\."
+  }
+ ]
+}

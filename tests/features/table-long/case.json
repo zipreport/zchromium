@@ -1,0 +1,15 @@
+{
+ "note": "",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "min": 70,
+   "max": 130
+  },
+  {
+   "type": "header_on_every_page",
+   "from": 1,
+   "regex": "Reference\\s+Item\\s+Count\\s+Value"
+  }
+ ]
+}

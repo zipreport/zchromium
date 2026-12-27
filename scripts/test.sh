@@ -1,0 +1,22 @@
+#!/bin/sh
+# Prints all test suites with one browser and compares the results with tests/baseline/<name>.
+#   scripts/test.sh BROWSER WEB_TESTS PAGEDJS OUT [BASELINE]
+# WEB_TESTS: third_party/blink/web_tests of the Chromium checkout. PAGEDJS: a paged.js checkout with dist/.
+# CHROME: an unpatched Chrome of the same version, to compare with paged.js itself (optional).
+# FEATURES: Blink features to turn on. JOBS: browsers for each suite (default 2).
+# Needs Go and poppler-utils. Do not run it beside a build: slow pages end in timeouts.
+set -eu
+browser=$1 web=$2 pagedjs=$3 out=$4 base=${5:-}
+here=$(cd "$(dirname "$0")/.." && pwd); mkdir -p "$out"; out=$(cd "$out" && pwd)
+(cd "$here/tests/print" && CGO_ENABLED=0 go build -buildvcs=false -o "$out/print" .)
+run() { "$out/print" run -browser "$browser" -features "${FEATURES:-}" -j "${JOBS:-2}" "$@"; }
+run -suite wpt -root "$web/external/wpt" -out "$out/wpt" &
+run -suite blink -root "$web" -out "$out/blink" &
+run -suite pagedjs-plain -root "$pagedjs" -out "$out/pagedjs" &
+[ -z "${CHROME:-}" ] || "$out/print" run -browser "$CHROME" -suite pagedjs -root "$pagedjs" -out "$out/pagedjs-reference" &
+wait
+[ -z "${CHROME:-}" ] || echo "paged.js: $("$out/print" words "$out/pagedjs-reference" "$out/pagedjs" | tail -n 1)"
+echo "wpt:      $("$out/print" check -suite wpt -root "$web/external/wpt" -out "$out/wpt")"
+echo "blink:    $("$out/print" check -suite blink -root "$web" -out "$out/blink")"
+echo "features: $("$out/print" features -browser "$browser" -features "${FEATURES:-}" -j "${JOBS:-2}" -root "$here/tests/features" -out "$out/features" | tail -n 1)"
+[ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"

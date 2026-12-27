@@ -1,0 +1,11 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "quotes in a margin box",
+   "find": "QUOTE",
+   "regex": "<\\s*QUOTED\\s*>"
+  }
+ ]
+}

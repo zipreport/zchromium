@@ -1,0 +1,1 @@
+a::after { content: "p. " target-counter(attr(href), page) "."; }

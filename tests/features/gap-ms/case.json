@@ -1,0 +1,194 @@
+{
+ "note": "Styles of page margin boxes.",
+ "assert": [
+  {
+   "type": "found_word",
+   "feature": "margin box: text-transform",
+   "find": "MS-UPPER\\b",
+   "regex": "LOWERCASE",
+   "mm": [
+    30,
+    0,
+    180,
+    30
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "margin box: line break with \\A",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "MS-NEWLINE\\b",
+     "regex": "LINEA\\s*\\n(.*\\n)*?\\s*LINEB"
+    }
+   ]
+  },
+  {
+   "type": "found_text",
+   "feature": "margin box: letter-spacing",
+   "find": "MS-SPACING\\b",
+   "regex": "A\\s+B\\s+C\\s+D"
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: text-decoration",
+   "find": "MS-DECO\\b",
+   "color": "c80000",
+   "mm": [
+    28,
+    0,
+    100,
+    30
+   ],
+   "share": 0.003
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: border on one side",
+   "find": "MS-BDB\\b",
+   "color": "c80000",
+   "mm": [
+    28,
+    0,
+    82,
+    32
+   ],
+   "share": 0.005
+  },
+  {
+   "type": "found_word",
+   "feature": "margin box: padding",
+   "find": "MS-PAD\\b",
+   "regex": "SAMPLE",
+   "mm": [
+    44,
+    0,
+    80,
+    30
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "margin box: margin",
+   "find": "MS-MAR\\b",
+   "regex": "SAMPLE",
+   "mm": [
+    44,
+    0,
+    80,
+    30
+   ]
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: background image",
+   "find": "MS-BGIM\\b",
+   "color": "008c3c",
+   "mm": [
+    28,
+    0,
+    82,
+    30
+   ],
+   "share": 0.01
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: opacity",
+   "not": true,
+   "find": "MS-OPAC\\b",
+   "color": "c80000",
+   "mm": [
+    28,
+    0,
+    82,
+    30
+   ],
+   "share": 0.0004
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: modern colour syntax",
+   "find": "MS-RGBA\\b",
+   "color": "c80000",
+   "mm": [
+    28,
+    0,
+    110,
+    30
+   ],
+   "share": 0.005
+  },
+  {
+   "type": "found_text",
+   "feature": "margin box: counter style decimal-leading-zero",
+   "find": "MS-LEAD\\b",
+   "regex": "\\b1[0-9]z|0\\dz"
+  },
+  {
+   "type": "found_text",
+   "feature": "margin box: counter style upper-roman",
+   "find": "MS-UPROM\\b",
+   "regex": "U[IVX]+z"
+  },
+  {
+   "type": "found_text",
+   "feature": "margin box: a long centre box takes the free width",
+   "find": "MS-CENTER\\b",
+   "regex": "a center title that is much longer than the boxes beside it are"
+  },
+  {
+   "type": "found_text",
+   "feature": "margin box: a lone box takes the full width",
+   "find": "MS-ONLY\\b",
+   "regex": "a left title that is much longer than a third of the width of this page can hold"
+  },
+  {
+   "type": "found_word",
+   "feature": "margin box: content none",
+   "not": true,
+   "find": "MS-NONE\\b",
+   "regex": "SAMPLE",
+   "mm": [
+    30,
+    0,
+    180,
+    30
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "margin box: text and element()",
+   "find": "MS-ELMIX\\b",
+   "regex": "Pre",
+   "mm": [
+    30,
+    0,
+    180,
+    30
+   ]
+  },
+  {
+   "type": "found_height",
+   "feature": "margin box: inherits font from @page",
+   "find": "MS-FONTINH\\b",
+   "regex": "INHERIT",
+   "min": 6
+  },
+  {
+   "type": "found_color",
+   "feature": "margin box: inherits colour from @page",
+   "find": "MS-COLINH\\b",
+   "color": "c80000",
+   "mm": [
+    28,
+    0,
+    110,
+    30
+   ],
+   "share": 0.005
+  }
+ ]
+}

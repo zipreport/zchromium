@@ -1,0 +1,11 @@
+{
+ "note": "cover",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "next",
+   "find": "CV-NEXT",
+   "regex": "CV-NEXT"
+  }
+ ]
+}

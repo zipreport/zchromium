@@ -9,9 +9,8 @@ features, and from the source of paged.js.
 - **in Chromium**: our check passed on unpatched Chromium. It needs a test here, no code.
 - **prototype**: works, with limits. Not finished.
 - **to do**: has to be written.
-- **check**: not compared yet; it may already work.
 
-99 features: 53 in Chromium, 36 to do, 7 check, 3 prototype. A feature that both lack, such as `leader()`, is not
+99 features: 58 in Chromium, 36 to do, 5 prototype. A feature that both lack, such as `leader()`, is not
 required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -47,7 +46,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `page: name` starts a new page | both | in Chromium |
 | `@page name:left`, `name:right` | both | in Chromium |
 | `@page name:first`: first page of the group | paged.js | to do |
-| `@page` cascade: a rule only overrides what it declares | ZWebKitGTK | check |
+| `@page` cascade: a rule only overrides what it declares | ZWebKitGTK | in Chromium |
 
 ### Margin boxes
 
@@ -64,10 +63,10 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Width shared as in the specification | paged.js | to do |
 | `\A` line break, quotes | paged.js | in Chromium |
 | Counter styles | both | in Chromium |
-| `content: "text" / "alt"` | ZWebKitGTK | check |
-| `var(--x, fallback)` in `content` | ZWebKitGTK | check |
-| `min-width`, `max-width`, `min-height`, `max-height` | ZWebKitGTK | check |
-| Long text wraps inside the box | ZWebKitGTK | check |
+| `content: "text" / "alt"` | ZWebKitGTK | in Chromium |
+| `var(--x, fallback)` in `content` | ZWebKitGTK | in Chromium |
+| `min-width`, `max-width`, `min-height`, `max-height` | ZWebKitGTK | in Chromium |
+| Long text wraps inside the box | ZWebKitGTK | in Chromium |
 
 ### Running headers
 
@@ -142,8 +141,8 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Numbers that start again on each page (`@page { counter-reset: footnote }`) | paged.js | to do |
 | `counter-reset: footnote N` in the document | ZWebKitGTK | to do |
 | `footnote-policy: auto`, `line`, `block` | both | to do |
-| Bold, images and insets in notes | both | check |
-| Right-to-left and mixed text in notes | ZWebKitGTK | check |
+| Bold, images and insets in notes | both | prototype |
+| Right-to-left and mixed text in notes | ZWebKitGTK | prototype |
 | Continued notes keep their style; no limit on the number of parts | ZWebKitGTK | to do |
 | A note never prints over a margin box, and no text of it is lost | ZWebKitGTK | to do |
 

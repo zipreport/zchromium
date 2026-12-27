@@ -1,0 +1,84 @@
+{
+ "note": "Page selectors and counters.",
+ "assert": [
+  {
+   "type": "all",
+   "feature": "@page in @media print",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "SC-ONE",
+     "regex": "inmedia"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "SC-ONE",
+     "regex": "inscreen"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "named page with :left and :right",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "SC-CHAPA|SC-CHAPEND",
+     "regex": "chapright|chapleft"
+    }
+   ]
+  },
+  {
+   "type": "found_text",
+   "feature": ":nth(odd)",
+   "find": "SC-ONE",
+   "regex": "oddnth"
+  },
+  {
+   "type": "found_text",
+   "feature": ":first:right",
+   "find": "SC-ONE",
+   "regex": "firstright"
+  },
+  {
+   "type": "found_text",
+   "feature": "counter(page) in the text",
+   "find": "SC-TWO",
+   "regex": "BODY\\s*PG2\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "counter(pages) in the text",
+   "find": "SC-TWO",
+   "regex": "ALL\\s*TOT[5-9]\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "counter-increment of page in @page",
+   "find": "SC-UP",
+   "regex": "P1\\d\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "list numbers go on on the next page",
+   "find": "LI69",
+   "regex": "LXIX\\.?\\s*LI69"
+  },
+  {
+   "type": "found_text",
+   "feature": "heading counters go on on the next page",
+   "find": "HEADB",
+   "regex": "2\\. HEADB"
+  },
+  {
+   "type": "found_text",
+   "feature": "@counter-style",
+   "find": "cust",
+   "regex": "Q\\s*cust"
+  }
+ ]
+}

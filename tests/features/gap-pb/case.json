@@ -1,0 +1,70 @@
+{
+ "note": "The page box: background, border, padding.",
+ "assert": [
+  {
+   "type": "found_color",
+   "feature": "@page background colour in the margins",
+   "find": "PB-BG\\b",
+   "color": "0050c8",
+   "mm": [
+    2,
+    2,
+    20,
+    20
+   ],
+   "share": 0.9
+  },
+  {
+   "type": "found_color",
+   "feature": "@page background image",
+   "find": "PB-BGI\\b",
+   "color": "008c3c",
+   "mm": [
+    2,
+    2,
+    20,
+    20
+   ],
+   "share": 0.9
+  },
+  {
+   "type": "found_color",
+   "feature": "@page border",
+   "find": "PB-BD\\b",
+   "color": "c80000",
+   "mm": [
+    25,
+    25,
+    185,
+    35
+   ],
+   "share": 0.03
+  },
+  {
+   "type": "found_word",
+   "feature": "@page padding",
+   "find": "PB-PD\\b",
+   "regex": "PB-PD",
+   "mm": [
+    58,
+    25,
+    110,
+    50
+   ]
+  },
+  {
+   "type": "found_color",
+   "feature": "no leftover background",
+   "not": true,
+   "find": "PB-PLAIN\\b",
+   "color": "0050c8",
+   "mm": [
+    2,
+    2,
+    20,
+    20
+   ],
+   "share": 0.01
+  }
+ ]
+}

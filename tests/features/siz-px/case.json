@@ -1,0 +1,11 @@
+{
+ "note": "sizes",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "x",
+   "find": "SZ-ONE",
+   "regex": "SZ-ONE"
+  }
+ ]
+}

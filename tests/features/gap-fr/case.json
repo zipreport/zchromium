@@ -1,0 +1,189 @@
+{
+ "note": "Breaks in flex, grid, tables, floats, images.",
+ "assert": [
+  {
+   "type": "pairs_on_same_page",
+   "feature": "flex column items not split",
+   "regex": "FCA(\\d\\d)",
+   "second": "FCZ(\\d\\d)",
+   "min": 6
+  },
+  {
+   "type": "pairs_on_same_page",
+   "feature": "blocks in flex row items not split",
+   "regex": "FBA(\\d\\d)",
+   "second": "FBZ(\\d\\d)",
+   "min": 5
+  },
+  {
+   "type": "all",
+   "feature": "break-before in grid",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "GBONE",
+     "regex": "GBTWO"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "GBTWO",
+     "regex": "GBTWO"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "break-before in flex",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "FBONE",
+     "regex": "FBTWO"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "FBTWO",
+     "regex": "FBTWO"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "break-before on a table row",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "TBONE",
+     "regex": "TBTWO"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "TBTWO",
+     "regex": "TBTWO"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "break-before on a list item",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "LBONE",
+     "regex": "LBTWO"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "LBTWO",
+     "regex": "LBTWO"
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "a float moves to the next page",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "FR-FLOAT",
+     "regex": "FLTOP"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "FLTOP",
+     "regex": "FLTOP"
+    }
+   ]
+  },
+  {
+   "type": "pairs_on_same_page",
+   "feature": "rows joined by rowspan not split",
+   "regex": "RSA(\\d\\d)",
+   "second": "RSB(\\d\\d)",
+   "min": 8
+  },
+  {
+   "type": "found_color",
+   "feature": "an image moves whole to the next page",
+   "find": "IMGAFTER",
+   "color": "008c3c",
+   "mm": [
+    15,
+    16,
+    72,
+    50
+   ],
+   "share": 0.8
+  },
+  {
+   "type": "found_text",
+   "feature": "inline-block not split",
+   "find": "IBTOP",
+   "regex": "IBEND"
+  },
+  {
+   "type": "found_text",
+   "feature": "table header repeated in a grid",
+   "find": "GR59",
+   "regex": "GHEAD"
+  },
+  {
+   "type": "found_text",
+   "feature": "break-inside: avoid-page",
+   "find": "APTOP",
+   "regex": "APEND"
+  },
+  {
+   "type": "all",
+   "feature": "break-after: always",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "not": true,
+     "find": "ALONE",
+     "regex": "ALTWO"
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "ALTWO",
+     "regex": "ALTWO"
+    }
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "break-before: column",
+   "find": "CBONE",
+   "regex": "CBTWO",
+   "mm": [
+    75,
+    30,
+    140,
+    200
+   ]
+  },
+  {
+   "type": "found_text",
+   "feature": "caption stays with its table",
+   "find": "CAPTION",
+   "regex": "CAPROW"
+  }
+ ]
+}

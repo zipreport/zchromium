@@ -1,0 +1,14 @@
+{
+ "note": "Paper by name and orientation, chosen by the page name of body. The request asks for the same paper.",
+ "assert": [
+  {
+   "type": "found_size",
+   "feature": "size: letter landscape, by the page name of body",
+   "find": "SN-ONE",
+   "mm": [
+    279.4,
+    215.9
+   ]
+  }
+ ]
+}

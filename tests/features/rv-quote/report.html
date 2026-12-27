@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>rv-quote</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 30mm; @top-left { content: open-quote 'QUOTED' close-quote; font-family: Body; font-size: 9pt; } @bottom-left { content: attr(data-x) 'AFTERATTR'; font-family: Body; font-size: 9pt; } } html { quotes: '<' '>'; }</style>
+</head>
+<body>
+<p>QUOTE</p></body></html>

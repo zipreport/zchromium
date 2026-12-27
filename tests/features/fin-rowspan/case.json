@@ -1,0 +1,11 @@
+{
+ "note": "rowspan",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "x",
+   "find": "RW-ONE",
+   "regex": "RW-ONE"
+  }
+ ]
+}

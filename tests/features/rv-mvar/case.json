@@ -1,0 +1,29 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_word",
+   "feature": "@page margin with var()",
+   "find": "MVAR",
+   "regex": "MVAR",
+   "mm": [
+    59,
+    0,
+    90,
+    297
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "@page margin with rem",
+   "find": "MVAR",
+   "regex": "MVAR",
+   "mm": [
+    0,
+    59,
+    210,
+    80
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>rv-strs</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 30mm; @top-left { content: '1' string(aa) '/' string(bb) '.'; font-family: Body; font-size: 9pt; } @top-right { content: '2' string(cc) '.'; font-family: Body; font-size: 9pt; } @bottom-left { content: '3' string(dd) '.'; font-family: Body; font-size: 9pt; } @bottom-right { content: '4' string(ee) '.'; font-family: Body; font-size: 9pt; } }
+.a { string-set: aa content(text), bb content(text); } .c { string-set: cc attr(data-t); } .d { string-set: dd content(before); } .d::before { content: 'BEF'; } .e { string-set: ee content(first-letter); }</style>
+</head>
+<body>
+<p>STRS</p><h2 class="a">Alpha</h2><h2 class="c" data-t="Attrval">x</h2><h2 class="d">Delta</h2><h2 class="e">Echo</h2></body></html>

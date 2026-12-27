@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>gap-output</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0 0 3mm; }
+h1 { font-size: 16pt; margin: 0 0 4mm; }
+@page { size: A4; margin: 20mm; }
+</style>
+</head>
+<body>
+<h1 id="top">Heading one</h1><p>PDFOUT <a href="#sec">inner</a> <a href="https://example.com/a?b=1">outer</a> office affinity é ­</p>
+<form><input value="typed"><textarea>area</textarea><select><option>pick</option></select><input type="checkbox" checked><progress value=".5"></progress></form>
+<canvas id="c" width="200" height="80"></canvas><svg width="60" height="60"><defs><filter id="f"><feGaussianBlur stdDeviation="3"/></filter></defs><circle cx="30" cy="30" r="20" fill="#c80000" filter="url(#f)"/></svg>
+<div style="width:40mm;height:12mm;background:linear-gradient(90deg,#c80000,#0050c8);box-shadow:0 0 4mm #000"></div>
+<iframe srcdoc="<p>IFRAMETEXT</p>" width="200" height="60"></iframe><math><mfrac><mi>MATHA</mi><mn>2</mn></mfrac></math>
+<details><summary>SUMTEXT</summary>HIDDENTEXT</details><img src="missing.png" alt="ALTTEXT"><p style="filter:drop-shadow(0 0 1mm red)">FILTEREDTEXT</p><p style="opacity:.5">OPACTEXT</p><p style="mix-blend-mode:multiply">BLENDTEXT</p>
+<p style="transform:rotate(5deg)">ROTTEXT</p><p style="background:linear-gradient(red,blue);-webkit-background-clip:text;color:transparent">CLIPTEXT</p><p style="text-shadow:0 0 2mm red">SHADOWTEXT</p>
+<h2 id="sec" style="break-before:page">Heading two</h2><p>end</p>
+<script>const x=c.getContext("2d");x.fillStyle="#008c3c";x.fillRect(0,0,200,80);x.fillStyle="#fff";x.font="20px Body";x.fillText("canvas",20,40)</script></body></html>

@@ -1,0 +1,35 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "string-set: content(text)",
+   "find": "STRS",
+   "regex": "1Alpha/"
+  },
+  {
+   "type": "found_text",
+   "feature": "string-set: two names",
+   "find": "STRS",
+   "regex": "/Alpha\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "string-set: attr()",
+   "find": "STRS",
+   "regex": "2Attrval\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "string-set: content(before)",
+   "find": "STRS",
+   "regex": "3BEF\\."
+  },
+  {
+   "type": "found_text",
+   "feature": "string-set: content(first-letter)",
+   "find": "STRS",
+   "regex": "4E\\."
+  }
+ ]
+}

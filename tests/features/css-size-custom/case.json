@@ -1,0 +1,41 @@
+{
+ "note": "One custom paper size and four different margins. zipreport-server fits the page to the requested paper.",
+ "assert": [
+  {
+   "type": "found_size",
+   "feature": "size: two lengths",
+   "find": "SC-ONE",
+   "mm": [
+    180,
+    250
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "margin: four sides",
+   "all": [
+    {
+     "type": "found_size",
+     "feature": "",
+     "find": "SC-ONE",
+     "mm": [
+      180,
+      250
+     ]
+    },
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "SC-ONE",
+     "regex": "^SC-ONE$",
+     "mm": [
+      30,
+      20,
+      60,
+      26
+     ]
+    }
+   ]
+  }
+ ]
+}

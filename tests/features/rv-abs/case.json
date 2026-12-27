@@ -1,0 +1,11 @@
+{
+ "note": "only a positioned box",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "document with only positioned content",
+   "find": "ONLYABS",
+   "regex": "ONLYABS"
+  }
+ ]
+}

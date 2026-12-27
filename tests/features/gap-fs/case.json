@@ -1,0 +1,113 @@
+{
+ "note": "Footnotes in tables, lists, headings, flex, grid.",
+ "assert": [
+  {
+   "type": "all",
+   "feature": "footnote in a table cell",
+   "all": [
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "Call01",
+     "regex": "Note01",
+     "mm": [
+      20,
+      200,
+      200,
+      297
+     ]
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "footnote in a list item",
+   "all": [
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "Call02",
+     "regex": "Note02",
+     "mm": [
+      20,
+      200,
+      200,
+      297
+     ]
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "footnote in a heading",
+   "all": [
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "Call03",
+     "regex": "Note03",
+     "mm": [
+      20,
+      200,
+      200,
+      297
+     ]
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "footnote in a flex item",
+   "all": [
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "Call04",
+     "regex": "Note04",
+     "mm": [
+      20,
+      200,
+      200,
+      297
+     ]
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "footnote in a grid item",
+   "all": [
+    {
+     "type": "found_word",
+     "feature": "",
+     "find": "Call05",
+     "regex": "Note05",
+     "mm": [
+      20,
+      200,
+      200,
+      297
+     ]
+    }
+   ]
+  },
+  {
+   "type": "found_text",
+   "feature": "a note of two blocks keeps two lines",
+   "find": "Call06",
+   "regex": "Note06 one\\s*\\n(.*\\n)*?\\s*Lineb"
+  },
+  {
+   "type": "found_text",
+   "feature": "call with a counter style",
+   "find": "FS-SYM",
+   "regex": "Call08\\s*[a-z]\\b"
+  },
+  {
+   "type": "found_text",
+   "feature": "table header repeated in a document with footnotes",
+   "find": "FR69",
+   "regex": "FHEAD"
+  }
+ ]
+}

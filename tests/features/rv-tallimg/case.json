@@ -1,0 +1,18 @@
+{
+ "note": "image taller than a page",
+ "assert": [
+  {
+   "type": "found_color",
+   "feature": "an image higher than a page goes on on the next page",
+   "find": "TIEND",
+   "color": "008c3c",
+   "mm": [
+    26,
+    30,
+    120,
+    100
+   ],
+   "share": 0.9
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "footnote numbers start again on each page",
+   "find": "FNQ",
+   "regex": "1\\.? *Noteb"
+  }
+ ]
+}

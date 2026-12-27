@@ -1,0 +1,11 @@
+{
+ "note": "form and alt",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "x",
+   "find": "FO-ONE",
+   "regex": "FO-ONE"
+  }
+ ]
+}

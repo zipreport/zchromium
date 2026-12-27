@@ -1,0 +1,10 @@
+{"note": "Features of ZWebKitGTK that the other cases leave out.", "assert": [
+ {"type": "found_text", "feature": "content with alternative text prints the text", "find": "ZM-ONE", "regex": "ALTBASE"},
+ {"type": "found_text", "feature": "the alternative text is not printed", "find": "ZM-ONE", "regex": "altword", "not": true},
+ {"type": "found_text", "feature": "var() with a fallback in content", "find": "ZM-ONE", "regex": "FALLBACK"},
+ {"type": "found_word", "feature": "long text wraps inside its margin box", "find": "ZM-ONE", "regex": "wraplast", "mm": [24, 270, 66, 296]},
+ {"type": "found_word", "feature": "max-width of a margin box", "find": "ZM-ONE", "regex": "MAXEND", "mm": [159, 274, 186, 296]},
+ {"type": "found_word", "feature": "bold text in a note", "find": "ZM-ONE", "regex": "Boldword", "mm": [25, 240, 185, 268]},
+ {"type": "found_word", "feature": "inset in a note", "find": "ZM-ONE", "regex": "Insetword", "mm": [75, 240, 185, 268]},
+ {"type": "found_color", "feature": "image in a note", "find": "ZM-ONE", "color": "008c3c", "mm": [25, 240, 185, 268], "share": 0.008}
+]}

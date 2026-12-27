@@ -1,0 +1,89 @@
+{
+ "note": "What goes into the PDF file.",
+ "assert": [
+  {
+   "type": "found_text",
+   "feature": "IFRAMETEXT stays text",
+   "find": "PDFOUT",
+   "regex": "IFRAMETEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "MATHA stays text",
+   "find": "PDFOUT",
+   "regex": "MATHA"
+  },
+  {
+   "type": "found_text",
+   "feature": "SUMTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "SUMTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "ALTTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "ALTTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "FILTEREDTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "FILTEREDTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "OPACTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "OPACTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "BLENDTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "BLENDTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "ROTTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "ROTTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "CLIPTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "CLIPTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "SHADOWTEXT stays text",
+   "find": "PDFOUT",
+   "regex": "SHADOWTEXT"
+  },
+  {
+   "type": "found_text",
+   "feature": "typed stays text",
+   "find": "PDFOUT",
+   "regex": "typed"
+  },
+  {
+   "type": "found_text",
+   "feature": "area stays text",
+   "find": "PDFOUT",
+   "regex": "area"
+  },
+  {
+   "type": "found_text",
+   "feature": "pick stays text",
+   "find": "PDFOUT",
+   "regex": "pick"
+  },
+  {
+   "type": "found_text",
+   "feature": "office affinity stays text",
+   "find": "PDFOUT",
+   "regex": "office affinity"
+  }
+ ]
+}

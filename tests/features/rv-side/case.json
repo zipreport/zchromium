@@ -1,0 +1,55 @@
+{
+ "note": "review probe",
+ "assert": [
+  {
+   "type": "found_height",
+   "feature": "side box text is horizontal",
+   "find": "SIDE",
+   "regex": "SIDEWORD",
+   "max": 8
+  },
+  {
+   "type": "found_height",
+   "feature": "right side box text is horizontal",
+   "find": "SIDE",
+   "regex": "RIGHTTOP",
+   "max": 8
+  },
+  {
+   "type": "found_word",
+   "feature": "default alignment: top-left",
+   "find": "SIDE",
+   "regex": "DL",
+   "mm": [
+    38,
+    15,
+    50,
+    30
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "default alignment: top-right",
+   "find": "SIDE",
+   "regex": "DR",
+   "mm": [
+    160,
+    15,
+    172,
+    30
+   ]
+  },
+  {
+   "type": "found_word",
+   "feature": "default alignment: bottom-center",
+   "find": "SIDE",
+   "regex": "DC",
+   "mm": [
+    98,
+    265,
+    112,
+    285
+   ]
+  }
+ ]
+}
