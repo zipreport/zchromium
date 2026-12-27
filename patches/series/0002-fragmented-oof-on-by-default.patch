@@ -1,0 +1,10 @@
+diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
+--- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
++++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
+@@ -3350,5 +3350,6 @@
+       // children of their actual containing block - ALSO when inside block
+       // fragmentation, such as multicol. See crbug.com/40267498
+       name: "FragmentedOofInCb",
++      status: "stable",
+     },
+     {

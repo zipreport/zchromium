@@ -1,0 +1,106 @@
+# 001: zchromium, a Chromium that prints paged media, used through rod
+
+- **Type**: new project. **Status**: IN PROGRESS, step 1
+- **Planned at**: Chromium 156.0.8078.47, rod v0.116.2, 2026-12-27
+- **Follows from**: the engine study. The Chromium prototype passed; ZWebKitGTK layout work is paused.
+
+## Goal
+
+A report made for Chromium + paged.js prints the same from plain Chromium, without the polyfill, from a Go program
+that already uses rod.
+
+Two products:
+
+1. **zchromium**: `headless_shell` with a patch series for paged media. Same command line, same DevTools protocol.
+2. **a Go package for rod**: finds or downloads zchromium, starts it, prints. rod itself is not changed or forked.
+
+## What is known
+
+Measured in the engine study with the prototype, on 4 CPUs and 8 GB:
+
+| | |
+|---|---|
+| Unmodified rod v0.116.2 | starts the prototype and prints. Footnotes, running headers, 442 pages: right |
+| Page sizes, margins and orientation per page | work in Chromium without a patch |
+| Footnotes in text, lists, tables, grids, columns | work in the prototype |
+| A note longer than a page | fails, prints over the text |
+| Speed | 442 pages with 182 notes: 1.0 s through rod, browser already running |
+| Full build / one layout file / a new CSS property | 4 h 33 min / 20 s / 86 min |
+| Patch moved from 156 to 157 | 23 files, no merge conflicts. 157 not built |
+
+## Decisions
+
+1. **Patch series, not a copy of the Chromium repository.** One repository with a pinned Chromium tag, numbered
+   patches, build scripts and tests, as ZWebKitGTK does. The checkout is about 30 GB and stays on the build machine.
+2. **No change to the DevTools protocol.** All features are CSS. Any driver works: rod, chromedp, Puppeteer.
+3. **One runtime feature, `ZPagedMedia`, on by default in our build.** Off, pages print as in upstream. It also turns
+   on `FragmentedOofInCb`, the unfinished Chromium feature that footnotes need.
+4. **New code in new files where possible**, with small hooks in Chromium's files. This keeps version changes cheap.
+5. **CSS names follow the specifications**, and behave as in paged.js where the specification is open.
+
+## Go package
+
+```go
+l := zchromium.NewLauncher()          // *launcher.Launcher with Bin set; every rod option still works
+b := rod.New().ControlURL(l.MustLaunch())
+r, err := zchromium.PDF(page, opts)   // waits for fonts and images, uses the CSS page size, prints
+```
+
+- Download by version with a SHA-256 in the source, into rod's cache folder; or `ZCHROMIUM_BIN`.
+- `Supported(page)` asks `CSS.supports("float", "footnote")`, so a program can fall back to paged.js.
+- zipreport-server can use it by changing the browser path. It needs no new code for that.
+
+## Steps
+
+Each step ends with its tests passing.
+
+1. **Repository and build.** Pinned tag, patches applied by script, build in a container, release settings.
+   Measure: build time, size of the package, start time. *Done when* a clean machine builds a package that rod starts.
+2. **Safety net.** Chromium's own print tests on an unpatched build and on ours; the paged media tests of
+   web-platform-tests; the 113 paged.js documents; the ZWebKitGTK tests that check pages and not internals.
+   *Done when* a list of known failures is recorded and every later step is compared with it.
+3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
+   headers; right-to-left and vertical text; the upstream feature `FragmentedOofInCb` checked for faults.
+   *Done when* the prototype's tests and a note of three pages pass.
+4. **Named strings.** `string-set` with text, `attr()`, `counter()` and `content()`; `string()` with `first`, `start`,
+   `last`, `first-except`; inline elements.
+5. **`position: running()` and `element()`.**
+6. **`target-counter()` and `target-text()`.** Page numbers need a second layout pass; Chromium has one for the total
+   page count.
+7. **What is left of zwebkitgtk #66.** First check each item on unpatched Chromium. Many are WebKit gaps that Chromium
+   does not have.
+8. **Go package**, with the example reports printed both ways: paged.js and zchromium.
+9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
+
+Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need.
+
+## Security updates
+
+The browser renders customers' HTML, so an old Chromium is not acceptable.
+
+- Follow the stable channel: each security release is a new tag, patches applied, tests, build. A new major version
+  about every four to eight weeks.
+- A script checks for new tags and tries the patches, so a conflict is known the same day.
+- **Stop rule**: when we cannot keep up with security releases, the project ends and reports go back to Chromium +
+  paged.js. `Supported()` keeps that way open.
+
+## Risks
+
+| Risk | What we do |
+|---|---|
+| `FragmentedOofInCb` is unfinished; upstream may change or drop it | step 2 tests it alone; step 3 decides if we carry it |
+| 4.5 hours per full build on a small machine | step 1 measures a larger one and a compiler cache |
+| Release settings can need more than 8 GB to link | measured in step 1 |
+| Patents and codecs | build without proprietary codecs |
+| The name: "Chromium" and its logo belong to Google | ask before a public release |
+
+## Not in this plan
+
+A Go library that runs Chromium in the same process; Windows, macOS and ARM; the script API of paged.js; pyzwebkitgtk
+and ZWebKitGTK, which stay as they are.
+
+## Questions
+
+1. Where does the repository live, and is it private at first?
+2. Which machine builds it? The present one is a throwaway.
+3. Linux x86-64 only for now?

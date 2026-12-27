@@ -1,0 +1,16 @@
+# Release settings for headless_shell, Linux x86-64.
+is_official_build = true
+is_debug = false
+is_component_build = false
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+proprietary_codecs = false
+ffmpeg_branding = "Chromium"
+use_remoteexec = false
+use_siso = false
+treat_warnings_as_errors = false
+# Off to build in 8 GB of memory. They cost speed and hardening: see README.
+use_thin_lto = false
+is_cfi = false
+chrome_pgo_phase = 0
