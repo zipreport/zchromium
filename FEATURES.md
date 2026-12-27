@@ -1,0 +1,200 @@
+# Features zchromium must have
+
+The rule: **everything paged.js 0.4.3 does, and everything ZWebKitGTK does.** A template made for either prints the
+same in zchromium, without the polyfill.
+
+Taken from the comparison of ZWebKitGTK, Chromium 156 and paged.js of 26 December 2026, from the list of ZWebKitGTK
+features, and from the source of paged.js.
+
+- **in Chromium**: our check passed on unpatched Chromium. It needs a test here, no code.
+- **prototype**: works, with limits. Not finished.
+- **to do**: has to be written.
+- **check**: not compared yet; it may already work.
+
+99 features: 53 in Chromium, 36 to do, 7 check, 3 prototype. A feature that both lack, such as `leader()`, is not
+required.
+
+A state changes to **done** only when a test in this repository prints it and checks the PDF.
+
+### Page size and page rules
+
+| Feature | From | State |
+|---|---|---|
+| `@page` `size`: named sizes, two lengths, `landscape` | both | in Chromium |
+| `@page` margins, one set for the document | both | in Chromium |
+| Sizes in the PDF are the CSS sizes | paged.js | in Chromium |
+| Margins of `:first`, `:left`, `:right` and named pages | paged.js | in Chromium |
+| `rem` in `@page` margins | paged.js | in Chromium |
+| `@page` in `@media print` and `@supports` | both | in Chromium |
+| `@page` in `@layer` | both | in Chromium |
+| `@page` `width`, `height`, `margin: auto` | check paged.js first | in Chromium |
+| `100vw`, `100vh`: the page area | paged.js | in Chromium |
+| Background colour, border and padding on `@page` | paged.js | in Chromium |
+| Background image on `@page` | paged.js | in Chromium |
+| Root background to the end of the page area | paged.js | in Chromium |
+| Root background over the margins | paged.js | to do |
+| `bleed`, `marks` | paged.js | to do |
+| Document without content gives a page | paged.js | in Chromium |
+
+### Page selectors and names
+
+| Feature | From | State |
+|---|---|---|
+| `:first`, `:left`, `:right` for margin boxes | both | in Chromium |
+| `:nth(An+B)` | both | to do |
+| `:nth(An+B of name)` | check paged.js first | to do |
+| `:blank` | paged.js | to do |
+| `page: name` starts a new page | both | in Chromium |
+| `@page name:left`, `name:right` | both | in Chromium |
+| `@page name:first`: first page of the group | paged.js | to do |
+| `@page` cascade: a rule only overrides what it declares | ZWebKitGTK | check |
+
+### Margin boxes
+
+| Feature | From | State |
+|---|---|---|
+| All 16 boxes, text, `counter(page)`, `counter(pages)` | both | in Chromium |
+| Font, colour, `text-align`, `vertical-align`, `width` | both | in Chromium |
+| Horizontal text in the left and right boxes | paged.js | in Chromium |
+| `var()` from `:root` | paged.js | in Chromium |
+| Inherit font and colour from `@page` | paged.js | in Chromium |
+| Background, border, padding, margin, `url()` images | paged.js | in Chromium |
+| `text-transform`, `letter-spacing`, `text-decoration` | paged.js | in Chromium |
+| `opacity` | paged.js | to do |
+| Width shared as in the specification | paged.js | to do |
+| `\A` line break, quotes | paged.js | in Chromium |
+| Counter styles | both | in Chromium |
+| `content: "text" / "alt"` | ZWebKitGTK | check |
+| `var(--x, fallback)` in `content` | ZWebKitGTK | check |
+| `min-width`, `max-width`, `min-height`, `max-height` | ZWebKitGTK | check |
+| Long text wraps inside the box | ZWebKitGTK | check |
+
+### Running headers
+
+| Feature | From | State |
+|---|---|---|
+| `string-set: name content()`, `string(name)` | both | prototype |
+| `string(name, first/last)` | both | to do |
+| `string(name, start)` | both | to do |
+| `string(name, first-except)` | paged.js | to do |
+| `string-set` with `attr()` | both | to do |
+| `string-set` with `content(text)`, or with two names | both | to do |
+| Text after `string()` in `content` | both | to do |
+| `position: running()`, `element(name)` | both | to do |
+| Text and `element()` in one box | ZWebKitGTK | to do |
+| Running elements keep images, gradients, borders and nested blocks | both | to do |
+| A running element wider than its box is laid out again at the width of the box, or scaled | ZWebKitGTK | to do |
+
+### Page counter and cross-references
+
+| Feature | From | State |
+|---|---|---|
+| `counter-reset: page` in the document | paged.js | to do |
+| `counter-increment: page` in `@page` | paged.js | in Chromium |
+| `counter(page)` in the text | paged.js | to do |
+| `target-counter(attr(href), page)` | both | to do |
+| `target-counter()` with counter styles, other counters or attributes | paged.js | to do |
+| `target-text()`: `content`, `before`, `first-letter` | paged.js | to do |
+| `target-text(…, after)` | paged.js | to do |
+
+### Page breaks
+
+| Feature | From | State |
+|---|---|---|
+| `break-before`, `break-after`: `page`; `page-break-*` | both | in Chromium |
+| Page break on the first or last section adds no empty page | paged.js | in Chromium |
+| `left`, `right`, `recto`, `verso` | paged.js | to do |
+| `break-inside: avoid` on blocks, tables, floats | both | in Chromium |
+| `break-inside: avoid` on grid items and column flex items | paged.js | in Chromium |
+| `break-inside: avoid` on a `tbody` | paged.js | in Chromium |
+| `break-before: avoid` | paged.js | in Chromium |
+| `break-after: avoid` | both | in Chromium |
+| `orphans`, `widows` | both | in Chromium |
+| Forced break on a grid item, a flex item or a `tr` | paged.js | in Chromium |
+| `break-after: always` | paged.js | to do |
+| `break-inside: avoid-page` | ZWebKitGTK | in Chromium |
+| Forced break in a float or a positioned box, or in a block in an inline | paged.js | in Chromium |
+| `margin-top` kept after a forced break | paged.js | in Chromium |
+| Image higher than a page goes on on the next page | ZWebKitGTK | in Chromium |
+| Float that does not fit moves to the next page | ZWebKitGTK | in Chromium |
+| `box-decoration-break: clone` | paged.js | in Chromium |
+| `position: fixed` on every page | paged.js | in Chromium |
+| Multi-column content in columns | paged.js | in Chromium |
+| `break-before: column` | paged.js | in Chromium |
+
+### Tables
+
+| Feature | From | State |
+|---|---|---|
+| `thead` repeated | ZWebKitGTK | in Chromium |
+| Rows not split | both | in Chromium |
+| Caption stays with its table | ZWebKitGTK | to do |
+
+### Footnotes
+
+| Feature | From | State |
+|---|---|---|
+| `float: footnote`, calls and markers, notes on the page of their call | both | prototype |
+| Pages after footnotes follow the layout | paged.js | in Chromium |
+| A long note goes on on the next page | both | to do |
+| Footnotes in table cells, lists, headings, grid and flex items | both | prototype |
+| `@footnote` border, `::footnote-call` style, call with a counter style | paged.js | to do |
+| Numbers that start again on each page (`@page { counter-reset: footnote }`) | paged.js | to do |
+| `counter-reset: footnote N` in the document | ZWebKitGTK | to do |
+| `footnote-policy: auto`, `line`, `block` | both | to do |
+| Bold, images and insets in notes | both | check |
+| Right-to-left and mixed text in notes | ZWebKitGTK | check |
+| Continued notes keep their style; no limit on the number of parts | ZWebKitGTK | to do |
+| A note never prints over a margin box, and no text of it is lost | ZWebKitGTK | to do |
+
+### The PDF file
+
+| Feature | From | State |
+|---|---|---|
+| Text stays text, fonts are embedded | both | in Chromium |
+| Ligatures read back as the letters of the document | paged.js | in Chromium |
+| Clickable links | paged.js | in Chromium |
+| Tagged PDF | paged.js | in Chromium |
+| `alt` text of a missing image | paged.js | in Chromium |
+| Vertical writing: margin boxes and page counter | ZWebKitGTK | in Chromium |
+| Vertical writing: footnotes | ZWebKitGTK | to do |
+| List of element ids with their page numbers, for the calling program | ZWebKitGTK | to do |
+
+## Dynamic indexes
+
+What templates use the page hooks of paged.js for. Here it needs no hooks: a script in the template builds the list
+before printing, and the page numbers come from the layout.
+
+| Feature | How | State |
+|---|---|---|
+| Table of contents, list of figures, list of tables | script, then `target-counter()` | to do |
+| Entry with the text of its target | `target-text()` | to do |
+| Keyword index: each word once, with all its pages, the same page only once ("3, 5, 7") | page callback | to do |
+| Ranges of pages ("3-7"), "continued on page 9", totals per page | page callback | to do |
+
+**Page callback**: after a first layout, a function of the template gets the page number of every element that it asked
+for. It can then change the document, and the pages are laid out again. This repeats until the page numbers stay the
+same, at most a few times, because a longer index can move the pages after it. The form of the function is decided in
+step 5 of the plan.
+
+It cannot do what needs the content of a page while that page is made, such as moving one line to another page by
+script. Page breaks in CSS are for that.
+
+## The script API of paged.js
+
+A small script takes the place of `paged.js` in a template, so the template does not change.
+
+| Function | State |
+|---|---|
+| `Paged.registerHandlers`, `Paged.Handler` | stand-in |
+| `beforeParsed(content)`, `afterParsed(parsed)` | stand-in |
+| `beforePreview`, `afterPreview(pages)`, `afterRendered(pages)` | stand-in, `pages` only has the number of pages |
+| `PagedConfig`: `auto`, `before`, `after` | stand-in |
+| `Previewer.preview()` | stand-in, resolves when the document is ready to print |
+
+The ZipReport templates and documentation use only `beforeParsed`, to make a table of contents, and `afterPreview`, to
+say that the report is ready. The stand-in covers both.
+
+**Left out**, by decision of 27 December 2026: the hooks that run while paged.js makes the pages (`beforePageLayout`,
+`renderNode`, `layoutNode`, `onOverflow`, `onBreakToken`, `finalizePage`, …), its style sheet hooks, and its page
+elements (`.pagedjs_page`). Their main use, dynamic indexes, is covered above.

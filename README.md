@@ -3,7 +3,8 @@
 Chromium's `headless_shell` with CSS paged media: footnotes, running headers and more, so reports print without the
 paged.js polyfill. Any DevTools driver works with it, such as [rod](https://github.com/go-rod/rod).
 
-**State: prototype.** Not for production. The plan is in `plans/001-zchromium.md`.
+**State: prototype.** Not for production. The plan is in `plans/001-zchromium.md`; `FEATURES.md` lists
+everything it must do: all of paged.js and all of ZWebKitGTK.
 
 | Works in the prototype | Missing |
 |---|---|

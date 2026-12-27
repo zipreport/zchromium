@@ -14,6 +14,9 @@ Two products:
 1. **zchromium**: `headless_shell` with a patch series for paged media. Same command line, same DevTools protocol.
 2. **a Go package for rod**: finds or downloads zchromium, starts it, prints. rod itself is not changed or forked.
 
+**Scope, set by the user on 2026-12-27**: every function of paged.js and every function of ZWebKitGTK. `FEATURES.md` is
+the list, and the project is finished when each row says **done**.
+
 ## What is known
 
 Measured in the engine study with the prototype, on 4 CPUs and 8 GB:
@@ -62,17 +65,21 @@ Each step ends with its tests passing.
 3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
    headers; right-to-left and vertical text; the upstream feature `FragmentedOofInCb` checked for faults.
    *Done when* the prototype's tests and a note of three pages pass.
-4. **Named strings.** `string-set` with text, `attr()`, `counter()` and `content()`; `string()` with `first`, `start`,
-   `last`, `first-except`; inline elements.
-5. **`position: running()` and `element()`.**
-6. **`target-counter()` and `target-text()`.** Page numbers need a second layout pass; Chromium has one for the total
-   page count.
-7. **What is left of zwebkitgtk #66.** First check each item on unpatched Chromium. Many are WebKit gaps that Chromium
-   does not have.
+4. **Running headers.** `string-set` with text, `attr()`, `content()` and more than one name; `string()` with `first`,
+   `start`, `last`, `first-except`; inline elements; `position: running()` and `element()`, also with text beside it.
+5. **Page numbers in the text.** `counter(page)` in the document, `counter-reset: page`, `target-counter()`,
+   `target-text()`, the list of element ids with their pages, and the page callback for dynamic indexes. These need more than one layout pass; Chromium has a
+   second pass for the total page count. *Done when* a contents list and a keyword index of a document of more than
+   100 pages have the right numbers.
+6. **Page selectors and breaks.** `:nth()`, `:blank`, `name:first`; `left`, `right`, `recto`, `verso`;
+   `break-after: always`; captions that stay with their table; `bleed` and `marks`; root background over the margins;
+   the last margin box differences.
+7. **Stand-in for `paged.js`.** The script API that `FEATURES.md` lists, so existing templates print unchanged.
 8. **Go package**, with the example reports printed both ways: paged.js and zchromium.
 9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
 
-Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need.
+Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need. Rows marked
+**check** or **in Chromium** in `FEATURES.md` get their tests in step 2.
 
 ## Security updates
 
@@ -96,11 +103,11 @@ The browser renders customers' HTML, so an old Chromium is not acceptable.
 
 ## Not in this plan
 
-A Go library that runs Chromium in the same process; Windows, macOS and ARM; the script API of paged.js; pyzwebkitgtk
+A Go library that runs Chromium in the same process; Windows, macOS and ARM; the paged.js hooks that run while pages are made
+(dynamic indexes are done without them, see `FEATURES.md`); pyzwebkitgtk
 and ZWebKitGTK, which stay as they are.
 
 ## Questions
 
-1. Where does the repository live, and is it private at first?
-2. Which machine builds it? The present one is a throwaway.
-3. Linux x86-64 only for now?
+1. Which machine builds it? The present one is a throwaway.
+2. Linux x86-64 only for now?
