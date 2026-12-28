@@ -153,6 +153,11 @@ Each step ends with its tests passing.
    `tests/pages` has 15 documents: blank pages in up to 119 pages, page groups, captions, bleed and marks. Margin box
    widths were right in Chromium already. `:nth(An+B of name)` is left out: paged.js reads only `An+B`.
 7. **Stand-in for `paged.js`.** The script API that `FEATURES.md` lists, so existing templates print unchanged.
+
+   *Done, 28 December 2026.* 280 of 289 feature checks pass; no web-platform-test or Blink test is lost. Of the 114
+   examples of paged.js, 108 have as many pages as in paged.js (87 without the stand-in). The ZipReport templates print
+   the same, but for the margin of a rule that is not valid CSS. They showed three faults that are corrected: an empty
+   last page after notes with a line above them, missing images of named pages, and page images of the wrong size.
 8. **Go package**, with the example reports printed both ways: paged.js and zchromium.
 9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
 

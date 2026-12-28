@@ -39,4 +39,9 @@ run -suite dir -root "$pg" -out "$pg/pdf"
 for f in "$pg"/pdf/*.html.pdf; do mv "$f" "$pg/$(basename "$f" .html.pdf).pdf"; done
 python3 "$here/tests/pages/check.py" "$pg" > "$pg/result.txt" || { echo "page breaks and bleed: wrong, see $pg/result.txt"; exit 1; }
 echo "page breaks and bleed: right in $(grep -c . "$pg/result.txt") documents"
+st=$out/standin; mkdir -p "$st"; python3 "$here/tests/standin/gen.py" "$st"
+run -suite dir -root "$st" -out "$st/pdf"
+for f in "$st"/pdf/*.html.pdf; do mv "$f" "$st/$(basename "$f" .html.pdf).pdf"; done
+python3 "$here/tests/standin/check.py" "$st" > "$st/result.txt" || { echo "paged.js stand-in: wrong, see $st/result.txt"; exit 1; }
+echo "paged.js stand-in: right in $(grep -c . "$st/result.txt") documents"
 [ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"

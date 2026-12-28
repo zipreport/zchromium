@@ -13,6 +13,7 @@ everything it must do: all of paged.js and all of ZWebKitGTK.
 | `:nth()`, `:blank` and `name:first` pages; `break-before: left`, `right`, `recto`, `verso` | |
 | `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()` | `counter-increment: page` in the document |
 | `bleed`, `marks`, the background of `html` over the margins | |
+| Templates made for paged.js, with `standin/paged.polyfill.js` in the place of its script | the number of pages before printing |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
 ## Build

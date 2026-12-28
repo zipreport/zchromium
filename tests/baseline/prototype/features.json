@@ -219,7 +219,7 @@
  "gap-output: 8 ROTTEXT stays text": "fails: wrong on page 1",
  "gap-output: 9 CLIPTEXT stays text": "",
  "gap-pb: 1 @page background colour in the margins": "",
- "gap-pb: 2 @page background image": "fails: 0.00% of the area on page 2",
+ "gap-pb: 2 @page background image": "",
  "gap-pb: 3 @page border": "",
  "gap-pb: 4 @page padding": "",
  "gap-pb: 5 no leftover background": "",

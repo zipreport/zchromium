@@ -454,7 +454,7 @@ index a15e8e1d66..44d517b1b9 100644
      kTotalMarginCount
    };
 diff --git a/third_party/blink/renderer/core/css/page_rule_collector.cc b/third_party/blink/renderer/core/css/page_rule_collector.cc
-index 9d2a1719ad..416e4d39ef 100644
+index 9d2a1719ad..23cd9638f9 100644
 --- a/third_party/blink/renderer/core/css/page_rule_collector.cc
 +++ b/third_party/blink/renderer/core/css/page_rule_collector.cc
 @@ -63,15 +63,20 @@ PageRuleCollector::PageRuleCollector(const ComputedStyle* root_element_style,
@@ -509,11 +509,14 @@ index 9d2a1719ad..416e4d39ef 100644
        return false;
      }
    }
-@@ -166,7 +179,9 @@ void PageRuleCollector::MatchPageRulesForList(
+@@ -165,8 +178,11 @@ void PageRuleCollector::MatchPageRulesForList(
+   for (CascadeLayered<StyleRulePage> layered_rule : rules) {
      StyleRulePage* rule = layered_rule.value;
  
-     if (!CheckPageSelectorComponents(rule->Selector(), is_left_page_,
+-    if (!CheckPageSelectorComponents(rule->Selector(), is_left_page_,
 -                                     is_first_page_, page_name_)) {
++    if (only_rule_ ? rule != only_rule_
++                   : !CheckPageSelectorComponents(rule->Selector(), is_left_page_,
 +                                     is_first_page_, is_blank_page_,
 +                                     is_first_page_of_group_,
 +                                     page_index_, page_name_)) {
@@ -521,7 +524,7 @@ index 9d2a1719ad..416e4d39ef 100644
      }
  
 diff --git a/third_party/blink/renderer/core/css/page_rule_collector.h b/third_party/blink/renderer/core/css/page_rule_collector.h
-index 34f889e791..bed1e50bf1 100644
+index 34f889e791..cb938aaafd 100644
 --- a/third_party/blink/renderer/core/css/page_rule_collector.h
 +++ b/third_party/blink/renderer/core/css/page_rule_collector.h
 @@ -43,7 +43,9 @@ class CORE_EXPORT PageRuleCollector {
@@ -535,7 +538,17 @@ index 34f889e791..bed1e50bf1 100644
  
    // TreeScope is required for CascadeOrigin::kAuthor,
    // and ignored for other origins.
-@@ -68,6 +70,9 @@ class CORE_EXPORT PageRuleCollector {
+@@ -53,6 +55,9 @@ class CORE_EXPORT PageRuleCollector {
+                       const CascadeLayerMap* layer_map);
+   const MatchResult& MatchedResult() { return result_; }
+ 
++  // Matches this rule on any page, and no other rule.
++  void MatchOnly(const StyleRulePage* rule) { only_rule_ = rule; }
++
+  private:
+   bool IsLeftPage(const ComputedStyle* root_element_style,
+                   uint32_t page_index) const;
+@@ -68,9 +73,14 @@ class CORE_EXPORT PageRuleCollector {
  
    const bool is_left_page_;
    const bool is_first_page_;
@@ -544,6 +557,11 @@ index 34f889e791..bed1e50bf1 100644
 +  const uint32_t page_index_;
    const CSSAtRuleID at_rule_id_;
    const AtomicString page_name_;
+ 
++  const StyleRulePage* only_rule_ = nullptr;
++
+   MatchResult& result_;
+ };
  
 diff --git a/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc b/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc
 index 950447f0b2..fbbfb1a853 100644
@@ -1212,6 +1230,42 @@ index 5be6390da9..4c5e9aab06 100644
  const CSSValue* Size::ParseSingleValue(
      CSSParserTokenStream& stream,
      const CSSParserContext& context,
+diff --git a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
+index 149f5bcf59..5573eb953a 100644
+--- a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
++++ b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
+@@ -342,6 +342,19 @@ void ScopedStyleResolver::MatchPageRules(PageRuleCollector& collector) {
+   }
+ }
+ 
++void ScopedStyleResolver::CollectPageRules(
++    HeapVector<Member<const StyleRulePage>>& rules) const {
++  for (const auto& [sheet, rule_set] : active_style_sheets_) {
++    if (!rule_set) {
++      continue;
++    }
++    rule_set->CompactRulesIfNeeded();
++    for (const CascadeLayered<StyleRulePage>& rule : rule_set->PageRules()) {
++      rules.push_back(rule.value);
++    }
++  }
++}
++
+ void ScopedStyleResolver::RebuildCascadeLayerMap(
+     const ActiveStyleSheetVector& sheets) {
+   cascade_layer_map_ = MakeGarbageCollected<CascadeLayerMap>(sheets);
+diff --git a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
+index 8abff312a6..831aafeb82 100644
+--- a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
++++ b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
+@@ -116,6 +116,7 @@ class CORE_EXPORT ScopedStyleResolver final
+   void CollectMatchingPartPseudoRules(ElementRuleCollector&,
+                                       PartNames* part_names);
+   void MatchPageRules(PageRuleCollector&);
++  void CollectPageRules(HeapVector<Member<const StyleRulePage>>&) const;
+   void CollectFeaturesTo(RuleFeatureSet&,
+                          HeapHashSet<Member<const StyleSheetContents>>&
+                              visited_shared_style_sheet_contents) const;
 diff --git a/third_party/blink/renderer/core/css/resolver/style_adjuster.cc b/third_party/blink/renderer/core/css/resolver/style_adjuster.cc
 index caba41d602..17927cf6bc 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_adjuster.cc
@@ -1228,7 +1282,7 @@ index caba41d602..17927cf6bc 100644
    const ComputedStyle& layout_parent_style = *state.LayoutParentStyle();
  
 diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver.cc b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
-index 630f5c962a..5715ab8667 100644
+index 630f5c962a..ceb3d3c2bc 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_resolver.cc
 +++ b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
 @@ -92,6 +92,7 @@
@@ -1389,7 +1443,15 @@ index 630f5c962a..5715ab8667 100644
  
    collector.MatchPageRules(CSSDefaultStyleSheets::Instance().DefaultHtmlStyle(),
                             CascadeOrigin::kUserAgent, nullptr /* tree_scope */,
-@@ -2279,7 +2393,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2270,6 +2384,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+   if (!ignore_author_style) {
+     if (ScopedStyleResolver* scoped_resolver =
+             GetDocument().GetScopedStyleResolver()) {
++      collector.MatchOnly(only_page_rule_);
+       scoped_resolver->MatchPageRules(collector);
+     }
+   }
+@@ -2279,7 +2394,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    state.LoadPendingResources();
  
    // Now return the style.
@@ -1401,7 +1463,7 @@ index 630f5c962a..5715ab8667 100644
  }
  
  void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
-@@ -2313,7 +2430,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2313,7 +2431,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
        {PageMarginsStyle::BottomRightCorner,
         CSSAtRuleID::kCSSAtRuleBottomRightCorner},
        {PageMarginsStyle::BottomLeftCorner,
@@ -1411,7 +1473,7 @@ index 630f5c962a..5715ab8667 100644
  
    // Temporarily set the viewport size to the size of the default page box
    // specified in the print parameters.
-@@ -2326,15 +2444,30 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2326,18 +2445,34 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
      margin_state.CreateNewStyle(InitialStyleForElement(), page_style);
      margin_state.StyleBuilder().SetDisplay(EDisplay::kBlock);
      margin_state.StyleBuilder().SetIsPageMarginBox(true);
@@ -1443,6 +1505,77 @@ index 630f5c962a..5715ab8667 100644
  
      if (ScopedStyleResolver* scoped_resolver =
              GetDocument().GetScopedStyleResolver()) {
++      margin_rule_collector.MatchOnly(only_page_rule_);
+       scoped_resolver->MatchPageRules(margin_rule_collector);
+     }
+ 
+@@ -2352,14 +2487,28 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+ void StyleResolver::LoadPaginationResources() {
+   // Compute style for pages and page margins (LoadPendingResources()), to
+   // initiate loading of resources only needed by printing.
+-  //
+-  // TODO(crbug.com/346799729): Make sure that all resources needed are
+-  // loaded. As it is now, only resources needed on the first page (with no page
+-  // name) will be loaded. Any resource inside a non-empty @page selector
+-  // (unless it happens to match the first page) will be missing.
+-  const ComputedStyle& page_style = StyleForPage(0, /*page_name=*/g_null_atom);
+-  PageMarginsStyle ignored;
+-  StyleForPageMargins(page_style, 0, /*page_name=*/g_null_atom, &ignored);
++  auto Load = [&]() {
++    const ComputedStyle& page_style =
++        StyleForPage(0, /*page_name=*/g_null_atom);
++    PageMarginsStyle ignored;
++    StyleForPageMargins(page_style, 0, /*page_name=*/g_null_atom, &ignored);
++  };
++  Load();
++
++  // It is not known yet which pages there will be, so load what each rule needs
++  // (crbug.com/346799729).
++  const ScopedStyleResolver* scoped_resolver =
++      GetDocument().GetScopedStyleResolver();
++  if (!scoped_resolver) {
++    return;
++  }
++  HeapVector<Member<const StyleRulePage>> rules;
++  scoped_resolver->CollectPageRules(rules);
++  for (const Member<const StyleRulePage>& rule : rules) {
++    only_page_rule_ = rule;
++    Load();
++  }
++  only_page_rule_ = nullptr;
+ }
+ 
+ const ComputedStyle& StyleResolver::InitialStyle() const {
+@@ -3337,6 +3486,7 @@ void StyleResolver::UpdateMediaType() {
+ void StyleResolver::Trace(Visitor* visitor) const {
+   visitor->Trace(matched_properties_cache_);
+   visitor->Trace(initial_style_);
++  visitor->Trace(only_page_rule_);
+   visitor->Trace(selector_filter_);
+   visitor->Trace(document_);
+   visitor->Trace(tracker_);
+diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver.h b/third_party/blink/renderer/core/css/resolver/style_resolver.h
+index f314941e88..fa51e71a9d 100644
+--- a/third_party/blink/renderer/core/css/resolver/style_resolver.h
++++ b/third_party/blink/renderer/core/css/resolver/style_resolver.h
+@@ -43,6 +43,8 @@
+ 
+ namespace blink {
+ 
++class StyleRulePage;
++
+ class CompositorKeyframeValue;
+ class ContainerSelector;
+ class CSSPropertyValueSet;
+@@ -417,6 +419,8 @@ class CORE_EXPORT StyleResolver final : public GarbageCollected<StyleResolver> {
+ 
+   // This member is on a hot-path for creating ComputedStyle objects.
+   mutable Member<const ComputedStyle> initial_style_;
++  // The only @page rule to match, while its resources are loaded.
++  Member<const StyleRulePage> only_page_rule_;
+   SelectorFilter selector_filter_;
+ 
+   // Micro 1-element cache.
 diff --git a/third_party/blink/renderer/core/css/rule_set.cc b/third_party/blink/renderer/core/css/rule_set.cc
 index 750f48d6e9..abad3358cd 100644
 --- a/third_party/blink/renderer/core/css/rule_set.cc
@@ -2427,7 +2560,7 @@ index bc7852d22c..e68cbf6cde 100644
    // generated text.
    StringBuilder plain_text_builder;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
-index 606609c9e9..b9d4658ea9 100644
+index 606609c9e9..209e25183b 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 @@ -51,6 +51,7 @@
@@ -2449,7 +2582,7 @@ index 606609c9e9..b9d4658ea9 100644
    if (!RuntimeEnabledFeatures::FragmentedOofInCbEnabled()) {
      if (container_builder_.IsPaginatedRoot()) {
        PropagateOOFsFromPageAreas();
-@@ -696,6 +701,274 @@ void OutOfFlowLayoutPart::Run() {
+@@ -696,6 +701,277 @@ void OutOfFlowLayoutPart::Run() {
    }
  }
  
@@ -2706,6 +2839,9 @@ index 606609c9e9..b9d4658ea9 100644
 +    builder.SetPercentageResolutionSize(page_size);
 +    builder.SetIsFixedInlineSize(true);
 +    builder.SetIsFixedBlockSize(true);
++    // Like the notes, it stands in the room kept for them. It does not go on on
++    // the next page.
++    builder.DisableMonolithicOverflowPropagation();
 +    container_builder_.AddResult(
 +        *area.Layout(builder.ToConstraintSpace(), /*break_token=*/nullptr),
 +        area_offset, /*margins=*/std::nullopt);
@@ -4526,7 +4662,7 @@ index c0018b6901..b8a599d5e5 100644
    for (const LogicalFragmentLink& container : page_containers) {
      container_builder_.AddChild(*container.fragment, container.offset);
 diff --git a/third_party/blink/renderer/core/layout/pagination_utils.cc b/third_party/blink/renderer/core/layout/pagination_utils.cc
-index 4f9a686305..a9ab7ea5d3 100644
+index 4f9a686305..84e29eabdf 100644
 --- a/third_party/blink/renderer/core/layout/pagination_utils.cc
 +++ b/third_party/blink/renderer/core/layout/pagination_utils.cc
 @@ -121,9 +121,29 @@ LogicalSize DesiredPageContainingBlockSize(const Document& document,
@@ -4559,7 +4695,37 @@ index 4f9a686305..a9ab7ea5d3 100644
  LayoutUnit CalculateSafePrintableInset(const Document& document) {
    if (!RuntimeEnabledFeatures::CSSSafePrintableInsetEnabled()) {
      return LayoutUnit();
-@@ -459,6 +479,10 @@ float CalculateOverflowShrinkForPrinting(const LayoutView& view,
+@@ -254,6 +274,29 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(
+          layout_view.PaginationScaleFactor();
+ }
+ 
++PhysicalRect PageBackgroundPositioningRect(
++    const PhysicalBoxFragment& page_container) {
++  if (page_container.Style().BackgroundLayers().SizeType() ==
++      EFillSizeType::kCover) {
++    return page_container.LocalRect();
++  }
++  const PhysicalFragmentLink& border_box = GetPageBorderBoxLink(page_container);
++  PhysicalRect rect(border_box.offset,
++                    border_box->Size() * TargetScaleForPage(page_container));
++  const PhysicalBoxStrut insets(page_container.Size(), rect);
++  const PhysicalBoxStrut bleed =
++      PageBleed(page_container.GetDocument(), page_container.Style());
++  auto Extend = [](LayoutUnit inset, LayoutUnit side) {
++    // The margin of the page is rounded.
++    return side && inset < side + 1 ? inset : LayoutUnit();
++  };
++  rect.Expand(PhysicalBoxStrut(Extend(insets.top, bleed.top),
++                               Extend(insets.right, bleed.right),
++                               Extend(insets.bottom, bleed.bottom),
++                               Extend(insets.left, bleed.left)));
++  return rect;
++}
++
+ float TargetScaleForPage(const PhysicalBoxFragment& page_container) {
+   DCHECK_EQ(page_container.GetBoxType(), PhysicalFragment::kPageContainer);
+   const Document& document = page_container.GetDocument();
+@@ -459,6 +502,10 @@ float CalculateOverflowShrinkForPrinting(const LayoutView& view,
    for (const PhysicalFragmentLink& link :
         view.GetPhysicalFragment(0)->Children()) {
      const auto& page_container = To<PhysicalBoxFragment>(*link);
@@ -4571,7 +4737,7 @@ index 4f9a686305..a9ab7ea5d3 100644
        if (child->GetBoxType() == PhysicalFragment::kPageBorderBox) {
          const auto& page_border_box = *To<PhysicalBoxFragment>(child.get());
 diff --git a/third_party/blink/renderer/core/layout/pagination_utils.h b/third_party/blink/renderer/core/layout/pagination_utils.h
-index b1e3a4425d..a1e183c494 100644
+index b1e3a4425d..44fa86ff75 100644
 --- a/third_party/blink/renderer/core/layout/pagination_utils.h
 +++ b/third_party/blink/renderer/core/layout/pagination_utils.h
 @@ -21,6 +21,7 @@ struct BoxStrut;
@@ -4593,6 +4759,19 @@ index b1e3a4425d..a1e183c494 100644
  // Return the safe printable inset from print parameters.
  //
  // Each of the four paper edges may have its own inset, but since the printer
+@@ -80,6 +85,12 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(Document&);
+ // be necessary to scale everything down to fit within the given paper size.
+ float TargetScaleForPage(const PhysicalBoxFragment& page_container);
+ 
++// The area that an @page background image is placed in: the page border box,
++// and the bleed at each side that has no margin. With `background-size: cover`
++// it is the whole sheet.
++PhysicalRect PageBackgroundPositioningRect(
++    const PhysicalBoxFragment& page_container);
++
+ // Fit the page margin-box size to paper / printable area, if needed. The input
+ // size is the desired page box size (from print parameters and @page
+ // properties). The output size will be the same if not fitting to paper. If
 diff --git a/third_party/blink/renderer/core/layout/physical_fragment.cc b/third_party/blink/renderer/core/layout/physical_fragment.cc
 index 9921812082..3492b4e681 100644
 --- a/third_party/blink/renderer/core/layout/physical_fragment.cc
@@ -4746,6 +4925,30 @@ index acd3ddd590..5350fc3aa5 100644
  
      const auto& physical_fragment =
          To<PhysicalBoxFragment>(child_result->GetPhysicalFragment());
+diff --git a/third_party/blink/renderer/core/paint/box_background_paint_context.cc b/third_party/blink/renderer/core/paint/box_background_paint_context.cc
+index 6c4a9f356f..6a5aacc80b 100644
+--- a/third_party/blink/renderer/core/paint/box_background_paint_context.cc
++++ b/third_party/blink/renderer/core/paint/box_background_paint_context.cc
+@@ -100,8 +100,11 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
+     // padding outsets are part of the page border box child fragment.
+     positioning_box_ =
+         To<LayoutBox>(GetPageBorderBox(*box_fragment).GetLayoutObject());
++    positioning_size_override_ =
++        PageBackgroundPositioningRect(*box_fragment).size;
+   } else {
+     positioning_box_ = &view.RootBox();
++    positioning_size_override_ = view.RootBox().StitchedSize();
+   }
+ 
+   has_background_fixed_to_viewport_ = view.IsBackgroundAttachmentFixedObject();
+@@ -109,7 +112,6 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
+   // The background of the box generated by the root element covers the
+   // entire canvas and will be painted by the view object, but the we should
+   // still use the root element box for positioning.
+-  positioning_size_override_ = view.RootBox().StitchedSize();
+   // The background image should paint from the root element's coordinate space.
+   element_positioning_area_offset_ = element_positioning_area_offset;
+ }
 diff --git a/third_party/blink/renderer/core/paint/box_fragment_painter.cc b/third_party/blink/renderer/core/paint/box_fragment_painter.cc
 index 54be9b0513..ef646495f5 100644
 --- a/third_party/blink/renderer/core/paint/box_fragment_painter.cc
@@ -4991,6 +5194,20 @@ index ae6be6a89e..0f34960260 100644
    if (containing_block_context) {
      containing_block_context->paint_offset -= child_link.offset;
    }
+diff --git a/third_party/blink/renderer/core/paint/view_painter.cc b/third_party/blink/renderer/core/paint/view_painter.cc
+index eb3a5dc033..5716d82514 100644
+--- a/third_party/blink/renderer/core/paint/view_painter.cc
++++ b/third_party/blink/renderer/core/paint/view_painter.cc
+@@ -351,7 +351,8 @@ void ViewPainter::PaintRootElementGroup(
+       // Background image origin is at the border box edge. A page container
+       // fragment covers the entire page box. Add the offset to the page border
+       // box fragment, to get past the margins.
+-      background_image_offset -= GetPageBorderBoxLink(box_fragment_).offset;
++      background_image_offset -=
++          PageBackgroundPositioningRect(box_fragment_).offset;
+     }
+   }
+ 
 diff --git a/third_party/blink/renderer/core/style/computed_style.h b/third_party/blink/renderer/core/style/computed_style.h
 index 8a66b824a4..bafdf07a07 100644
 --- a/third_party/blink/renderer/core/style/computed_style.h

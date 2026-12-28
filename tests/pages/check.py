@@ -56,6 +56,17 @@ for pdf in sorted(glob.glob(sys.argv[1] + '/*.pdf')):
                 errors.append(f'page {i + 1}: band at {blue}')
         if len(re.findall('text ', whole)) != 4 * 45 + 4 * 3:
             errors.append('text lost or twice')
+    if name == 'images':
+        def channel(page, *points):
+            w, h, at = pixels(pdf, page)
+            return {''.join('rgb'[i] for i in range(3) if at(*xy)[i] > 150 and sum(at(*xy)) < 300) for xy in points}
+        if channel(4, (1, 1), (157, 1), (1, 218), (157, 218), (79, 110)) != {'r'} or abs(pixels(pdf, 4)[0] - 158 / 25.4 * 72) > 2:
+            errors.append('image of a named page')
+        if channel(2, (20, 25)) != {'g'} or channel(1, (20, 25)) != {''}:
+            errors.append('image of a left page')
+        w, h, at = pixels(pdf, 3)
+        if not any(at(x, y)[2] > 150 and at(x, y)[0] < 60 for x in range(134, 147) for y in range(1, 20)):
+            errors.append('image in a margin box')
     if name == 'bleed-sides' and set(re.findall(rb'MediaBox \[0 0 ([\d.]+ [\d.]+)', open(pdf, 'rb').read())) and pixels(pdf, 1)[0] != round((148 + 3) / 25.4 * 72):
         errors.append(f'width {pixels(pdf, 1)[0]}')
     bad += bool(errors) or not pages

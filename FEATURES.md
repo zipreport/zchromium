@@ -11,7 +11,7 @@ features, and from the source of paged.js.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-105 features: 59 in Chromium, 46 done, 0 to do, 0 prototype. A feature that both lack, such as `leader()` or
+105 features: 58 in Chromium, 47 done, 0 to do, 0 prototype. A feature that both lack, such as `leader()` or
 `:nth(An+B of name)`, is not required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -30,12 +30,15 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `@page` `width`, `height`, `margin: auto` | check paged.js first | in Chromium |
 | `100vw`, `100vh`: the page area | paged.js | in Chromium |
 | Background colour, border and padding on `@page` | paged.js | in Chromium |
-| Background image on `@page` | paged.js | in Chromium |
+| Background image on `@page`, also of a named page | paged.js | done |
 | Root background to the end of the page area | paged.js | in Chromium |
 | Root background over the margins | paged.js | done |
 | `bleed`, `marks` | paged.js | done |
 | Document without content gives a page | paged.js | in Chromium |
 
+- Chromium loads only the images of a first page without a name, and sizes them by the length of the document. Here
+  each page gets its images. `background-size: cover` fills the sheet; an image of another size starts at the inside of
+  the margins, and in paged.js at the edge of the sheet.
 - `bleed` makes the sheet larger on each side, and `marks` are drawn in it. `marks` without a `bleed` gives 6pt, as in
   the specification; paged.js gives 6 mm.
 - With `bleed`, content can go past the page area to the edge of the sheet, so a wide element no longer makes the
@@ -216,18 +219,31 @@ script. Page breaks in CSS are for that.
 
 ## The script API of paged.js
 
-A small script takes the place of `paged.js` in a template, so the template does not change.
+`standin/paged.polyfill.js` takes the place of the file of that name in a template, so the template does not change.
+Named `paged.js` it waits for the template to start it, like that file.
 
 | Function | State |
 |---|---|
-| `Paged.registerHandlers`, `Paged.Handler` | stand-in |
-| `beforeParsed(content)`, `afterParsed(parsed)` | stand-in |
-| `beforePreview`, `afterPreview(pages)`, `afterRendered(pages)` | stand-in, `pages` only has the number of pages |
-| `PagedConfig`: `auto`, `before`, `after` | stand-in |
-| `Previewer.preview()` | stand-in, resolves when the document is ready to print |
+| `Paged.registerHandlers`, `Paged.Handler` | done |
+| `beforeParsed(content)`, `filter(content)`, `afterParsed(parsed)` | done |
+| `beforePreview`, `afterPreview(pages)`, `afterRendered(pages)` | done, but `pages` is empty |
+| `PagedConfig`: `auto`, `before`, `after`, `content`, `stylesheets`, `renderTo` | done |
+| `Previewer.preview()` | done, resolves when the document is ready to print |
 
 The ZipReport templates and documentation use only `beforeParsed`, to make a table of contents, and `afterPreview`, to
 say that the report is ready. The stand-in covers both.
+
+It also does what paged.js does for each document: Letter with margins of one inch when `@page` says nothing, no margin
+on `body`, the font of `body` in the margin boxes, and its background on the whole sheet.
+
+Differences:
+
+- The number of pages is not known before printing. Reading `pages.length` gives 0 and a warning; use `counter(pages)`
+  or the event `pagelayout`.
+- An absolute box with a `top` or `bottom` and no positioned ancestor is placed on the first page, as in CSS. paged.js
+  places it on its own page. Without them, it is placed in its own section.
+- `height: 100%` directly in `body` is the height of the page only when all pages have the same margins.
+- An `@page :left` rule inside another `@page` rule is not CSS, and does nothing. paged.js uses its margins for all pages.
 
 **Left out**, by decision of 27 December 2026: the hooks that run while paged.js makes the pages (`beforePageLayout`,
 `renderNode`, `layoutNode`, `onOverflow`, `onBreakToken`, `finalizePage`, …), its style sheet hooks, and its page

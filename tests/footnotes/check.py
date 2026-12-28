@@ -23,6 +23,7 @@ for f in sorted(glob.glob(sys.argv[1]+'/*.pdf')):
     want=collections.Counter(re.findall(r'\bn(\d+)w\d+\b',src)); torn=[k for k in want if seq[k]!=list(range(want[k]))]
     miss=set(re.findall(r'(?:end\d+|w\d+t\d+|LAST\d+)\b',re.sub('<[^>]*>',' ',src)))-{t for p in pages for _,_,t in p}
     top=[round(a) for p in pages for a,b,t in p if re.match(r'CH\d+$',t)]
-    print(f'{os.path.basename(f)[:-4]:10} pages {len(pages):3} notes {sum(map(len,N.values()))}/{total} wrong-page {len(wrong)} torn {len(torn)} missing-text {len(miss)} twice {len(dup)} gap {mingap:.1f}'+(f' chapter-tops {top}' if top else ''))
-    failed|=bool(torn or miss or dup)
+    empty=sum(not p for p in pages)
+    print(f'{os.path.basename(f)[:-4]:10} pages {len(pages):3} notes {sum(map(len,N.values()))}/{total} wrong-page {len(wrong)} torn {len(torn)} missing-text {len(miss)} twice {len(dup)} empty-pages {empty} gap {mingap:.1f}'+(f' chapter-tops {top}' if top else ''))
+    failed|=bool(torn or miss or dup or empty)
 sys.exit(failed)

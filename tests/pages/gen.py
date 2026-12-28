@@ -33,8 +33,15 @@ DOCS = {
                        ''.join(f'{text(n % 7 + 1)}<table><caption>CAPTION{n}.</caption>' + '<tr><td>more' * 6 + f'<tr><td>ROW{n}.</table>' for n in range(40))),
     'bleed': ('@page{bleed:5mm;marks:crop cross}h2{break-before:page}h2:first-child{break-before:auto}.b{height:10mm;background:#0050c8;margin:-25mm -20mm 5mm}.e{position:absolute;left:-20mm;right:-20mm;height:10mm;background:#c80000}',
               ''.join(f'<h2 style="margin:0">SEC{i}.</h2><div class="b" style="margin-top:-31mm"></div>{text(3)}' if i % 2 else f'<h2 style="margin:0">SEC{i}.</h2>{text(45)}' for i in range(8))),
+    # Images of pages that are not the first one, also in a margin box. The image of a page fills its sheet.
+    'images': ('@page c{margin:0;bleed:5mm;background:url(red.svg) bottom/cover no-repeat}@page :left{background:url(green.svg) 0 0/20mm 20mm no-repeat}'
+               '@page :nth(3){@top-right-corner{content:url(blue.svg)}}.c{page:c}',
+               f'<p>text</p><p style="break-before:page">text</p><p style="break-before:page">text</p><div class="c">text</div>'),
     'bleed-sides': ('@page:left{bleed:3mm 0 3mm 3mm}@page:right{bleed:3mm 3mm 3mm 0}', text(100)),
 }
 for name, (style, body) in DOCS.items():
     with open(f'{out}/{name}.html', 'w') as f:
         f.write(f'<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{name}</title><style>{BASE}{style}</style>{body}</html>')
+for name, colour in ('red', '#c80000'), ('green', '#00c800'), ('blue', '#0000c8'):
+    with open(f'{out}/{name}.svg', 'w') as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="{colour}"/></svg>')
