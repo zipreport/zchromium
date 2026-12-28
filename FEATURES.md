@@ -11,8 +11,8 @@ features, and from the source of paged.js.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-106 features: 58 in Chromium, 38 done, 10 to do, 0 prototype. A feature that both lack, such as `leader()`, is not
-required.
+105 features: 59 in Chromium, 46 done, 0 to do, 0 prototype. A feature that both lack, such as `leader()` or
+`:nth(An+B of name)`, is not required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
 
@@ -32,9 +32,17 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Background colour, border and padding on `@page` | paged.js | in Chromium |
 | Background image on `@page` | paged.js | in Chromium |
 | Root background to the end of the page area | paged.js | in Chromium |
-| Root background over the margins | paged.js | to do |
-| `bleed`, `marks` | paged.js | to do |
+| Root background over the margins | paged.js | done |
+| `bleed`, `marks` | paged.js | done |
 | Document without content gives a page | paged.js | in Chromium |
+
+- `bleed` makes the sheet larger on each side, and `marks` are drawn in it. `marks` without a `bleed` gives 6pt, as in
+  the specification; paged.js gives 6 mm.
+- With `bleed`, content can go past the page area to the edge of the sheet, so a wide element no longer makes the
+  document print smaller. What a page prints outside its own sheet does not show on another page, except the rest of
+  something that cannot be split, such as an image higher than the page.
+- Only the background colour of `html` goes over the margins. One on `body` stays in the page area, as the
+  web-platform-tests ask.
 
 ### Page selectors and names
 
@@ -42,11 +50,10 @@ A state changes to **done** only when a test in this repository prints it and ch
 |---|---|---|
 | `:first`, `:left`, `:right` for margin boxes | both | in Chromium |
 | `:nth(An+B)` | both | done |
-| `:nth(An+B of name)` | check paged.js first | to do |
-| `:blank` | paged.js | to do |
+| `:blank` | paged.js | done |
 | `page: name` starts a new page | both | in Chromium |
 | `@page name:left`, `name:right` | both | in Chromium |
-| `@page name:first`: first page of the group | paged.js | to do |
+| `@page name:first`: first page of the group | paged.js | done |
 | `@page` cascade: a rule only overrides what it declares | ZWebKitGTK | in Chromium |
 
 ### Margin boxes
@@ -60,8 +67,8 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Inherit font and colour from `@page` | paged.js | in Chromium |
 | Background, border, padding, margin, `url()` images | paged.js | in Chromium |
 | `text-transform`, `letter-spacing`, `text-decoration` | paged.js | in Chromium |
-| `opacity` | paged.js | to do |
-| Width shared as in the specification | paged.js | to do |
+| `opacity` | paged.js | done |
+| Width shared as in the specification | paged.js | in Chromium |
 | `\A` line break, quotes | paged.js | in Chromium |
 | Counter styles | both | in Chromium |
 | `content: "text" / "alt"` | ZWebKitGTK | in Chromium |
@@ -108,7 +115,7 @@ element is the first thing on the page.
 |---|---|---|
 | `break-before`, `break-after`: `page`; `page-break-*` | both | in Chromium |
 | Page break on the first or last section adds no empty page | paged.js | in Chromium |
-| `left`, `right`, `recto`, `verso` | paged.js | to do |
+| `left`, `right`, `recto`, `verso` | paged.js | done |
 | `break-inside: avoid` on blocks, tables, floats | both | in Chromium |
 | `break-inside: avoid` on grid items and column flex items | paged.js | in Chromium |
 | `break-inside: avoid` on a `tbody` | paged.js | in Chromium |
@@ -116,7 +123,7 @@ element is the first thing on the page.
 | `break-after: avoid` | both | in Chromium |
 | `orphans`, `widows` | both | in Chromium |
 | Forced break on a grid item, a flex item or a `tr` | paged.js | in Chromium |
-| `break-after: always` | paged.js | to do |
+| `break-after: always` | paged.js | done |
 | `break-inside: avoid-page` | ZWebKitGTK | in Chromium |
 | Forced break in a float or a positioned box, or in a block in an inline | paged.js | in Chromium |
 | `margin-top` kept after a forced break | paged.js | in Chromium |
@@ -133,7 +140,7 @@ element is the first thing on the page.
 |---|---|---|
 | `thead` repeated | ZWebKitGTK | in Chromium |
 | Rows not split | both | in Chromium |
-| Caption stays with its table | ZWebKitGTK | to do |
+| Caption stays with its table | ZWebKitGTK | done |
 
 ### Footnotes
 

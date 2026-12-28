@@ -148,6 +148,10 @@ Each step ends with its tests passing.
 6. **Page selectors and breaks.** `:nth()`, `:blank`, `name:first`; `left`, `right`, `recto`, `verso`;
    `break-after: always`; captions that stay with their table; `bleed` and `marks`; root background over the margins;
    the last margin box differences.
+
+   *Done, 28 December 2026.* 279 of 289 feature checks pass; no web-platform-test or Blink test is lost.
+   `tests/pages` has 15 documents: blank pages in up to 119 pages, page groups, captions, bleed and marks. Margin box
+   widths were right in Chromium already. `:nth(An+B of name)` is left out: paged.js reads only `An+B`.
 7. **Stand-in for `paged.js`.** The script API that `FEATURES.md` lists, so existing templates print unchanged.
 8. **Go package**, with the example reports printed both ways: paged.js and zchromium.
 9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.

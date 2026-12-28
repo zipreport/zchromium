@@ -10,8 +10,9 @@ everything it must do: all of paged.js and all of ZWebKitGTK.
 |---|---|
 | Footnotes: calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers per page | |
 | `string-set`, `string()`, `position: running()`, `element()` | `counter()` in `string-set` |
-| `:nth()` pages | `:blank`, `name:first`, `break-before: left` and `right` |
-| `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()` | `bleed`, `marks` |
+| `:nth()`, `:blank` and `name:first` pages; `break-before: left`, `right`, `recto`, `verso` | |
+| `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()` | `counter-increment: page` in the document |
+| `bleed`, `marks`, the background of `html` over the margins | |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
 ## Build

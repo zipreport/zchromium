@@ -34,4 +34,9 @@ run -suite dir -root "$pr" -out "$pr/pdf"
 for f in "$pr"/pdf/*.html.pdf; do mv "$f" "$pr/$(basename "$f" .html.pdf).pdf"; done
 python3 "$here/tests/references/check.py" "$pr" > "$pr/result.txt" || { echo "page numbers: wrong, see $pr/result.txt"; exit 1; }
 echo "page numbers: right in $(grep -c . "$pr/result.txt") documents"
+pg=$out/pages; mkdir -p "$pg"; python3 "$here/tests/pages/gen.py" "$pg"
+run -suite dir -root "$pg" -out "$pg/pdf"
+for f in "$pg"/pdf/*.html.pdf; do mv "$f" "$pg/$(basename "$f" .html.pdf).pdf"; done
+python3 "$here/tests/pages/check.py" "$pg" > "$pg/result.txt" || { echo "page breaks and bleed: wrong, see $pg/result.txt"; exit 1; }
+echo "page breaks and bleed: right in $(grep -c . "$pg/result.txt") documents"
 [ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"
