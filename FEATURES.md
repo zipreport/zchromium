@@ -9,8 +9,9 @@ features, and from the source of paged.js.
 - **in Chromium**: our check passed on unpatched Chromium. It needs a test here, no code.
 - **prototype**: works, with limits. Not finished.
 - **to do**: has to be written.
+- **done**: written, and a test here checks the PDF.
 
-99 features: 58 in Chromium, 36 to do, 5 prototype. A feature that both lack, such as `leader()`, is not
+106 features: 58 in Chromium, 15 done, 32 to do, 1 prototype. A feature that both lack, such as `leader()`, is not
 required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -133,18 +134,25 @@ A state changes to **done** only when a test in this repository prints it and ch
 
 | Feature | From | State |
 |---|---|---|
-| `float: footnote`, calls and markers, notes on the page of their call | both | prototype |
+| `float: footnote`, calls and markers, notes on the page of their call | both | done |
 | Pages after footnotes follow the layout | paged.js | in Chromium |
-| A long note goes on on the next page | both | to do |
-| Footnotes in table cells, lists, headings, grid and flex items | both | prototype |
-| `@footnote` border, `::footnote-call` style, call with a counter style | paged.js | to do |
-| Numbers that start again on each page (`@page { counter-reset: footnote }`) | paged.js | to do |
-| `counter-reset: footnote N` in the document | ZWebKitGTK | to do |
-| `footnote-policy: auto`, `line`, `block` | both | to do |
-| Bold, images and insets in notes | both | prototype |
-| Right-to-left and mixed text in notes | ZWebKitGTK | prototype |
-| Continued notes keep their style; no limit on the number of parts | ZWebKitGTK | to do |
-| A note never prints over a margin box, and no text of it is lost | ZWebKitGTK | to do |
+| A long note goes on on the next page | both | done |
+| Footnotes in table cells, lists, headings, grid and flex items | both | done |
+| `@footnote` border, `::footnote-call` style, call with a counter style | paged.js | done |
+| Numbers that start again on each page (`@page { counter-reset: footnote }`) | paged.js | done |
+| `counter-reset: footnote N` in the document | ZWebKitGTK | done |
+| `footnote-policy: auto`, `line`, `block` | both | done |
+| `footnote-display: inline`, `compact`: short notes share a line | paged.js | done |
+| Border, background, padding, margin and `max-height` of `@footnote` | both | done |
+| A note in a repeated table header or footer is on each page of the table | both | done |
+| Bold, images and insets in notes | both | done |
+| Right-to-left and mixed text in notes | ZWebKitGTK | done |
+| Continued notes keep their style; no limit on the number of parts | ZWebKitGTK | done |
+| A note never prints over a margin box, and no text of it is lost | ZWebKitGTK | done |
+
+Limits: with `footnote-display: inline` a note that does not fit in the rest of the line starts on a new one, and does
+not flow through it. A note in a repeated table header is not split. The style of `@footnote` is not tested in vertical
+text.
 
 ### The PDF file
 
@@ -156,7 +164,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Tagged PDF | paged.js | in Chromium |
 | `alt` text of a missing image | paged.js | in Chromium |
 | Vertical writing: margin boxes and page counter | ZWebKitGTK | in Chromium |
-| Vertical writing: footnotes | ZWebKitGTK | to do |
+| Vertical writing: footnotes | ZWebKitGTK | done |
 | List of element ids with their page numbers, for the calling program | ZWebKitGTK | to do |
 
 ## Dynamic indexes

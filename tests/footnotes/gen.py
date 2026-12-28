@@ -35,3 +35,15 @@ doc('fixed','.x{position:fixed;top:0;right:0}','<div class=x>FIXEDx</div>'+''.jo
 doc('absolute','.a{position:absolute;top:30mm;left:0;width:60mm}.r{position:relative;height:60mm}',P(0,2)+'<div class=r><div class=a>'+L(2)+words(1,12)+'</div></div>'+P(3,12))
 doc('transform','.t{transform:translateX(3mm);padding-right:5mm}',''.join(f'<div class=t><p>{L(k)} {words(k+1,12)}</p></div>' for k in range(16)))
 doc('float','.l{float:left;width:45mm}',''.join(f'<div class=l>{L(k)} {words(k+1,12)}</div><p>{L(k+50)}</p>' for k in range(10)))
+# the area, the policies and the display of the notes
+AR='@page{@footnote{%s}}'
+doc('area-box',AR%'border-top:2mm solid red;padding:5mm;margin-top:8mm;background:#eee',''.join(f'<p>{L(k)} {words(k+1,30)}</p>' for k in range(20)))
+doc('area-max',AR%'max-height:25mm','<p>'+L(0)+words(1,900)+'</p>'+P(1,30))
+doc('area-max-tiny',AR%'max-height:3mm','<p>'+L(0)+words(1,40)+'</p>'+P(1,30))
+doc('area-min',AR%'min-height:40mm;border-top:1px solid',''.join(f'<p>{L(k)} {words(k+1,8)}</p>' for k in range(16)))
+for v in 'inline','compact': doc('display-'+v,'.f{footnote-display:'+v+'}',''.join(f'<p>{L(k)} {words(k+1,3 if k%3 else 40)}</p>' for k in range(24)))
+for v in 'line','block': doc('policy-'+v,'.f{footnote-policy:'+v+'}',''.join(f'<p>{L(k)} {words(k+1,90)} {L(k+50)}</p>' for k in range(14)))
+doc('policy-block-long','.f{footnote-policy:block}','<p>'+L(0)+words(1,1500)+'</p>'+P(1,14))
+doc('margins','.f{margin:3mm 0 3mm 10mm}','<p>'+L(0)+words(1,900)+'</p>'+P(1,8)+''.join(f'<p>{L(k)} {words(k-8,12)}</p>' for k in range(10,20)))
+doc('page-numbers','@page{counter-reset:footnote}.f{counter-increment:none}.f::footnote-call{content:counter(footnote)}.f::footnote-marker{content:counter(footnote) ". "}',''.join(f'<p>{L(k)} {words(k+1,20)}</p>' for k in range(30)))
+for t in 'header','footer': doc(t+'-note','td,th{border:1px solid;vertical-align:top}',f'<table><{dict(header="thead",footer="tfoot")[t]}><tr><th>HEADA CALL1x<span class=f>NOTE1x in the {t}</span></{dict(header="thead",footer="tfoot")[t]}>'+''.join(f'<tr><td>{L(k)} {words(k+2,6)}' for k in range(24))+'</table>')

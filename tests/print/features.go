@@ -122,7 +122,7 @@ func read(pdf string) (document, error) {
 	}
 	d = document{pages: parsePdftotext(string(text)), sizes: parsePdfinfo(string(info)), words: parseBBox(string(box))}
 	d.image = func(page int) (image.Image, error) {
-		n := fmt.Sprint(page)
+		n := fmt.Sprint(page + 1) // the first page is 0 here, and 1 for pdftoppm
 		b, err := exec.Command("pdftoppm", "-r", "96", "-png", "-f", n, "-l", n, pdf).Output()
 		if err != nil {
 			return nil, err

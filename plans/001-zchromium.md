@@ -68,12 +68,16 @@ Each step ends with its tests passing.
    |---|---|---|---|
    | web-platform-tests, print | 346 of 413 | 338 | 338 |
    | Blink `printing/` with a reference | 49 of 75 | 40 | 40 |
-   | Our feature checks | 164 of 280 | not run | 184 |
+   | Our feature checks | 174 of 280 (corrected) | not run | not measured again |
    | paged.js documents, same number of pages | 85 of 114 | not run | 88 |
 
    Our code lost no test. Turning on `FragmentedOofInCb`, which our footnotes use, lost 17: fixed boxes, and boxes
    positioned in a clipped container, which gave 53 pages in place of 2. Step 3 removed it: our build
    now has the results of Chrome 156 in the first two rows.
+
+   *Correction, 28 December 2026.* The colour check looked at the page before the right one, from page 2 on. For Chrome,
+   11 of the 280 checks failed and 1 passed by mistake: 174 pass, not 164. The baselines here are measured again.
+   `revoked-blob-print.html` passes in some runs only, with unpatched Chrome too, and is marked so in them.
 
    Not done: Blink's tests that compare a text dump, which need Chromium's own test program; the ZWebKitGTK tests.
 3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
@@ -82,6 +86,9 @@ Each step ends with its tests passing.
    *Done when* the prototype's tests and a note of three pages pass.
    *Done, 27 December 2026:* the layout part. Notes split over pages, notes in positioned boxes, no
    `FragmentedOofInCb`, no text lost in 92 documents.
+   *Done, 28 December 2026:* the CSS and the styles of the area. All footnote checks pass: 217 of 289 feature checks in
+   total, 176 with Chrome 156; web-platform-tests and Blink tests as with Chrome 156; no text lost in 105 documents.
+   Left: `@footnote` styles in vertical text are not tested.
 
    *Design.* Three parts, so that only the second one costs a long build:
    - **Layout.** Notes go up to the page area in a list of their own (`PhysicalFragment::PropagatedData`, as sticky boxes
