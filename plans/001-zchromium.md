@@ -103,6 +103,28 @@ Each step ends with its tests passing.
      repeated table headers; vertical pages.
 4. **Running headers.** `string-set` with text, `attr()`, `content()` and more than one name; `string()` with `first`,
    `start`, `last`, `first-except`; inline elements; `position: running()` and `element()`, also with text beside it.
+   *Done when* the running header checks in `tests/features` (`css-running-content`, `css-paged` 16 and 17, `gap-ms` 16,
+   `rv-strs`) pass, and an element of 20 pages of header use prints on each of them.
+
+   *Design.*
+   - **One long build for steps 4 to 6.** A new property or selector costs about an hour of build, however many there are.
+     So the syntax of all three steps goes in together: `string-set`, `string()`, `element()`, `position: running()`,
+     `target-counter()`, `target-text()`, `:nth()`, `:blank`. Until its step is done, each new function prints nothing.
+     After that, layout work compiles in about a minute.
+   - **One new `ContentData` type** holds `string()`, `element()` and `target-*()`, with their names and keywords. It
+     replaces the prototype's counter with a name that starts with `string:`.
+   - **`string-set`** keeps, for each name, a list of parts: text, `attr()`, `content(text | before | after |
+     first-letter)`, `counter()`. The text is made when the pages are read. Elements inside a line count too; the prototype
+     sees blocks only.
+   - **Four values per name and page**, for `first`, `start`, `last`, `first-except`. The same table serves running elements.
+   - **`position: running(name)`** takes the element out of the text the way footnotes are taken out: a fixed box, in a
+     list of its own that goes up to the page. It keeps the styles of its place in the document.
+   - **`element(name)`** puts that box inside the margin box, on each page that shows it, as notes in repeated table
+     headers are: `LayoutRepeatableRoot`. It paints in the place of the page container, not of the page area.
+
+   *Main risk, tried first.* Repeated copies share the layout of the first one. A header used on portrait and landscape
+   pages needs two widths. Try a second layout for each width. If Chromium cannot do that, scale the first one, which
+   the feature list allows, and compare with paged.js.
 5. **Page numbers in the text.** `counter(page)` in the document, `counter-reset: page`, `target-counter()`,
    `target-text()`, the list of element ids with their pages, and the page callback for dynamic indexes. These need more than one layout pass; Chromium has a
    second pass for the total page count. *Done when* a contents list and a keyword index of a document of more than
