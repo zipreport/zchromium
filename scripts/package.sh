@@ -5,8 +5,15 @@ here=$(cd "$(dirname "$0")/.." && pwd); src=${1:?usage: package.sh SRC DEST}; de
 name=zchromium-$(cat "$here/CHROMIUM_VERSION")-linux-x64; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cd "$src/out/release"; mkdir "$tmp/$name"
 for f in $("$src/buildtools/linux64/gn" desc . //headless:headless_shell runtime_deps); do
-  case $f in ./*|locales/*) cp -r --parents "${f#./}" "$tmp/$name/" ;; esac
+  case $f in
+    gen/*|pyproto/*|../*|*mock_icd*|*VkLayer_khronos_validation*) ;; # sources and graphics debugging
+    *) cp -r --parents "${f#./}" "$tmp/$name/" ;;
+  esac
 done
+# Not in the list of files: --print-to-pdf needs the first, "hyphens: auto" the second.
+cp headless_command_resources.pak "$tmp/$name/"
+rm -rf "$tmp/$name/hyphen-data"; cp -r hyphen-data "$tmp/$name/"
+[ -f "$tmp/$name/icudtl.dat" ] || { echo "icudtl.dat is not in the list of files" >&2; exit 1; }
 cp "$src/LICENSE" "$tmp/$name/LICENSE.chromium"
 "$src/third_party/llvm-build/Release+Asserts/bin/llvm-strip" "$tmp/$name/headless_shell" 2>/dev/null || true
 tar -C "$tmp" -cJf "$dest/$name.tar.xz" "$name"
