@@ -72,13 +72,28 @@ Each step ends with its tests passing.
    | paged.js documents, same number of pages | 85 of 114 | not run | 88 |
 
    Our code lost no test. Turning on `FragmentedOofInCb`, which our footnotes use, lost 17: fixed boxes, and boxes
-   positioned in a clipped container, which gave 53 pages in place of 2. **Patch 0002 cannot stay as it is.**
+   positioned in a clipped container, which gave 53 pages in place of 2. Step 3 removed it: our build
+   now has the results of Chrome 156 in the first two rows.
 
    Not done: Blink's tests that compare a text dump, which need Chromium's own test program; the ZWebKitGTK tests.
 3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
    headers; right-to-left and vertical text; without the 17 tests that `FragmentedOofInCb` loses: use it for documents
    with footnotes only, or repair it, or do without it.
    *Done when* the prototype's tests and a note of three pages pass.
+   *Done, 27 December 2026:* the layout part. Notes split over pages, notes in positioned boxes, no
+   `FragmentedOofInCb`, no text lost in 92 documents.
+
+   *Design.* Three parts, so that only the second one costs a long build:
+   - **Layout.** Notes go up to the page area in a list of their own (`PhysicalFragment::PropagatedData`, as sticky boxes
+     do), not with the positioned boxes. No `FragmentedOofInCb`. A note that does not fit goes on on the next page, by
+     its break token; pages without text are added at the end when needed.
+   - **CSS, all in one build.** `::footnote-call` and `::footnote-marker` get their own selector types, which match
+     footnotes only, but keep the slots of `::interest-button` and `::before`: own slots would touch about 40 places
+     each. So `::before` of a note and its `::footnote-marker` are one box. Default content and the `footnote` counter
+     are set by the style resolver, not by the browser's style sheet, where the rule would apply to every element.
+     `footnote-policy`; `@footnote` inside `@page`, handled as the margin boxes are; `counter-reset: footnote` in `@page`.
+   - **Layout with those styles.** Border, padding, margin and `max-height` of the area; `line` and `block` policy; notes in
+     repeated table headers; vertical pages.
 4. **Running headers.** `string-set` with text, `attr()`, `content()` and more than one name; `string()` with `first`,
    `start`, `last`, `first-except`; inline elements; `position: running()` and `element()`, also with text beside it.
 5. **Page numbers in the text.** `counter(page)` in the document, `counter-reset: page`, `target-counter()`,

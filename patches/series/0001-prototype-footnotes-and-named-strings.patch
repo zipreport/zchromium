@@ -270,11 +270,32 @@ index fd5215f24e..3344693c97 100644
        // The `::interest-button` pseudo-element should only be created for
        // elements with the `interestfor` attribute.
        return nullptr;
+diff --git a/third_party/blink/renderer/core/frame/pagination_state.cc b/third_party/blink/renderer/core/frame/pagination_state.cc
+index 74210acc63..403ba990e5 100644
+--- a/third_party/blink/renderer/core/frame/pagination_state.cc
++++ b/third_party/blink/renderer/core/frame/pagination_state.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "third_party/blink/renderer/core/frame/pagination_state.h"
+ 
++#include "third_party/blink/renderer/core/layout/block_break_token.h"
+ #include "third_party/blink/renderer/core/layout/layout_block_flow.h"
+ #include "third_party/blink/renderer/core/layout/layout_view.h"
+ #include "third_party/blink/renderer/core/layout/pagination_utils.h"
+@@ -20,6 +21,8 @@ PaginationState::PaginationState()
+           MakeGarbageCollected<ObjectPaintProperties>()) {}
+ 
+ void PaginationState::Trace(Visitor* visitor) const {
++  visitor->Trace(footnotes_before_page);
++  visitor->Trace(footnotes_after_page);
+   visitor->Trace(anonymous_page_objects_);
+   visitor->Trace(content_area_paint_properties_);
+ }
 diff --git a/third_party/blink/renderer/core/frame/pagination_state.h b/third_party/blink/renderer/core/frame/pagination_state.h
-index 11cb2c560d..c570268629 100644
+index 11cb2c560d..cc07069014 100644
 --- a/third_party/blink/renderer/core/frame/pagination_state.h
 +++ b/third_party/blink/renderer/core/frame/pagination_state.h
-@@ -5,6 +5,9 @@
+@@ -5,12 +5,16 @@
  #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_FRAME_PAGINATION_STATE_H_
  #define THIRD_PARTY_BLINK_RENDERER_CORE_FRAME_PAGINATION_STATE_H_
  
@@ -284,12 +305,28 @@ index 11cb2c560d..c570268629 100644
  #include "third_party/blink/renderer/platform/heap/collection_support/heap_vector.h"
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
  #include "third_party/blink/renderer/platform/wtf/wtf_size_t.h"
-@@ -41,6 +44,12 @@ class TransformPaintPropertyNodeOrAlias;
+ 
+ namespace blink {
+ 
++class BlockBreakToken;
+ class ClipPaintPropertyNodeOrAlias;
+ class ComputedStyle;
+ class Document;
+@@ -41,6 +45,21 @@ class TransformPaintPropertyNodeOrAlias;
  // outside the page area, such as @page decorations / margins.
  class PaginationState : public GarbageCollected<PaginationState> {
   public:
 +  // Prototype: notes and named strings of the page being laid out.
 +  LayoutUnit footnote_height;
++  // The room that the notes may take, and if they may go on on the next page.
++  // Without the latter all notes are laid out, to know their size.
++  LayoutUnit footnote_room;
++  bool may_split_footnotes = false;
++  // If each note with its call on this page has some of its text here.
++  bool all_footnotes_started = true;
++  // Notes, or the rest of them, that go on on the page and on the next one.
++  HeapVector<Member<const BlockBreakToken>> footnotes_before_page;
++  HeapVector<Member<const BlockBreakToken>> footnotes_after_page;
 +  HashMap<AtomicString, String> strings_before_page;
 +  HashMap<AtomicString, String> first_strings_on_page;
 +  HashMap<AtomicString, String> strings_after_page;
@@ -313,6 +350,89 @@ index 8a96f60525..8ef73dc510 100644
      }
    }
  
+diff --git a/third_party/blink/renderer/core/layout/fragment_builder.cc b/third_party/blink/renderer/core/layout/fragment_builder.cc
+index 90dc57d309..7c61d54ace 100644
+--- a/third_party/blink/renderer/core/layout/fragment_builder.cc
++++ b/third_party/blink/renderer/core/layout/fragment_builder.cc
+@@ -553,6 +553,7 @@ void FragmentBuilder::PropagateFromFragment(
+ 
+   PropagateStickyDescendants(child);
+   PropagateSnapAreas(child);
++  PropagateFootnotes(child);
+   PropagateScrollInitialTarget(child);
+   PropagateNamedTriggers(child);
+ 
+@@ -693,11 +694,43 @@ void FragmentBuilder::AddChildInternal(const PhysicalFragment* child,
+   children_.push_back(LogicalFragmentLink(*child, child_offset));
+ }
+ 
++void FragmentBuilder::AddFootnote(LayoutBox* box) {
++  if (!footnotes_) {
++    footnotes_ = MakeGarbageCollected<GCedHeapVector<Member<LayoutBox>>>();
++  }
++  if (!footnotes_->Contains(box)) {
++    footnotes_->push_back(box);
++  }
++}
++
++void FragmentBuilder::PropagateFootnotes(const PhysicalFragment& child) {
++  if (const auto* footnotes = child.Footnotes()) {
++    for (const Member<LayoutBox>& box : *footnotes) {
++      AddFootnote(box);
++    }
++  }
++}
++
+ void FragmentBuilder::AddOutOfFlowChildCandidate(
+     const BlockNode& child,
+     const LogicalStaticPosition& static_pos,
+     bool allow_top_layer_nodes) {
+   DCHECK(child);
++  if (child.Style().IsFootnote()) {
++    AddFootnote(child.GetLayoutBox());
++    return;
++  }
++  if (child.GetDocument().Printing()) {
++    // An out-of-flow positioned box may be laid out after its page is done,
++    // which is too late to make room for its footnotes.
++    LayoutBox* root = child.GetLayoutBox();
++    for (LayoutObject* object = root->NextInPreOrder(root); object;
++         object = object->NextInPreOrder(root)) {
++      if (object->IsBox() && object->StyleRef().IsFootnote()) {
++        AddFootnote(To<LayoutBox>(object));
++      }
++    }
++  }
+   // Top-layer elements are processed separately in the OutOfFlowLayoutPart.
+   if (child.IsInTopOrViewTransitionLayer() && !allow_top_layer_nodes) {
+     return;
+diff --git a/third_party/blink/renderer/core/layout/fragment_builder.h b/third_party/blink/renderer/core/layout/fragment_builder.h
+index 4d084e1291..31b476bb9c 100644
+--- a/third_party/blink/renderer/core/layout/fragment_builder.h
++++ b/third_party/blink/renderer/core/layout/fragment_builder.h
+@@ -203,6 +203,14 @@ class CORE_EXPORT FragmentBuilder {
+   void PropagateStickyDescendants(const PhysicalFragment& child);
+   void PropagateSnapAreas(const PhysicalFragment& child);
+ 
++  // Footnotes are kept apart from the other out-of-flow positioned boxes: they
++  // have no containing block but the page area that has their call.
++  void AddFootnote(LayoutBox*);
++  void PropagateFootnotes(const PhysicalFragment& child);
++  const GCedHeapVector<Member<LayoutBox>>* Footnotes() const {
++    return footnotes_;
++  }
++
+   void AddSnapAreaForColumn(ColumnPseudoElement*);
+ 
+   // Propagate |child|'s anchor for the CSS Anchor Positioning to |this|
+@@ -579,6 +587,7 @@ class CORE_EXPORT FragmentBuilder {
+   GCedHeapVector<SplitAxisItem<LayoutBoxModelObject>>* sticky_descendants_ =
+       nullptr;
+   GCedHeapVector<SnapArea>* snap_areas_ = nullptr;
++  GCedHeapVector<Member<LayoutBox>>* footnotes_ = nullptr;
+   // Animation triggers belonging to the element to which this fragment belongs,
+   // or an element in its subtree.
+   TriggerScopedNameMap* named_triggers_ = nullptr;
 diff --git a/third_party/blink/renderer/core/layout/fragmentation_utils.cc b/third_party/blink/renderer/core/layout/fragmentation_utils.cc
 index a001736942..c79ddf0256 100644
 --- a/third_party/blink/renderer/core/layout/fragmentation_utils.cc
@@ -334,8 +454,23 @@ index a001736942..c79ddf0256 100644
      builder->SetConsumedBlockSize(consumed_block_size);
  
      if (previous_break_token && previous_break_token->MonolithicOverflow()) {
+diff --git a/third_party/blink/renderer/core/layout/layout_box.cc b/third_party/blink/renderer/core/layout/layout_box.cc
+index 2ce8761cac..dc538fcae1 100644
+--- a/third_party/blink/renderer/core/layout/layout_box.cc
++++ b/third_party/blink/renderer/core/layout/layout_box.cc
+@@ -3639,8 +3639,8 @@ bool LayoutBox::IsMonolithic() const {
+   // level. (Likely same for Table and Grid).
+   if (IsInline() || IsSemiReplaced() || HasUnsplittableScrollingOverflow() ||
+       IsOverscrollContainer() || (Parent() && IsWritingModeRoot()) ||
+-      (IsFixedPositioned() && GetDocument().Printing() &&
+-       IsA<LayoutView>(Container())) ||
++      (IsFixedPositioned() && !StyleRef().IsFootnote() &&
++       GetDocument().Printing() && IsA<LayoutView>(Container())) ||
+       ShouldApplySizeContainment() || IsFrameSet() ||
+       StyleRef().HasLineClamp() || IsScrollMarkerGroup()) {
+     return true;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
-index 606609c9e9..c245b60aac 100644
+index 606609c9e9..be4b474d10 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 @@ -51,6 +51,7 @@
@@ -346,64 +481,135 @@ index 606609c9e9..c245b60aac 100644
  #include "third_party/blink/renderer/core/view_transition/view_transition_utils.h"
  #include "third_party/blink/renderer/platform/heap/collection_support/clear_collection_scope.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
-@@ -642,6 +643,46 @@ void OutOfFlowLayoutPart::Run() {
-       &candidates);
-   container_builder_.SwapOutOfFlowPositionedCandidates(&candidates);
- 
-+  if (container_builder_.GetBoxType() == PhysicalFragment::kPageArea) {
-+    // Prototype: stack the footnotes at the end of the page of their calls.
-+    const ConstraintSpace& page_space = GetConstraintSpace();
-+    HeapVector<LogicalOofPositionedNode> others;
-+    HeapVector<Member<const LayoutResult>> notes;
-+    LayoutUnit notes_height;
-+    for (const LogicalOofPositionedNode& candidate : candidates) {
-+      if (!candidate.Node().Style().IsFootnote()) {
-+        others.push_back(candidate);
-+        continue;
-+      }
-+      ConstraintSpaceBuilder builder(
-+          page_space, candidate.Node().Style().GetWritingDirection(),
-+          /*is_new_fc=*/true);
-+      LogicalSize size(page_space.AvailableSize().inline_size, kIndefiniteSize);
-+      builder.SetAvailableSize(size);
-+      builder.SetPercentageResolutionSize(size);
-+      builder.SetIsFixedInlineSize(true);
-+      const LayoutResult* note =
-+          candidate.Node().Layout(builder.ToConstraintSpace());
-+      notes_height += LogicalFragment(page_space.GetWritingDirection(),
-+                                      note->GetPhysicalFragment())
-+                          .BlockSize();
-+      notes.push_back(note);
-+    }
-+    LayoutUnit offset = page_space.AvailableSize().block_size - notes_height;
-+    for (const LayoutResult* note : notes) {
-+      container_builder_.AddResult(*note, LogicalOffset(LayoutUnit(), offset),
-+                                   /*margins=*/std::nullopt);
-+      container_builder_.SetHasOutOfFlowFragmentChild(true);
-+      offset += LogicalFragment(page_space.GetWritingDirection(),
-+                                note->GetPhysicalFragment())
-+                    .BlockSize();
-+    }
-+    // 12px between the text and the notes.
-+    Node().GetDocument().View()->GetPaginationState()->footnote_height =
-+        notes.empty() ? LayoutUnit() : notes_height + 12;
-+    candidates = std::move(others);
-+  }
-+
-   if (!candidates.empty()) {
-     LayoutCandidates(candidates);
-   } else if (!RuntimeEnabledFeatures::FragmentedOofInCbEnabled()) {
-@@ -2702,6 +2743,10 @@ bool OutOfFlowLayoutPart::IsContainingBlockForCandidate(
-     return true;
+@@ -623,6 +624,10 @@ void OutOfFlowLayoutPart::Run() {
+     return;
    }
  
-+  if (candidate.Node().Style().IsFootnote()) {
-+    return false;
++  if (container_builder_.GetBoxType() == PhysicalFragment::kPageArea) {
++    LayoutFootnotes();
 +  }
 +
-   // Other types of fragmentainers are not allowed to be containing blocks.
-   if (container_builder_.IsFragmentainerBoxType()) {
-     return false;
+   if (!RuntimeEnabledFeatures::FragmentedOofInCbEnabled()) {
+     if (container_builder_.IsPaginatedRoot()) {
+       PropagateOOFsFromPageAreas();
+@@ -696,6 +701,103 @@ void OutOfFlowLayoutPart::Run() {
+   }
+ }
+ 
++void OutOfFlowLayoutPart::LayoutFootnotes() {
++  // Space between the text and the notes.
++  constexpr int kGap = 12;
++  const ConstraintSpace& page_space = GetConstraintSpace();
++  const LayoutUnit page_size = page_space.AvailableSize().block_size;
++  PaginationState& state = *Node().GetDocument().View()->GetPaginationState();
++  const LayoutUnit room = std::min(state.footnote_room, page_size) - kGap;
++  const bool may_split = state.may_split_footnotes;
++  state.footnotes_after_page.clear();
++  state.all_footnotes_started = true;
++
++  HeapVector<Member<const LayoutResult>> notes;
++  LayoutUnit used;
++  bool is_full = false;
++  auto Add = [&](BlockNode node, const BlockBreakToken* break_token) {
++    auto Defer = [&]() {
++      state.footnotes_after_page.push_back(
++          break_token ? break_token
++                      : BlockBreakToken::CreateBreakBefore(
++                            node, /*is_forced_break=*/false));
++      is_full = true;
++      if (!break_token) {
++        state.all_footnotes_started = false;
++      }
++    };
++    if (is_full) {
++      Defer();
++      return;
++    }
++    ConstraintSpaceBuilder builder(page_space,
++                                   node.Style().GetWritingDirection(),
++                                   /*is_new_fc=*/true);
++    LogicalSize size(page_space.AvailableSize().inline_size, kIndefiniteSize);
++    builder.SetAvailableSize(size);
++    builder.SetPercentageResolutionSize(size);
++    builder.SetIsFixedInlineSize(true);
++    if (may_split && !node.IsMonolithic()) {
++      builder.SetFragmentationType(kFragmentPage);
++      builder.SetFragmentainerBlockSize(room);
++      builder.SetFragmentainerOffset(used);
++      if (!used) {
++        builder.SetIsAtFragmentainerStart();
++        // Something has to fit, or this never ends.
++        builder.SetRequiresContentBeforeBreaking(true);
++      }
++    }
++    const LayoutResult* note =
++        node.Layout(builder.ToConstraintSpace(), break_token);
++    if (note->Status() != LayoutResult::kSuccess) {
++      Defer();
++      return;
++    }
++    const auto& fragment = To<PhysicalBoxFragment>(note->GetPhysicalFragment());
++    const LayoutUnit block_size =
++        LogicalFragment(page_space.GetWritingDirection(), fragment).BlockSize();
++    if (may_split && used && (!block_size || used + block_size > room)) {
++      Defer();
++      return;
++    }
++    used += block_size;
++    notes.push_back(note);
++    if (const BlockBreakToken* rest = fragment.GetBreakToken()) {
++      state.footnotes_after_page.push_back(rest);
++      is_full = true;
++    }
++  };
++  for (const Member<const BlockBreakToken>& rest :
++       state.footnotes_before_page) {
++    Add(To<BlockNode>(rest->InputNode()),
++        rest->IsBreakBefore() ? nullptr : rest.Get());
++  }
++  if (const auto* footnotes = container_builder_.Footnotes()) {
++    for (const Member<LayoutBox>& box : *footnotes) {
++      // A block with the call can go on on this page, and bring its note again.
++      if (std::ranges::any_of(
++              state.footnotes_before_page,
++              [&](const Member<const BlockBreakToken>& rest) {
++                return rest->InputNode().GetLayoutBox() == box;
++              })) {
++        continue;
++      }
++      Add(BlockNode(box), nullptr);
++    }
++  }
++
++  LayoutUnit offset = page_size - used;
++  for (const LayoutResult* note : notes) {
++    container_builder_.AddResult(*note, LogicalOffset(LayoutUnit(), offset),
++                                 /*margins=*/std::nullopt);
++    container_builder_.SetHasOutOfFlowFragmentChild(true);
++    offset += LogicalFragment(page_space.GetWritingDirection(),
++                              note->GetPhysicalFragment())
++                  .BlockSize();
++  }
++  state.footnote_height = notes.empty() ? LayoutUnit() : used + kGap;
++}
++
+ void OutOfFlowLayoutPart::PropagateOOFsFromPageAreas() {
+   DCHECK(!RuntimeEnabledFeatures::FragmentedOofInCbEnabled());
+   DCHECK(container_builder_.IsPaginatedRoot());
+diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
+index 431e656af6..4dbb6ceffc 100644
+--- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
++++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
+@@ -45,6 +45,9 @@ class CORE_EXPORT OutOfFlowLayoutPart {
+   explicit OutOfFlowLayoutPart(BoxFragmentBuilder* container_builder);
+   void Run();
+ 
++  // Lay out the footnotes of a page area, and stack them at its end.
++  void LayoutFootnotes();
++
+   struct ColumnBalancingInfo {
+     DISALLOW_NEW();
+ 
 diff --git a/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc b/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
 index 973a2d403a..fcd056ab88 100644
 --- a/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
@@ -553,7 +759,7 @@ index 9c560e8fbf..58c9e38bf6 100644
                             LogicalOffset target_offset,
                             LayoutUnit safe_printable_inset_in_document_coords);
 diff --git a/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc b/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
-index c0018b6901..c048ca7b63 100644
+index c0018b6901..33c0baefde 100644
 --- a/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
 @@ -4,6 +4,8 @@
@@ -565,71 +771,212 @@ index c0018b6901..c048ca7b63 100644
  #include <algorithm>
  
  #include "third_party/blink/renderer/core/css/counters_attachment_context.h"
-@@ -38,6 +40,7 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
+@@ -38,6 +40,9 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
    container_builder_.SetIsBlockFragmentationContextRoot();
  
    PageAreaLayoutParams page_area_params;
-+  Node().GetDocument().View()->GetPaginationState()->strings_before_page.clear();
++  PaginationState& state = *Node().GetDocument().View()->GetPaginationState();
++  state.strings_before_page.clear();
++  state.footnotes_before_page.clear();
  
    CountersAttachmentContext counters_context;
    counters_context.SetAttachmentRootIsDocumentElement();
-@@ -79,6 +82,38 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
+@@ -79,6 +84,61 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
        DCHECK_EQ(page_name, result.fragment->PropagatedPageName());
      }
  
-+    // Prototype: when the notes of this page need more room than it kept, lay
-+    // it out again. More room means fewer calls, so look for the least room
-+    // that holds the notes of the calls that are left.
-+    PaginationState* state =
-+        Node().GetDocument().View()->GetPaginationState();
-+    LayoutUnit limit =
-+        GetPageArea(GetPageBorderBox(*result.fragment)).Size().height * 3 / 4;
-+    auto LayoutWithReserve = [&](LayoutUnit reserve) {
++    // When the notes of this page need more room than it kept, lay it out
++    // again. More room means fewer calls, so look for the least room that holds
++    // the notes of the calls that are left.
++    const LayoutUnit page_size =
++        ToLogicalSize(
++            GetPageArea(GetPageBorderBox(*result.fragment)).Size(),
++            Style().GetWritingMode())
++            .block_size;
++    const LayoutUnit limit = page_size * 3 / 4;
++    auto LayoutWithReserve = [&](LayoutUnit reserve, bool may_split) {
 +      page_area_params.footnote_reserve = reserve;
++      state.footnote_room = reserve;
++      state.may_split_footnotes = may_split;
 +      result = LayoutPageContainer(page_index, total_page_count, page_name,
-+                                   counters_context, page_area_params);
-+      return state->footnote_height <= reserve;
++                                   counters_context.DeepClone(),
++                                   page_area_params);
++      return state.footnote_height <= reserve && state.all_footnotes_started;
 +    };
-+    if (state->footnote_height > LayoutUnit()) {
++    // Lay out with the least room that is enough.
++    auto FindReserve = [&](LayoutUnit enough, bool may_split) {
 +      LayoutUnit too_small;
-+      LayoutUnit enough = std::min(state->footnote_height, limit);
-+      bool fits = LayoutWithReserve(enough);
-+      if (fits && state->footnote_height < enough) {
-+        while (enough - too_small > LayoutUnit(4)) {
-+          LayoutUnit middle = (enough + too_small) / 2;
-+          if (LayoutWithReserve(middle)) {
-+            enough = middle;
-+          } else {
-+            too_small = middle;
-+          }
++      while (enough - too_small > LayoutUnit(4)) {
++        LayoutUnit middle = (enough + too_small) / 2;
++        if (LayoutWithReserve(middle, may_split)) {
++          enough = middle;
++        } else {
++          too_small = middle;
 +        }
-+        LayoutWithReserve(enough);
++      }
++      LayoutWithReserve(enough, may_split);
++      return enough;
++    };
++    if (state.footnote_height && !page_area_params.template_fragmentainer) {
++      LayoutUnit enough = std::min(state.footnote_height, limit);
++      if (!LayoutWithReserve(enough, /*may_split=*/false)) {
++        LayoutWithReserve(limit, /*may_split=*/true);
++      } else {
++        if (state.footnote_height < enough) {
++          enough = FindReserve(enough, /*may_split=*/false);
++        }
++        // A long note can push its call to the next page, and leave much of
++        // this one empty. Then let the note begin here, and go on there.
++        if (state.footnotes_before_page.empty() &&
++            enough - state.footnote_height > page_size / 10) {
++          FindReserve(enough, /*may_split=*/true);
++        }
 +      }
 +    }
++    state.footnote_room = LayoutUnit();
++    state.may_split_footnotes = false;
++    std::swap(state.footnotes_before_page, state.footnotes_after_page);
++    state.footnotes_after_page.clear();
 +    page_area_params.footnote_reserve = LayoutUnit();
-+    state->strings_before_page = state->strings_after_page;
++    state.strings_before_page = state.strings_after_page;
 +
      // Each page container establishes its own coordinate system, without any
      // relationship to other page containers (there *is* a relationship on the
      // document contents side of things (stitched coordinate system), but that's
-@@ -125,6 +160,9 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
+@@ -92,7 +152,16 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
+     counters_context = std::move(result.counters_context);
+     needs_total_page_count |= result.needs_total_page_count;
+     page_index++;
+-  } while (page_area_params.break_token);
++    page_area_params.template_fragmentainer = nullptr;
++    if (!page_area_params.break_token && !state.footnotes_before_page.empty()) {
++      // The document has ended, but not its notes.
++      page_area_params.template_fragmentainer =
++          &GetPageArea(GetPageBorderBox(*result.fragment));
++      state.footnote_room = LayoutUnit::Max();
++      state.may_split_footnotes = true;
++    }
++  } while (page_area_params.break_token ||
++           page_area_params.template_fragmentainer);
+ 
+   // Compute the block-axis size now that we know our content size.
+   LayoutUnit block_size = ComputeBlockSizeForFragment(
+@@ -125,6 +194,7 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
      page_area_params = PageAreaLayoutParams();
      total_page_count = page_containers.size();
      page_index = 0;
-+    PaginationState* state =
-+        Node().GetDocument().View()->GetPaginationState();
-+    state->strings_before_page.clear();
++    state.strings_before_page.clear();
  
      counters_context = CountersAttachmentContext();
      counters_context.SetAttachmentRootIsDocumentElement();
-@@ -149,6 +187,7 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
+@@ -149,6 +219,7 @@ const LayoutResult* PaginatedRootLayoutAlgorithm::Layout() {
  
        page_area_params.break_token = result.fragmentainer_break_token;
        counters_context = std::move(result.counters_context);
-+      state->strings_before_page = state->strings_after_page;
++      state.strings_before_page = state.strings_after_page;
        page_containers.emplace_back(*result.fragment, old_container.offset);
        page_index++;
      }
+diff --git a/third_party/blink/renderer/core/layout/physical_fragment.cc b/third_party/blink/renderer/core/layout/physical_fragment.cc
+index 9921812082..3492b4e681 100644
+--- a/third_party/blink/renderer/core/layout/physical_fragment.cc
++++ b/third_party/blink/renderer/core/layout/physical_fragment.cc
+@@ -353,12 +353,13 @@ PhysicalFragment::PhysicalFragment(FragmentBuilder* builder,
+           builder->HasOutOfFlowInFragmentainerSubtree()),
+       propagated_data_((builder->sticky_descendants_ || builder->snap_areas_ ||
+                         builder->scroll_start_target_ ||
+-                        builder->named_triggers_)
++                        builder->named_triggers_ || builder->footnotes_)
+                            ? MakeGarbageCollected<PropagatedData>(
+                                  builder->sticky_descendants_,
+                                  builder->snap_areas_,
+                                  builder->scroll_start_target_,
+-                                 builder->named_triggers_)
++                                 builder->named_triggers_,
++                                 builder->footnotes_)
+                            : nullptr),
+       break_token_(std::move(builder->break_token_)),
+       oof_data_(builder->oof_positioned_descendants_.empty() &&
+@@ -798,6 +799,7 @@ void PhysicalFragment::PropagatedData::Trace(Visitor* visitor) const {
+   visitor->Trace(snap_areas);
+   visitor->Trace(scroll_initial_target);
+   visitor->Trace(named_triggers);
++  visitor->Trace(footnotes);
+ }
+ 
+ std::ostream& operator<<(std::ostream& out, const PhysicalFragment& fragment) {
+diff --git a/third_party/blink/renderer/core/layout/physical_fragment.h b/third_party/blink/renderer/core/layout/physical_fragment.h
+index f841dd79fe..c41920fb18 100644
+--- a/third_party/blink/renderer/core/layout/physical_fragment.h
++++ b/third_party/blink/renderer/core/layout/physical_fragment.h
+@@ -128,17 +128,20 @@ class CORE_EXPORT PhysicalFragment : public GarbageCollected<PhysicalFragment> {
+                        sticky_descendants,
+                    const GCedHeapVector<SnapArea>* snap_areas,
+                    const Member<const LayoutObject> scroll_initial_target,
+-                   const TriggerScopedNameMap* named_triggers)
++                   const TriggerScopedNameMap* named_triggers,
++                   const GCedHeapVector<Member<LayoutBox>>* footnotes)
+         : sticky_descendants(sticky_descendants),
+           snap_areas(snap_areas),
+           scroll_initial_target(scroll_initial_target),
+-          named_triggers(named_triggers) {}
++          named_triggers(named_triggers),
++          footnotes(footnotes) {}
+     void Trace(Visitor* visitor) const;
+     Member<const GCedHeapVector<SplitAxisItem<LayoutBoxModelObject>>>
+         sticky_descendants;
+     Member<const GCedHeapVector<SnapArea>> snap_areas;
+     Member<const LayoutObject> scroll_initial_target;
+     Member<const TriggerScopedNameMap> named_triggers;
++    Member<const GCedHeapVector<Member<LayoutBox>>> footnotes;
+   };
+ 
+   PhysicalFragment(FragmentBuilder* builder,
+@@ -695,6 +698,12 @@ class CORE_EXPORT PhysicalFragment : public GarbageCollected<PhysicalFragment> {
+ 
+   const GCedHeapVector<SnapArea>& SnapAreas() const;
+ 
++  // The footnotes with their call in this fragment, in document order. Null if
++  // there are none. The page area lays them out.
++  const GCedHeapVector<Member<LayoutBox>>* Footnotes() const {
++    return propagated_data_ ? propagated_data_->footnotes.Get() : nullptr;
++  }
++
+   bool HasPendingSnapAreas() const {
+     return std::ranges::any_of(SnapAreas(), &SnapArea::IsPending);
+   }
+diff --git a/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc b/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
+index 16cced6ff4..f13d7d1dc9 100644
+--- a/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
++++ b/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
+@@ -9,6 +9,11 @@
+ #include "third_party/blink/renderer/core/layout/physical_box_fragment.h"
+ #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+ 
++#include "third_party/blink/renderer/core/dom/document.h"
++#include "third_party/blink/renderer/core/frame/local_frame_view.h"
++#include "third_party/blink/renderer/core/frame/pagination_state.h"
++#include "third_party/blink/renderer/core/layout/out_of_flow_layout_part.h"
++
+ namespace blink {
+ 
+ SimplifiedOofLayoutAlgorithm::SimplifiedOofLayoutAlgorithm(
+@@ -54,6 +59,15 @@ void SimplifiedOofLayoutAlgorithm::ResumeColumnLayout(
+ }
+ 
+ const LayoutResult* SimplifiedOofLayoutAlgorithm::Layout() {
++  if (container_builder_.GetBoxType() == PhysicalFragment::kPageArea &&
++      !Node()
++           .GetDocument()
++           .View()
++           ->GetPaginationState()
++           ->footnotes_before_page.empty()) {
++    // A page after the end of the document, for the rest of its footnotes.
++    OutOfFlowLayoutPart(&container_builder_).LayoutFootnotes();
++  }
+   FinishFragmentationForFragmentainer(&container_builder_);
+   return container_builder_.ToBoxFragment();
+ }
 diff --git a/third_party/blink/renderer/core/style/computed_style.h b/third_party/blink/renderer/core/style/computed_style.h
 index 8a66b824a4..b696dfe02c 100644
 --- a/third_party/blink/renderer/core/style/computed_style.h

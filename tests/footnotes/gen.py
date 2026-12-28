@@ -21,3 +21,17 @@ reset(); doc('long','','<p>'+L(0)+note(1500)+'</p>'+''.join(f'<p>{L(k)}</p>' for
 reset(); doc('strings','h1{string-set:title content();break-before:page}@page{@top-left{content:"T:" string(title) "|"}@bottom-right{content:counter(page) "/" counter(pages)}}','<p>intro</p>'+''.join(f'<h1>Chapter{i}</h1>'+''.join(f'<p>{L(k)}</p>' for k in range(16 if i%2 else 3)) for i in range(1,7)))
 reset(); doc('big','h1{string-set:title content();break-before:page}@page{@top-left{content:string(title)}}',''.join(f'<h1>Chapter{i}</h1>'+''.join(f'<p>{L(k)} {L(k)} {note() if k%9==0 else ""}</p>' for k in range(63)) for i in range(26)))
 reset(); doc('bignone','h1{break-before:page}',''.join(f'<h1>Chapter{i}</h1>'+''.join(f'<p>{L(k)} {L(k)}</p>' for k in range(63)) for i in range(26)))
+# notes with numbered words, so that a lost or repeated word shows
+def words(k,c): return f'CALL{k}x<span class=f>NOTE{k}x '+' '.join(f'n{k}w{i}' for i in range(c))+f'</span>'
+P=lambda a,b:''.join(f'<p>{L(k)}</p>' for k in range(a,b))
+doc('split-start','','<p>'+L(0)+words(1,1500)+'</p>'+P(1,14))
+doc('split-middle','',P(0,5)+'<p>'+L(5)+words(1,900)+'</p>'+P(6,16))
+doc('split-end','',P(0,5)+'<p>LAST1 '+words(1,1500)+'</p>')
+doc('split-two','',P(0,3)+'<p>'+L(3)+words(1,700)+'</p>'+P(4,6)+'<p>'+L(6)+words(2,700)+'</p>'+P(7,16)+'<p>'+L(16)+words(3,5)+'</p>'+P(17,20))
+doc('split-short','',''.join(f'<p>{L(k)} {words(k+1,30)}</p>' for k in range(30)))
+doc('split-blocks','.f p{margin:4px 0}',P(0,4)+'<div>'+L(4)+'CALL1x<div class=f>NOTE1x'+''.join('<p>'+' '.join(f'n1w{j*50+i}' for i in range(50))+'</p>' for j in range(20))+'</div></div>'+P(5,14))
+doc('split-sizes','@page:left{size:A4 landscape}','<p>'+L(0)+words(1,1500)+'</p>'+P(1,14))
+doc('fixed','.x{position:fixed;top:0;right:0}','<div class=x>FIXEDx</div>'+''.join(f'<p>{L(k)} {words(k+1,12)}</p>' for k in range(20)))
+doc('absolute','.a{position:absolute;top:30mm;left:0;width:60mm}.r{position:relative;height:60mm}',P(0,2)+'<div class=r><div class=a>'+L(2)+words(1,12)+'</div></div>'+P(3,12))
+doc('transform','.t{transform:translateX(3mm);padding-right:5mm}',''.join(f'<div class=t><p>{L(k)} {words(k+1,12)}</p></div>' for k in range(16)))
+doc('float','.l{float:left;width:45mm}',''.join(f'<div class=l>{L(k)} {words(k+1,12)}</div><p>{L(k+50)}</p>' for k in range(10)))

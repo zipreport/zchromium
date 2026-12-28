@@ -19,4 +19,9 @@ wait
 echo "wpt:      $("$out/print" check -suite wpt -root "$web/external/wpt" -out "$out/wpt")"
 echo "blink:    $("$out/print" check -suite blink -root "$web" -out "$out/blink")"
 echo "features: $("$out/print" features -browser "$browser" -features "${FEATURES:-}" -j "${JOBS:-2}" -root "$here/tests/features" -out "$out/features" | tail -n 1)"
+fn=$out/footnotes; mkdir -p "$fn"; python3 "$here/tests/footnotes/gen.py" "$fn"; python3 "$here/tests/footnotes/sweep.py" "$fn"
+run -suite dir -root "$fn" -out "$fn/pdf"
+for f in "$fn"/pdf/*.html.pdf; do mv "$f" "$fn/$(basename "$f" .html.pdf).pdf"; done
+python3 "$here/tests/footnotes/check.py" "$fn" > "$fn/result.txt" || { echo "footnotes: text lost, see $fn/result.txt"; exit 1; }
+echo "footnotes: no text lost in $(grep -c . "$fn/result.txt") documents"
 [ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"
