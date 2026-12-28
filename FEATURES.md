@@ -11,7 +11,7 @@ features, and from the source of paged.js.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-106 features: 58 in Chromium, 15 done, 32 to do, 1 prototype. A feature that both lack, such as `leader()`, is not
+106 features: 58 in Chromium, 27 done, 21 to do, 0 prototype. A feature that both lack, such as `leader()`, is not
 required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -41,7 +41,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Feature | From | State |
 |---|---|---|
 | `:first`, `:left`, `:right` for margin boxes | both | in Chromium |
-| `:nth(An+B)` | both | to do |
+| `:nth(An+B)` | both | done |
 | `:nth(An+B of name)` | check paged.js first | to do |
 | `:blank` | paged.js | to do |
 | `page: name` starts a new page | both | in Chromium |
@@ -73,17 +73,22 @@ A state changes to **done** only when a test in this repository prints it and ch
 
 | Feature | From | State |
 |---|---|---|
-| `string-set: name content()`, `string(name)` | both | prototype |
-| `string(name, first/last)` | both | to do |
-| `string(name, start)` | both | to do |
-| `string(name, first-except)` | paged.js | to do |
-| `string-set` with `attr()` | both | to do |
-| `string-set` with `content(text)`, or with two names | both | to do |
-| Text after `string()` in `content` | both | to do |
-| `position: running()`, `element(name)` | both | to do |
-| Text and `element()` in one box | ZWebKitGTK | to do |
-| Running elements keep images, gradients, borders and nested blocks | both | to do |
-| A running element wider than its box is laid out again at the width of the box, or scaled | ZWebKitGTK | to do |
+| `string-set: name content()`, `string(name)` | both | done |
+| `string(name, first/last)` | both | done |
+| `string(name, start)` | both | done |
+| `string(name, first-except)` | paged.js | done |
+| `string-set` with `attr()` | both | done |
+| `string-set` with `content(text)`, or with two names | both | done |
+| Text after `string()` in `content` | both | done |
+| `position: running()`, `element(name)` | both | done |
+| Text and `element()` in one box | ZWebKitGTK | done |
+| Running elements keep images, gradients, borders and nested blocks | both | done |
+| A running element wider than its box is laid out again at the width of the box, or scaled | ZWebKitGTK | done |
+
+A running element alone in its margin box is as wide as the box; a line of plain text follows the `text-align` of the
+box. It inherits from its place in the document. In paged.js it inherits from the margin box.
+Limits: `counter()` in `string-set` gives nothing; `start` is always the value of the page before, also when the
+element is the first thing on the page.
 
 ### Page counter and cross-references
 

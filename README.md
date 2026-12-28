@@ -6,10 +6,11 @@ paged.js polyfill. Any DevTools driver works with it, such as [rod](https://gith
 **State: prototype.** Not for production. The plan is in `plans/001-zchromium.md`; `FEATURES.md` lists
 everything it must do: all of paged.js and all of ZWebKitGTK.
 
-| Works in the prototype | Missing |
+| Works | Missing |
 |---|---|
-| `float: footnote`, `::footnote-call`, `::footnote-marker` | notes longer than a page, footnote area styles |
-| `string-set: name content()` and `string(name)` in margin boxes | other values, inline elements, `string(name, last)` |
+| Footnotes: calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers per page | |
+| `string-set`, `string()`, `position: running()`, `element()` | `counter()` in `string-set` |
+| `:nth()` pages | page numbers in the text, `target-counter()`, `:blank` |
 
 ## Build
 

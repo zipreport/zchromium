@@ -24,4 +24,9 @@ run -suite dir -root "$fn" -out "$fn/pdf"
 for f in "$fn"/pdf/*.html.pdf; do mv "$f" "$fn/$(basename "$f" .html.pdf).pdf"; done
 python3 "$here/tests/footnotes/check.py" "$fn" > "$fn/result.txt" || { echo "footnotes: text lost, see $fn/result.txt"; exit 1; }
 echo "footnotes: no text lost in $(grep -c . "$fn/result.txt") documents"
+rh=$out/running; mkdir -p "$rh"; python3 "$here/tests/running/gen.py" "$rh"
+run -suite dir -root "$rh" -out "$rh/pdf"
+for f in "$rh"/pdf/*.html.pdf; do mv "$f" "$rh/$(basename "$f" .html.pdf).pdf"; done
+python3 "$here/tests/running/check.py" "$rh" > "$rh/result.txt" || { echo "running headers: wrong, see $rh/result.txt"; exit 1; }
+echo "running headers: right in $(grep -c . "$rh/result.txt") documents"
 [ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"

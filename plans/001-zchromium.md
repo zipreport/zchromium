@@ -59,6 +59,10 @@ Each step ends with its tests passing.
 
 1. **Repository and build.** Pinned tag, patches applied by script, build in a container, release settings.
    Measure: build time, size of the package, start time. *Done when* a clean machine builds a package that rod starts.
+   *Done, 28 December 2026*, with link-time optimisation, control-flow integrity and profile-guided optimisation off.
+   The last 27,728 of about 40,000 steps took 4 hours with 4 processors and 8 GB. The package is 70 MB, 221 MB
+   unpacked. Start and print of a one-line page: 145 ms, the full Chrome 156 takes 511 ms. All suites give the same results
+   with the package as with the test build. Not done: a build on a clean machine from start to end.
 2. **Safety net.** Chromium's own print tests on an unpatched build and on ours; the paged media tests of
    web-platform-tests; the 113 paged.js documents; the ZWebKitGTK tests that check pages and not internals.
    *Done when* a list of known failures is recorded and every later step is compared with it.
@@ -121,6 +125,12 @@ Each step ends with its tests passing.
      list of its own that goes up to the page. It keeps the styles of its place in the document.
    - **`element(name)`** puts that box inside the margin box, on each page that shows it, as notes in repeated table
      headers are: `LayoutRepeatableRoot`. It paints in the place of the page container, not of the page area.
+
+   *Done, 28 December 2026.* 241 of 289 feature checks pass, 176 with Chrome 156; no web-platform-test or Blink test
+   is lost. `tests/running` has 11 documents, with a header on 50 pages. The syntax of steps 5 and 6 is in the
+   same build; `:nth()` works already.
+   The risk below did not come true: the element is laid out once for each width, and each page gets a copy of the
+   layout with its width.
 
    *Main risk, tried first.* Repeated copies share the layout of the first one. A header used on portrait and landscape
    pages needs two widths. Try a second layout for each width. If Chromium cannot do that, scale the first one, which
