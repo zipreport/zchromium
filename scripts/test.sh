@@ -29,4 +29,9 @@ run -suite dir -root "$rh" -out "$rh/pdf"
 for f in "$rh"/pdf/*.html.pdf; do mv "$f" "$rh/$(basename "$f" .html.pdf).pdf"; done
 python3 "$here/tests/running/check.py" "$rh" > "$rh/result.txt" || { echo "running headers: wrong, see $rh/result.txt"; exit 1; }
 echo "running headers: right in $(grep -c . "$rh/result.txt") documents"
+pr=$out/references; mkdir -p "$pr"; python3 "$here/tests/references/gen.py" "$pr"
+run -suite dir -root "$pr" -out "$pr/pdf"
+for f in "$pr"/pdf/*.html.pdf; do mv "$f" "$pr/$(basename "$f" .html.pdf).pdf"; done
+python3 "$here/tests/references/check.py" "$pr" > "$pr/result.txt" || { echo "page numbers: wrong, see $pr/result.txt"; exit 1; }
+echo "page numbers: right in $(grep -c . "$pr/result.txt") documents"
 [ -z "$base" ] || "$out/print" against "$here/tests/baseline/$base" "$out"

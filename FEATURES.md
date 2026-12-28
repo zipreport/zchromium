@@ -11,7 +11,7 @@ features, and from the source of paged.js.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-106 features: 58 in Chromium, 27 done, 21 to do, 0 prototype. A feature that both lack, such as `leader()`, is not
+106 features: 58 in Chromium, 38 done, 10 to do, 0 prototype. A feature that both lack, such as `leader()`, is not
 required.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -94,13 +94,13 @@ element is the first thing on the page.
 
 | Feature | From | State |
 |---|---|---|
-| `counter-reset: page` in the document | paged.js | to do |
+| `counter-reset: page` in the document | paged.js | done |
 | `counter-increment: page` in `@page` | paged.js | in Chromium |
-| `counter(page)` in the text | paged.js | to do |
-| `target-counter(attr(href), page)` | both | to do |
-| `target-counter()` with counter styles, other counters or attributes | paged.js | to do |
-| `target-text()`: `content`, `before`, `first-letter` | paged.js | to do |
-| `target-text(…, after)` | paged.js | to do |
+| `counter(page)` in the text | paged.js | done |
+| `target-counter(attr(href), page)` | both | done |
+| `target-counter()` with counter styles, other counters or attributes | paged.js | done |
+| `target-text()`: `content`, `before`, `first-letter` | paged.js | done |
+| `target-text(…, after)` | paged.js | done |
 
 ### Page breaks
 
@@ -170,7 +170,7 @@ text.
 | `alt` text of a missing image | paged.js | in Chromium |
 | Vertical writing: margin boxes and page counter | ZWebKitGTK | in Chromium |
 | Vertical writing: footnotes | ZWebKitGTK | done |
-| List of element ids with their page numbers, for the calling program | ZWebKitGTK | to do |
+| List of element ids with their page numbers, for the calling program | ZWebKitGTK | done |
 
 ## Dynamic indexes
 
@@ -179,15 +179,30 @@ before printing, and the page numbers come from the layout.
 
 | Feature | How | State |
 |---|---|---|
-| Table of contents, list of figures, list of tables | script, then `target-counter()` | to do |
-| Entry with the text of its target | `target-text()` | to do |
-| Keyword index: each word once, with all its pages, the same page only once ("3, 5, 7") | page callback | to do |
-| Ranges of pages ("3-7"), "continued on page 9", totals per page | page callback | to do |
+| Table of contents, list of figures, list of tables | script, then `target-counter()` | done |
+| Entry with the text of its target | `target-text()` | done |
+| Keyword index: each word once, with all its pages, the same page only once ("3, 5, 7") | page callback | done |
+| Ranges of pages ("3-7"), "continued on page 9", totals per page | page callback | done |
 
-**Page callback**: after a first layout, a function of the template gets the page number of every element that it asked
-for. It can then change the document, and the pages are laid out again. This repeats until the page numbers stay the
-same, at most a few times, because a longer index can move the pages after it. The form of the function is decided in
-step 5 of the plan.
+**Page callback**: the event `pagelayout` on `window`. It comes after the pages are laid out, and gives the page of each
+element. The script can change the document; then the pages are laid out again and the event comes again, until the
+pages stay the same, at most 5 times.
+
+```js
+addEventListener('pagelayout', e => {
+  e.detail.pageCount;            // number of pages
+  e.detail.pages.get(element);   // the page the element starts on, from 1
+  e.detail.numbers.get(element); // the page number printed there, after counter-reset: page
+});
+```
+
+- The script must build its list from scratch each time, not add to it.
+- During the event the document is in its screen layout, as in `beforeprint`. Changes stay in the document after
+  printing.
+- The calling program gets the element ids and their pages in the same way: it adds a listener that keeps them in a
+  variable, prints, and reads the variable.
+- Limits: `counter-increment: page` on an element of the document does not change the page number, and a document that
+  changes at every event is printed as it is after the fifth.
 
 It cannot do what needs the content of a page while that page is made, such as moving one line to another page by
 script. Page breaks in CSS are for that.

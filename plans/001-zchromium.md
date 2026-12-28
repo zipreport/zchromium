@@ -139,6 +139,12 @@ Each step ends with its tests passing.
    `target-text()`, the list of element ids with their pages, and the page callback for dynamic indexes. These need more than one layout pass; Chromium has a
    second pass for the total page count. *Done when* a contents list and a keyword index of a document of more than
    100 pages have the right numbers.
+
+   *Done, 28 December 2026.* 262 of 289 feature checks pass; no web-platform-test or Blink test is lost.
+   `tests/references` has 8 documents: contents and an index at the end and at the start of 140 pages, ranges, totals
+   per page, `counter-reset: page`. They print in about 1.5 s. The page callback is the event `pagelayout`, described
+   in `FEATURES.md`. After each layout the numbers are set in the text, and the document is laid out again until
+   they stay the same, at most 5 times.
 6. **Page selectors and breaks.** `:nth()`, `:blank`, `name:first`; `left`, `right`, `recto`, `verso`;
    `break-after: always`; captions that stay with their table; `bleed` and `marks`; root background over the margins;
    the last margin box differences.
