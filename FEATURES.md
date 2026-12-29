@@ -1,18 +1,18 @@
 # Features zchromium must have
 
-The rule: **everything paged.js 0.4.3 does, and everything ZWebKitGTK does.** A template made for either prints the
+The rule: **everything paged.js 0.4.3 does, and what reports need beyond it.** A template made for paged.js prints the
 same in zchromium, without the polyfill.
 
-Taken from the comparison of ZWebKitGTK, Chromium 156 and paged.js of 26 December 2026, from the list of ZWebKitGTK
-features, and from the source of paged.js. [COMPATIBILITY.md](COMPATIBILITY.md) compares the results in all three.
+Taken from a comparison of Chromium 156 and paged.js of 26 December 2026, and from the source of paged.js.
+[COMPATIBILITY.md](COMPATIBILITY.md) compares the results in Chromium, paged.js and zchromium.
 
 - **in Chromium**: our check passed on unpatched Chromium. It needs a test here, no code.
 - **prototype**: works, with limits. Not finished.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-115 features: 58 in Chromium, 57 done, 0 to do, 0 prototype. A feature that both lack is not required.
-Rows from **CSS** are in the specification and in neither of the two.
+115 features: 58 in Chromium, 57 done, 0 to do, 0 prototype. Rows from **own** are what we need
+beyond paged.js, and rows from **CSS** are in the specification and not in paged.js.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
 
@@ -20,14 +20,14 @@ A state changes to **done** only when a test in this repository prints it and ch
 
 | Feature | From | State |
 |---|---|---|
-| `@page` `size`: named sizes, two lengths, `landscape` | both | in Chromium |
+| `@page` `size`: named sizes, two lengths, `landscape` | paged.js | in Chromium |
 | `size`: A0 to A2, A6 to A10, and the envelopes DL, C4, C5 and C6 | paged.js | done |
-| `@page` margins, one set for the document | both | in Chromium |
+| `@page` margins, one set for the document | paged.js | in Chromium |
 | Sizes in the PDF are the CSS sizes | paged.js | in Chromium |
 | Margins of `:first`, `:left`, `:right` and named pages | paged.js | in Chromium |
 | `rem` in `@page` margins | paged.js | in Chromium |
-| `@page` in `@media print` and `@supports` | both | in Chromium |
-| `@page` in `@layer` | both | in Chromium |
+| `@page` in `@media print` and `@supports` | paged.js | in Chromium |
+| `@page` in `@layer` | paged.js | in Chromium |
 | `@page` `width`, `height`, `margin: auto` | check paged.js first | in Chromium |
 | `100vw`, `100vh`: the page area | paged.js | in Chromium |
 | Background colour, border and padding on `@page` | paged.js | in Chromium |
@@ -63,21 +63,21 @@ A state changes to **done** only when a test in this repository prints it and ch
 
 | Feature | From | State |
 |---|---|---|
-| `:first`, `:left`, `:right` for margin boxes | both | in Chromium |
-| `:nth(An+B)` | both | done |
+| `:first`, `:left`, `:right` for margin boxes | paged.js | in Chromium |
+| `:nth(An+B)` | paged.js | done |
 | `:nth(An+B of name)`: the place in its group of pages, as for `name:first` | CSS | done |
 | `:blank` | paged.js | done |
-| `page: name` starts a new page | both | in Chromium |
-| `@page name:left`, `name:right` | both | in Chromium |
+| `page: name` starts a new page | paged.js | in Chromium |
+| `@page name:left`, `name:right` | paged.js | in Chromium |
 | `@page name:first`: first page of the group | paged.js | done |
-| `@page` cascade: a rule only overrides what it declares | ZWebKitGTK | in Chromium |
+| `@page` cascade: a rule only overrides what it declares | own | in Chromium |
 
 ### Margin boxes
 
 | Feature | From | State |
 |---|---|---|
-| All 16 boxes, text, `counter(page)`, `counter(pages)` | both | in Chromium |
-| Font, colour, `text-align`, `vertical-align`, `width` | both | in Chromium |
+| All 16 boxes, text, `counter(page)`, `counter(pages)` | paged.js | in Chromium |
+| Font, colour, `text-align`, `vertical-align`, `width` | paged.js | in Chromium |
 | Horizontal text in the left and right boxes | paged.js | in Chromium |
 | `var()` from `:root` | paged.js | in Chromium |
 | Inherit font and colour from `@page` | paged.js | in Chromium |
@@ -87,29 +87,29 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `opacity` | paged.js | done |
 | Width shared as in the specification | paged.js | in Chromium |
 | `\A` line break, quotes | paged.js | in Chromium |
-| Counter styles | both | in Chromium |
-| `content: "text" / "alt"` | ZWebKitGTK | in Chromium |
-| `var(--x, fallback)` in `content` | ZWebKitGTK | in Chromium |
-| `min-width`, `max-width`, `min-height`, `max-height`, in a box with a `width` or `height` | ZWebKitGTK | in Chromium |
+| Counter styles | paged.js | in Chromium |
+| `content: "text" / "alt"` | own | in Chromium |
+| `var(--x, fallback)` in `content` | own | in Chromium |
+| `min-width`, `max-width`, `min-height`, `max-height`, in a box with a `width` or `height` | own | in Chromium |
 | The same, in a box without: the other boxes get the space that is left | paged.js | done |
-| Long text wraps inside the box | ZWebKitGTK | in Chromium |
+| Long text wraps inside the box | own | in Chromium |
 
 ### Running headers
 
 | Feature | From | State |
 |---|---|---|
-| `string-set: name content()`, `string(name)` | both | done |
-| `string(name, first/last)` | both | done |
-| `string(name, start)` | both | done |
+| `string-set: name content()`, `string(name)` | paged.js | done |
+| `string(name, first/last)` | paged.js | done |
+| `string(name, start)` | paged.js | done |
 | `string(name, first-except)` | paged.js | done |
-| `string-set` with `attr()` | both | done |
+| `string-set` with `attr()` | paged.js | done |
 | `string-set` with `counter()` and `counters()`, also of `page` and `pages` | CSS | done |
-| `string-set` with `content(text)`, or with two names | both | done |
-| Text after `string()` in `content` | both | done |
-| `position: running()`, `element(name)` | both | done |
-| Text and `element()` in one box | ZWebKitGTK | done |
-| Running elements keep images, gradients, borders and nested blocks | both | done |
-| A running element wider than its box is laid out again at the width of the box, or scaled | ZWebKitGTK | done |
+| `string-set` with `content(text)`, or with two names | paged.js | done |
+| Text after `string()` in `content` | paged.js | done |
+| `position: running()`, `element(name)` | paged.js | done |
+| Text and `element()` in one box | own | done |
+| Running elements keep images, gradients, borders and nested blocks | paged.js | done |
+| A running element wider than its box is laid out again at the width of the box, or scaled | own | done |
 
 A running element alone in its margin box is as wide as the box; a line of plain text follows the `text-align` of the
 box. It inherits from its place in the document. In paged.js it inherits from the margin box.
@@ -123,7 +123,7 @@ box. It inherits from its place in the document. In paged.js it inherits from th
 | `counter-increment: page` in `@page` | paged.js | in Chromium |
 | `counter-increment: page` in the document | CSS | done |
 | `counter(page)` in the text | paged.js | done |
-| `target-counter(attr(href), page)` | both | done |
+| `target-counter(attr(href), page)` | paged.js | done |
 | `target-counter()` with counter styles, other counters or attributes | paged.js | done |
 | `target-text()`: `content`, `before`, `first-letter` | paged.js | done |
 | `target-text(…, after)` | paged.js | done |
@@ -137,22 +137,22 @@ its text once.
 
 | Feature | From | State |
 |---|---|---|
-| `break-before`, `break-after`: `page`; `page-break-*` | both | in Chromium |
+| `break-before`, `break-after`: `page`; `page-break-*` | paged.js | in Chromium |
 | Page break on the first or last section adds no empty page | paged.js | in Chromium |
 | `left`, `right`, `recto`, `verso` | paged.js | done |
-| `break-inside: avoid` on blocks, tables, floats | both | in Chromium |
+| `break-inside: avoid` on blocks, tables, floats | paged.js | in Chromium |
 | `break-inside: avoid` on grid items and column flex items | paged.js | in Chromium |
 | `break-inside: avoid` on a `tbody` | paged.js | in Chromium |
 | `break-before: avoid` | paged.js | in Chromium |
-| `break-after: avoid` | both | in Chromium |
-| `orphans`, `widows` | both | in Chromium |
+| `break-after: avoid` | paged.js | in Chromium |
+| `orphans`, `widows` | paged.js | in Chromium |
 | Forced break on a grid item, a flex item or a `tr` | paged.js | in Chromium |
 | `break-after: always` | paged.js | done |
-| `break-inside: avoid-page` | ZWebKitGTK | in Chromium |
+| `break-inside: avoid-page` | own | in Chromium |
 | Forced break in a float or a positioned box, or in a block in an inline | paged.js | in Chromium |
 | `margin-top` kept after a forced break | paged.js | in Chromium |
-| Image higher than a page goes on on the next page | ZWebKitGTK | in Chromium |
-| Float that does not fit moves to the next page | ZWebKitGTK | in Chromium |
+| Image higher than a page goes on on the next page | own | in Chromium |
+| Float that does not fit moves to the next page | own | in Chromium |
 | `box-decoration-break: clone` | paged.js | in Chromium |
 | `position: fixed` on every page | paged.js | in Chromium |
 | Multi-column content in columns | paged.js | in Chromium |
@@ -162,29 +162,29 @@ its text once.
 
 | Feature | From | State |
 |---|---|---|
-| `thead` repeated | ZWebKitGTK | in Chromium |
-| Rows not split | both | in Chromium |
-| Caption stays with its table | ZWebKitGTK | done |
+| `thead` repeated | own | in Chromium |
+| Rows not split | paged.js | in Chromium |
+| Caption stays with its table | own | done |
 
 ### Footnotes
 
 | Feature | From | State |
 |---|---|---|
-| `float: footnote`, calls and markers, notes on the page of their call | both | done |
+| `float: footnote`, calls and markers, notes on the page of their call | paged.js | done |
 | Pages after footnotes follow the layout | paged.js | in Chromium |
-| A long note goes on on the next page | both | done |
-| Footnotes in table cells, lists, headings, grid and flex items | both | done |
+| A long note goes on on the next page | paged.js | done |
+| Footnotes in table cells, lists, headings, grid and flex items | paged.js | done |
 | `@footnote` border, `::footnote-call` style, call with a counter style | paged.js | done |
 | Numbers that start again on each page (`@page { counter-reset: footnote }`) | paged.js | done |
-| `counter-reset: footnote N` in the document | ZWebKitGTK | done |
-| `footnote-policy: auto`, `line`, `block` | both | done |
+| `counter-reset: footnote N` in the document | own | done |
+| `footnote-policy: auto`, `line`, `block` | paged.js | done |
 | `footnote-display: inline`, `compact`: short notes share a line | paged.js | done |
-| Border, background, padding, margin and `max-height` of `@footnote` | both | done |
-| A note in a repeated table header or footer is on each page of the table | both | done |
-| Bold, images and insets in notes | both | done |
-| Right-to-left and mixed text in notes | ZWebKitGTK | done |
-| Continued notes keep their style; no limit on the number of parts | ZWebKitGTK | done |
-| A note never prints over a margin box, and no text of it is lost | ZWebKitGTK | done |
+| Border, background, padding, margin and `max-height` of `@footnote` | paged.js | done |
+| A note in a repeated table header or footer is on each page of the table | paged.js | done |
+| Bold, images and insets in notes | paged.js | done |
+| Right-to-left and mixed text in notes | own | done |
+| Continued notes keep their style; no limit on the number of parts | own | done |
+| A note never prints over a margin box, and no text of it is lost | own | done |
 
 Limits: with `footnote-display: inline` a note that does not fit in the rest of the line starts on a new one, and does
 not flow through it. A note in a repeated table header is not split. The style of `@footnote` is not tested in vertical
@@ -194,15 +194,15 @@ text.
 
 | Feature | From | State |
 |---|---|---|
-| Text stays text, fonts are embedded | both | in Chromium |
+| Text stays text, fonts are embedded | paged.js | in Chromium |
 | `html { overflow-x: clip }`: a wide element does not make the document smaller | paged.js | done |
 | Ligatures read back as the letters of the document | paged.js | in Chromium |
 | Clickable links | paged.js | in Chromium |
 | Tagged PDF | paged.js | in Chromium |
 | `alt` text of a missing image | paged.js | in Chromium |
-| Vertical writing: margin boxes and page counter | ZWebKitGTK | in Chromium |
-| Vertical writing: footnotes | ZWebKitGTK | done |
-| List of element ids with their page numbers, for the calling program | ZWebKitGTK | done |
+| Vertical writing: margin boxes and page counter | own | in Chromium |
+| Vertical writing: footnotes | own | done |
+| List of element ids with their page numbers, for the calling program | own | done |
 | `bookmark-level`: `auto`, `none` or a number, on any element; `bookmark-label`: strings, `content()`, `attr()`, counters. Needs the print option `generateDocumentOutline` | CSS | done |
 
 ## Dynamic indexes

@@ -2,7 +2,7 @@
 
 - **Type**: new project. **Status**: IN PROGRESS, step 1
 - **Planned at**: Chromium 156.0.8078.47, rod v0.116.2, 2026-12-27
-- **Follows from**: the [engine study](000-engine-study.md). The Chromium prototype passed; ZWebKitGTK layout work is paused.
+- **Follows from**: a study of 26 December 2026, whose Chromium prototype passed.
 
 ## Goal
 
@@ -14,12 +14,12 @@ Two products:
 1. **zchromium**: `headless_shell` with a patch series for paged media. Same command line, same DevTools protocol.
 2. **a Go package for rod**: finds or downloads zchromium, starts it, prints. rod itself is not changed or forked.
 
-**Scope, set by the user on 2026-12-27**: every function of paged.js and every function of ZWebKitGTK. `FEATURES.md` is
+**Scope, set by the user on 2026-12-27**: every function of paged.js, and what reports need beyond it. `FEATURES.md` is
 the list, and the project is finished when each row says **done**.
 
 ## What is known
 
-Measured in the engine study with the prototype, on 4 CPUs and 8 GB:
+Measured in the study with the prototype, on 4 CPUs and 8 GB:
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ Measured in the engine study with the prototype, on 4 CPUs and 8 GB:
 ## Decisions
 
 1. **Patch series, not a copy of the Chromium repository.** One repository with a pinned Chromium tag, numbered
-   patches, build scripts and tests, as ZWebKitGTK does. The checkout is about 30 GB and stays on the build machine.
+   patches, build scripts and tests. The checkout is about 30 GB and stays on the build machine.
 2. **No change to the DevTools protocol.** All features are CSS. Any driver works: rod, chromedp, Puppeteer.
 3. **One runtime feature, `ZPagedMedia`, on by default in our build.** Off, pages print as in upstream. It also turns
    on `FragmentedOofInCb`, the unfinished Chromium feature that footnotes need.
@@ -64,7 +64,7 @@ Each step ends with its tests passing.
    unpacked. Start and print of a one-line page: 145 ms, the full Chrome 156 takes 511 ms. All suites give the same results
    with the package as with the test build. Not done: a build on a clean machine from start to end.
 2. **Safety net.** Chromium's own print tests on an unpatched build and on ours; the paged media tests of
-   web-platform-tests; the 113 paged.js documents; the ZWebKitGTK tests that check pages and not internals.
+   web-platform-tests; the 113 paged.js documents.
    *Done when* a list of known failures is recorded and every later step is compared with it.
    *Result, 27 December 2026* (`scripts/test.sh`, baselines in `tests/baseline`):
 
@@ -83,7 +83,7 @@ Each step ends with its tests passing.
    11 of the 280 checks failed and 1 passed by mistake: 174 pass, not 164. The baselines here are measured again.
    `revoked-blob-print.html` passes in some runs only, with unpatched Chrome too, and is marked so in them.
 
-   Not done: Blink's tests that compare a text dump, which need Chromium's own test program; the ZWebKitGTK tests.
+   Not done: Blink's tests that compare a text dump, which need Chromium's own test program.
 3. **Footnotes, for real.** Own pseudo-elements; notes split over pages; footnote area style; notes in repeated table
    headers; right-to-left and vertical text; without the 17 tests that `FragmentedOofInCb` loses: use it for documents
    with footnotes only, or repair it, or do without it.
@@ -211,8 +211,7 @@ The browser renders customers' HTML, so an old Chromium is not acceptable.
 ## Not in this plan
 
 A Go library that runs Chromium in the same process; Windows, macOS and ARM; the paged.js hooks that run while pages are made
-(dynamic indexes are done without them, see `FEATURES.md`); pyzwebkitgtk
-and ZWebKitGTK, which stay as they are.
+(dynamic indexes are done without them, see `FEATURES.md`).
 
 ## Questions
 

@@ -1,4 +1,4 @@
-{"note": "Features of ZWebKitGTK that the other cases leave out.", "assert": [
+{"note": "Features that the other cases leave out.", "assert": [
  {"type": "found_text", "feature": "content with alternative text prints the text", "find": "ZM-ONE", "regex": "ALTBASE"},
  {"type": "found_text", "feature": "the alternative text is not printed", "find": "ZM-ONE", "regex": "altword", "not": true},
  {"type": "found_text", "feature": "var() with a fallback in content", "find": "ZM-ONE", "regex": "FALLBACK"},
