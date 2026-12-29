@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Invoice 2026-0417</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+@page { size: Letter; margin: 30mm 18mm 24mm; font: 8.5pt Sans; color: #555;
+  @top-left { content: element(letterhead); width: 100%; }
+  @bottom-left { content: "Invoice " string(number); }
+  @bottom-center { content: string(due); }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); }
+}
+/* The first page has the full letterhead, the others a short one. */
+@page :first { margin-top: 48mm; @top-left { content: element(letterhead-first); width: 100%; } }
+html { font: 9.5pt/1.4 Sans; color: #1c2733; } body { margin: 0; }
+.letterhead { position: running(letterhead); display: flex; justify-content: space-between; border-bottom: 0.5pt solid #2a7f62; padding-bottom: 2mm; font: 8.5pt Sans; }
+.letterhead-first { position: running(letterhead-first); display: flex; justify-content: space-between; align-items: center; border-bottom: 2pt solid #2a7f62; padding-bottom: 4mm; font: 9pt/1.4 Sans; }
+.letterhead-first b { font-size: 17pt; color: #2a7f62; }
+.letterhead-first svg { width: 14mm; vertical-align: middle; margin-right: 3mm; }
+.letterhead-first div:last-child { text-align: right; }
+h1 { font-size: 20pt; margin: 0 0 6mm; string-set: number attr(data-number), due attr(data-due); }
+.parties { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8mm; margin-bottom: 8mm; }
+.parties h2 { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.5pt; color: #2a7f62; margin: 0 0 1mm; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 8pt; background: #2a7f62; color: #fff; }
+th, td { padding: 1.6mm 2mm; }
+td { border-bottom: 0.4pt solid #cfd8d4; vertical-align: top; }
+tr { break-inside: avoid; }
+.n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody.group { break-inside: avoid; }
+tbody.group th { background: #e4f0ea; color: #1c2733; font-size: 9pt; }
+tfoot.repeat { display: table-footer-group; }
+tfoot.repeat td { border: 0; font-size: 7.5pt; color: #777; }
+.end { break-inside: avoid; display: grid; grid-template-columns: 1fr 72mm; gap: 12mm; align-items: start; margin-top: 6mm; }
+.end table td { border: 0; padding: 1mm 2mm; }
+.end .total td { border-top: 1pt solid #2a7f62; font-weight: bold; font-size: 12pt; }
+.note { float: footnote; font-size: 7.5pt; }
+.note::footnote-call { content: counter(footnote, lower-alpha); font-size: 7pt; }
+.note::footnote-marker { content: counter(footnote, lower-alpha) ") "; }
+@page { @footnote { border-top: 0.4pt solid #999; padding-top: 1mm; margin-top: 2mm; } }
+</style>
+</head>
+<body>
+<div class="letterhead"><span>Alder &amp; Finch Joinery</span><span>Invoice 2026-0417</span></div>
+<div class="letterhead-first">
+<div><svg viewBox="0 0 40 40"><path d="M4 36V14L20 4l16 10v22H25V22H15v14z" fill="#2a7f62"/></svg><b>Alder &amp; Finch Joinery</b></div>
+<div>12 Mill Lane, Westbrook<br>accounts@alderfinch.example</div>
+</div>
+<h1 data-number="2026-0417" data-due="Due on 30 June 2026">Invoice</h1>
+<div class="parties">
+<div><h2>For</h2>Brackenridge Library<br>4 Station Road<br>Westbrook</div>
+<div><h2>Work</h2>Reading room, second floor<br>Order BL-2231</div>
+<div><h2>Dates</h2>Invoice: 31 May 2026<br>Due: 30 June 2026</div>
+</div>
+<table class="items">
+<thead><tr><th>No.</th><th>Item</th><th class="n">Quantity</th><th class="n">Price</th><th class="n">Amount</th></tr></thead>
+<tfoot class="repeat"><tr><td colspan="5">Prices in US dollars, without sales tax.</td></tr></tfoot>
+</table>
+<div class="end">
+<div><p>Thank you for your order. Please give the number of the invoice with your payment.</p>
+<table class="pages"></table></div>
+<table class="sum"></table>
+</div>
+<script>
+const groups = {
+  'Shelving': [['Oak shelf, 90 cm', 48, 62], ['Oak shelf, 60 cm', 24, 47.5], ['Upright, 210 cm', 26, 88], ['Back panel, ash veneer', 13, 74], ['Shelf pins, brass, set of 100', 4, 31], ['Plinth, oak, per metre', 18, 22.4], ['Cornice, oak, per metre', 18, 27.8], ['Label holders, box of 50', 6, 18.5]],
+  'Reading tables': [['Table top, oak, 240 x 110 cm', 4, 640], ['Trestle, steel, black', 8, 135], ['Cable channel', 4, 42], ['Reading lamp, brass', 8, 118], ['Power socket, sunk in the top', 8, 56], ['Felt pads, set of 16', 4, 6.5]],
+  'Window seats': [['Seat frame, oak, 180 cm', 5, 310], ['Lid with soft hinge', 5, 96], ['Cushion, wool, grey', 5, 145], ['Vent grille, oak', 5, 38], ['Scribing to the old wall, per window', 5, 85]],
+  'Desk of the librarian': [['Counter front, curved', 1, 1480], ['Counter top, linoleum on birch', 1, 720], ['Drawer unit, 4 drawers', 2, 365], ['Book return, sprung base', 1, 540], ['Low section for wheelchair users', 1, 610], ['Cable tray', 2, 28]],
+  'Doors': [['Glazed door, oak, 95 cm', 2, 890], ['Door closer', 2, 124], ['Handle, bronze', 4, 67], ['Seal against sound, per door', 2, 46], ['Fire glass, supplement', 2, 210]],
+  'Finishing': [['Hard wax oil, per square metre', 164, 9.8], ['Repairs to the old floor, per hour', 22, 58], ['Skirting, per metre', 46, 14.2], ['Paint, linseed oil, per litre', 12, 34], ['Protection of the floor', 1, 260]],
+  'Work on site': [['Joiner, per hour', 118, 58], ['Apprentice, per hour', 96, 31], ['Lift for the table tops, per day', 1, 340], ['Transport', 3, 140], ['Removal of the old shelves', 1, 780], ['Cleaning', 1, 190]],
+};
+const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const head = document.querySelector('.items thead');
+let no = 0, total = 0;
+for (const [name, items] of Object.entries(groups)) {
+  const body = document.createElement('tbody');
+  body.className = 'group';
+  body.innerHTML = `<tr><th colspan="5">${name}</th></tr>` + items.map(([text, count, price]) => {
+    total += count * price;
+    const note = text.startsWith('Oak shelf, 90') ? '<span class="note">Oak from managed forests, certificate on request.</span>'
+      : text.startsWith('Fire glass') ? '<span class="note">Class EI 30, as the fire officer asked on 12 March.</span>' : '';
+    return `<tr data-amount="${count * price}"><td>${++no}</td><td>${text}${note}</td><td class="n">${count}</td><td class="n">${money(price)}</td><td class="n">${money(count * price)}</td></tr>`;
+  }).join('');
+  document.querySelector('.items').append(body);
+}
+const tax = total * 0.07;
+document.querySelector('.sum').innerHTML =
+  `<tr><td>Sum</td><td class="n">${money(total)}</td></tr><tr><td>Sales tax, 7%</td><td class="n">${money(tax)}</td></tr><tr class="total"><td>To pay</td><td class="n">${money(total + tax)}</td></tr>`;
+
+// The sum of each page is known only when the pages are made.
+addEventListener('pagelayout', e => {
+  const sums = new Map();
+  for (const row of document.querySelectorAll('tr[data-amount]')) {
+    const page = e.detail.pages.get(row);
+    sums.set(page, (sums.get(page) ?? 0) + Number(row.dataset.amount));
+  }
+  document.querySelector('.pages').innerHTML =
+    [...sums].map(([page, sum]) => `<tr><td>Items on page ${page}</td><td class="n">${money(sum)}</td></tr>`).join('');
+});
+</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Page breaks</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+@page { size: A5; margin: 20mm 17mm; font: 7.5pt Sans; color: #666;
+  @top-left { content: "Page breaks"; } @top-right { content: string(part); } @bottom-center { content: counter(page); } }
+/* An empty page, made by a break to a left or right page */
+@page :blank { background: #f6f6f6; @top-left { content: none; } @top-right { content: none; }
+  @bottom-center { content: "This page is empty on purpose (:blank)"; } }
+html { font: 9.5pt/1.45 Sans; color: #222; } body { margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 3mm; string-set: part content(); bookmark-level: 1; }
+h2 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.5mm; } code { font: 8.5pt monospace; background: #eef3ee; padding: 0 0.6mm; }
+section { clear: both; } .page { break-before: page; } .right { break-before: right; } .left { break-before: left; }
+.box { background: #e3efe5; border: 0.75pt solid #3c7a49; padding: 3mm; margin: 0 0 3mm; }
+.space { background: repeating-linear-gradient(45deg, #f4f4f4 0 2mm, #fff 2mm 4mm); display: grid; place-items: center; color: #777; margin-bottom: 3mm; }
+.keep { break-inside: avoid; }
+.clone { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* On every page of the document */
+.stamp { position: fixed; right: 0; bottom: 0; font-size: 7pt; color: #3c7a49; letter-spacing: 0.5pt; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin-bottom: 3mm; } td, th { border: 0.4pt solid #9bb8a1; padding: 1.2mm 2mm; text-align: left; }
+caption { text-align: left; font-weight: bold; padding-bottom: 1mm; } thead { background: #e3efe5; } tr { break-inside: avoid; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; } .grid .box { margin: 0; }
+.cols { columns: 2; column-gap: 6mm; column-rule: 0.4pt solid #9bb8a1; column-fill: auto; height: 60mm; }
+</style>
+</head>
+<body>
+<div class="stamp">position: fixed</div>
+
+<section>
+<h1>Where a page ends</h1>
+<p>Text breaks where the page is full. The rules in this document say where it must break, and where it must not.</p>
+<h2>Forced breaks</h2>
+<p><code>break-before: page</code> starts a new page. <code>right</code> and <code>recto</code> start on a right-hand page, <code>left</code> and <code>verso</code> on a left-hand one, and leave an empty page where they have to. The older names, such as <code>page-break-before: always</code>, still work.</p>
+<p>The next section asks for a right-hand page. This is one too, so the page between them stays empty.</p>
+</section>
+
+<section class="right">
+<h1>Lines that stay together</h1>
+<p><code>orphans</code> and <code>widows</code> are the smallest number of lines of a paragraph at the end of a page and at the start of the next. Below, there is room for one line more than the paragraph can use there.</p>
+<div class="space" style="height: 114mm">114 mm of something else</div>
+<p style="orphans: 3; widows: 3">This paragraph has <code>orphans: 3</code> and <code>widows: 3</code>. If it splits, at least three of its lines are on this page and at least three on the next. It needs enough words to have a choice, so here are a few more about the lighthouse on Little Tern, which was built twice, because the first one was finished on the wrong island. Nobody noticed until the first ship arrived, in good weather, exactly where it should not have been.</p>
+</section>
+
+<section class="page">
+<h1>Boxes that stay together</h1>
+<p>A box with <code>break-inside: avoid</code> goes to the next page as a whole. A heading has <code>break-after: avoid</code>, so it goes with the text below it.</p>
+<div class="space" style="height: 118mm">118 mm of something else</div>
+<h2>This heading moves with the box</h2>
+<div class="box keep">This box has <code>break-inside: avoid</code>. There was room for its first lines on the page before, but not for all of it. The heading above it would have fitted there as well, and it came along, because a heading at the end of a page is of no use to anybody.</div>
+<h2>Boxes that may split</h2>
+<div class="space" style="height: 90mm">90 mm of something else</div>
+<div class="box clone">This box may split, and it has <code>box-decoration-break: clone</code>. Both parts have the border and the padding on all four sides, as if they were two boxes. Without that, the border would be open where the page ends, like a drawing that was cut in two. Which of the two is better depends on what the box is for. A warning should look complete on each page. A long quotation may show that it goes on. In both cases the text is the same, and it breaks between two lines like any other text.</div>
+</section>
+
+<section class="page">
+<h1>Tables</h1>
+<p>The head of a table is repeated on each page. A row does not split when it has <code>break-inside: avoid</code>. The caption stays with the table.</p>
+<div class="space" style="height: 85mm">85 mm of something else</div>
+<table id="tides"><caption>High water in Osmund, first week</caption>
+<thead><tr><th>Day</th><th>Morning</th><th>Evening</th><th>Remark</th></tr></thead></table>
+<p>The row below has <code>break-before: page</code>, so the table starts again on a new page.</p>
+<table><caption>Two parts</caption><thead><tr><th>Part</th><th>Text</th></tr></thead>
+<tr><td>One</td><td>On this page</td></tr><tr style="break-before: page"><td>Two</td><td>On the next page, with the head again</td></tr></table>
+</section>
+
+<section class="page">
+<h1>Grid, flex and columns</h1>
+<div class="space" style="height: 135mm">135 mm of something else</div>
+<div class="grid"><div class="box keep">An item of a grid does not split either, when it has <code>break-inside: avoid</code>. It takes its row to the next page.</div><div class="box keep">So both of these are here, side by side, although the first line of each would have fitted on the page before.</div></div><br>
+<h2>Columns</h2>
+<div class="cols">
+<p>Text in columns fills one after the other. A break can also be asked for between two columns, as below.</p>
+<p>The ferry to Skerry has two decks. The upper one has the view, and the lower one has the coffee.</p>
+<p style="break-before: column">This paragraph has <code>break-before: column</code>, so it is at the top of the second column, even though there was room for it in the first.</p>
+</div>
+</section>
+
+<section class="left">
+<h1>A left-hand page</h1>
+<p>This section has <code>break-before: left</code>.</p>
+<div class="space" style="height: 90mm">90 mm of something else</div>
+<div style="float: left; width: 48%; height: 62mm; margin-right: 4mm" class="box keep">A floating box that does not fit goes to the next page.</div>
+<p>The text beside a floating box goes on where it is. The box is 62 mm high, and there is less room than that below, so the box is on the next page. The words that follow it in the document are not held back more than they need to be.</p>
+</section>
+
+<section class="page">
+<h1>Things too high for a page</h1>
+<p>An image does not split if it fits on a page. This one is higher than a page, so it cannot stay in one piece. It starts at the top of a page and goes on on the next, and nothing of it is lost.</p>
+<svg width="100%" viewBox="0 0 114 230" style="display: block"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#e3efe5"/><stop offset="1" stop-color="#3c7a49"/></linearGradient></defs><rect width="114" height="230" fill="url(#g)"/><g font-family="Sans" font-size="4" fill="#123" id="marks"></g></svg>
+</section>
+<script>
+document.getElementById('tides').insertAdjacentHTML('beforeend', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day, i) => {
+  const time = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  return `<tr><td>${day}</td><td>${time(312 + i * 50)}</td><td>${time(1057 + i * 50 > 1439 ? 1439 : 1057 + i * 50)}</td><td>${['Calm', 'The early boat leaves from the outer quay', 'Calm', 'Wind from the west', 'No car deck after noon', 'Market day', 'Two boats only'][i]}</td></tr>`;
+}).join(''));
+document.getElementById('marks').innerHTML = Array.from({ length: 11 }, (_, i) =>
+  `<path d="M0 ${20 + i * 20}h8" stroke="#123" stroke-width=".4"/><text x="10" y="${21.4 + i * 20}">${20 + i * 20}</text>`).join('');
+</script>
+</body></html>

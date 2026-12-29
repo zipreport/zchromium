@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Tern Islands Ferries: annual report 2025</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --blue: #0b4f6c; --light: #e3eff3; --sun: #f2a541; }
+@page {
+  size: A4; margin: 28mm 20mm 24mm; font: 8pt Sans; color: #5a6b73;
+  @top-left { content: element(logo); width: 60%; }
+  @top-right { content: string(section); }
+  @bottom-left { content: "Annual report 2025"; }
+  @bottom-right { content: counter(page) " / " counter(pages); }
+  @footnote { border-top: 0.5pt solid #0b4f6c; padding-top: 1.5mm; margin-top: 4mm; }
+}
+@page cover {
+  margin: 0;
+  background: #0b4f6c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 297'%3E%3Cpath d='M0 170q26-12 52 0t53 0 53 0 52 0v127H0z' fill='%230f6485'/%3E%3Cpath d='M0 195q26-12 52 0t53 0 53 0 52 0v102H0z' fill='%2314789f'/%3E%3Cpath d='M0 222q26-12 52 0t53 0 53 0 52 0v75H0z' fill='%231b8fbd'/%3E%3Cpath d='M112 160h66l-9 18h-50zM128 146h34v14h-34zM140 134h8v12h-8z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / cover;
+  @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; }
+}
+/* The wide table has landscape pages. */
+@page wide { size: A4 landscape; margin: 24mm 18mm 20mm; @bottom-center { content: "Continued from the page before"; } }
+@page wide:first { @bottom-center { content: none; } }
+
+html { font: 10pt/1.5 Sans; color: #22313a; } body { margin: 0; counter-reset: section figure table; }
+.logo { position: running(logo); display: flex; align-items: center; gap: 2mm; font: bold 9pt Sans; color: var(--blue); }
+.logo svg { width: 9mm; }
+.cover { page: cover; height: 297mm; box-sizing: border-box; padding: 40mm 22mm; color: #fff; }
+.cover h1 { font-size: 40pt; line-height: 1.05; margin: 0 0 6mm; bookmark-level: none; }
+.cover p { font-size: 15pt; margin: 0; }
+h2 { counter-increment: section; string-set: section content(); font-size: 20pt; line-height: 1.2; color: var(--blue); margin: 0 0 5mm; bookmark-label: counter(section) "  " content(); }
+h2::before { content: counter(section) "  "; color: var(--sun); }
+h3 { font-size: 12pt; color: var(--blue); margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+section { break-before: page; }
+.plain::before { content: none; } .plain { counter-increment: none; bookmark-label: content(); }
+.lists a { display: block; color: inherit; text-decoration: none; margin-bottom: 1.2mm; }
+.lists a::after { content: leader(". ") target-counter(attr(href), page); }
+.lists .section::before { content: target-counter(attr(href), section) "  "; font-weight: bold; color: var(--sun); }
+.figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 6mm 0; }
+.figures div { background: var(--light); border-top: 2pt solid var(--sun); padding: 3mm; break-inside: avoid; }
+.figures b { display: block; font-size: 17pt; color: var(--blue); }
+.figures span { font-size: 8pt; }
+figure { counter-increment: figure; margin: 5mm 0; break-inside: avoid; }
+figcaption { font-size: 8.5pt; color: #5a6b73; margin-top: 2mm; }
+figcaption::before { content: "Figure " counter(figure) ". "; font-weight: bold; color: var(--blue); }
+table { counter-increment: table; border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 4mm 0; }
+caption { text-align: left; font-size: 8.5pt; color: #5a6b73; padding-bottom: 2mm; }
+caption::before { content: "Table " counter(table) ". "; font-weight: bold; color: var(--blue); }
+th { background: var(--blue); color: #fff; text-align: left; } th, td { padding: 1.6mm 2mm; border-bottom: 0.4pt solid #b9ccd4; }
+tr { break-inside: avoid; } .all { font-weight: bold; background: var(--light); } .n { text-align: right; font-variant-numeric: tabular-nums; }
+.see { color: var(--blue); text-decoration: none; }
+.see.fig::after { content: "figure " target-counter(attr(href), figure) " on page " target-counter(attr(href), page); }
+.see.tab::after { content: "table " target-counter(attr(href), table) " on page " target-counter(attr(href), page); }
+.note { float: footnote; font-size: 8pt; line-height: 1.35; } .note::footnote-marker { content: counter(footnote) "  "; font-weight: bold; }
+/* A box that may split has its border and padding on both parts. */
+.box { border: 1pt solid var(--sun); background: #fff8ec; padding: 4mm; border-radius: 2mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; margin: 5mm 0; }
+.box p:last-child { margin: 0; }
+.two { columns: 2; column-gap: 8mm; }
+.wide { page: wide; }
+.toc-note { font-size: 8.5pt; color: #5a6b73; }
+</style>
+</head>
+<body>
+<div class="logo"><svg viewBox="0 0 40 24"><path d="M2 14h36l-6 9H8zM12 7h16v6H12zM18 1h4v6h-4z" fill="#0b4f6c"/></svg>Tern Islands Ferries</div>
+<div class="cover"><h1>Annual<br>report<br>2025</h1><p>Tern Islands Ferries</p></div>
+
+<section class="lists">
+<h2 class="plain">Contents</h2>
+<div id="toc"></div>
+<h3>Figures</h3><div id="lof"></div>
+<h3>Tables</h3><div id="lot"></div>
+</section>
+
+<section>
+<h2 id="year">The year in short</h2>
+<p>2025 was the first full year with the new timetable. More people travelled in winter, fewer cars crossed in July, and the oldest ship of the fleet went to a museum. This report says what we did, what it cost, and what we would do differently.<span class="note">Tern Islands Ferries is an invented company, and all its figures are invented too. They add up, though.</span></p>
+<div class="figures">
+<div><b>412,600</b><span>passengers, 6% more than in 2024</span></div>
+<div><b>98.1%</b><span>of all crossings took place</span></div>
+<div><b>7 min</b><span>average delay in winter</span></div>
+<div><b>-11%</b><span>fuel for each crossing</span></div>
+</div>
+<p>The growth came from the small routes. The line to Skerry now runs all year, and people who used to plan their week around the boat have stopped doing so. The numbers for each month are in <a class="see fig" href="#f-month"></a>, and those for each route in <a class="see tab" href="#t-routes"></a>.</p>
+<figure id="f-month">
+<svg id="chart" viewBox="0 0 480 190" font-family="Sans" font-size="8"></svg>
+<figcaption>Passengers for each month, in thousands. Pale: 2024. Dark: 2025.</figcaption>
+</figure>
+<h3>What went well</h3>
+<p>The winter timetable is easier to remember. Boats leave at the same minute of each hour, and the last one waits for the train. Complaints about missed connections fell from 214 to 61.</p>
+<p>The new gangway in Osmund harbour is flat at every tide. It was planned for wheelchairs, and it turned out that everybody boards faster: a full ship is ready to leave four minutes earlier than before.</p>
+<h3>What did not</h3>
+<p>We announced online tickets for spring, and they came in October. The fault was ours. We bought a system that could not sell a return ticket for a different day, noticed it in the test, and had to begin again.<span class="note">The first supplier has paid back two thirds of the price. The rest is in the accounts under <b>other costs</b>.</span></p>
+<div class="box"><p><b>A word on the weather.</b> There were 23 days with wind above force 8, against 14 in a usual year. On 9 of them no ship left the harbour. The rule for this has not changed: the captain decides, and nobody in the office may ask why.</p>
+<p>We tell passengers earlier than we used to. A message goes out at six in the evening when the next morning looks doubtful, and again at five when it is certain. Most people would rather have an honest maybe than a late no.</p></div>
+</section>
+
+<section>
+<h2 id="fleet">Fleet and harbours</h2>
+<div class="two">
+<p>We have five ships. The <b>Guillemot</b> and the <b>Razorbill</b> carry cars and serve the two large islands. The <b>Petrel</b> and the <b>Dunlin</b> carry people and parcels, and the <b>Knot</b> goes where the others cannot.</p>
+<p>In March the <b>Fulmar</b> made her last crossing after 51 years. She had carried a wedding, four horses, a church organ in pieces and most of the islanders. She is now at the quay of the harbour museum, and her engine still runs on Sundays.</p>
+<p>The Razorbill was in dock for seven weeks. She has new propellers and a hull without growth, and she uses 14% less fuel at the same speed. The Guillemot follows next winter.</p>
+<p>Shore power is ready in Osmund and in Westness. A ship that lies there at night no longer runs a generator, and the people who live by the quay have written to say that they sleep better.</p>
+<p>Three harbours still have no shelter for people who wait. That is the plan for 2026, and the money for it is set aside.</p>
+</div>
+<figure id="f-fuel">
+<svg viewBox="0 0 480 110" font-family="Sans" font-size="9"><g fill="#0b4f6c"><rect x="90" y="10" width="330" height="16"/><rect x="90" y="34" width="284" height="16"/><rect x="90" y="58" width="152" height="16"/><rect x="90" y="82" width="96" height="16"/></g><g fill="#22313a"><text x="84" y="22" text-anchor="end">Guillemot</text><text x="84" y="46" text-anchor="end">Razorbill</text><text x="84" y="70" text-anchor="end">Petrel</text><text x="84" y="94" text-anchor="end">Dunlin</text><text x="426" y="22">330 l</text><text x="380" y="46">284 l</text><text x="248" y="70">152 l</text><text x="192" y="94">96 l</text></g></svg>
+<figcaption>Fuel for each crossing, in litres, after the work on the Razorbill.</figcaption>
+</figure>
+<table id="t-ships"><caption>The ships on 31 December 2025.</caption>
+<thead><tr><th>Ship</th><th class="n">Built</th><th class="n">Passengers</th><th class="n">Cars</th><th>Route</th></tr></thead>
+<tr><td>Guillemot</td><td class="n">2004</td><td class="n">390</td><td class="n">62</td><td>Osmund to Westness</td></tr>
+<tr><td>Razorbill</td><td class="n">2009</td><td class="n">410</td><td class="n">70</td><td>Osmund to Hallay</td></tr>
+<tr><td>Petrel</td><td class="n">2017</td><td class="n">120</td><td class="n">0</td><td>Westness to Skerry<span class="note">All year since 1 November 2024. Before that, from April to October.</span></td></tr>
+<tr><td>Dunlin</td><td class="n">2018</td><td class="n">120</td><td class="n">0</td><td>Hallay to Little Tern</td></tr>
+<tr><td>Knot</td><td class="n">2021</td><td class="n">36</td><td class="n">0</td><td>On request</td></tr>
+</table>
+</section>
+
+<section class="wide">
+<h2 id="routes">Passengers for each route</h2>
+<p>All months, by route and direction. The head of the table is on each of its pages, and no line is split.</p>
+<table id="t-routes"><caption>Passengers in 2025, by route and month.</caption></table>
+</section>
+
+<section>
+<h2 id="money">Money</h2>
+<p>We earned 18.4 million and spent 17.9 million. The surplus of half a million goes to the shelters, as the islands' council decided in May. Fares pay for a little less than half of the cost, and the contract with the council for the rest.<span class="note">The contract runs until 2031. It pays for crossings that take place, not for crossings that are planned, which keeps both sides honest.</span></p>
+<table id="t-money"><caption>Income and costs, in thousands.</caption>
+<thead><tr><th>Income</th><th class="n">2025</th><th class="n">2024</th><th>Costs</th><th class="n">2025</th><th class="n">2024</th></tr></thead>
+<tr><td>Fares, passengers</td><td class="n">6,240</td><td class="n">5,810</td><td>Crews</td><td class="n">7,120</td><td class="n">6,890</td></tr>
+<tr><td>Fares, cars</td><td class="n">2,380</td><td class="n">2,460</td><td>Fuel and power</td><td class="n">3,350</td><td class="n">3,790</td></tr>
+<tr><td>Parcels and mail</td><td class="n">610</td><td class="n">540</td><td>Ships and docks</td><td class="n">4,480</td><td class="n">3,620</td></tr>
+<tr><td>Council contract</td><td class="n">9,170</td><td class="n">8,900</td><td>Harbours and other costs</td><td class="n">2,950</td><td class="n">2,870</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>18,400</b></td><td class="n"><b>17,710</b></td><td><b>Total</b></td><td class="n"><b>17,900</b></td><td class="n"><b>17,170</b></td></tr>
+</table>
+<p>Fuel costs less than in 2024 although we sailed more often. About half of that is the price, and the other half is the work on the Razorbill, which you can see in <a class="see fig" href="#f-fuel"></a>.</p>
+</section>
+<script>
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Figure 1
+const now = [19.8, 20.4, 25.6, 32.1, 38.9, 46.2, 58.7, 61.3, 41.5, 28.4, 20.1, 19.6], before = [16.1, 17.0, 23.2, 30.6, 37.4, 45.9, 59.8, 60.9, 39.0, 25.9, 16.9, 16.5];
+document.getElementById('chart').innerHTML = [0, 20, 40, 60].map(v => `<path d="M30 ${165 - v * 2.4}H476" stroke="#c9d6dc" stroke-width=".5"/><text x="24" y="${168 - v * 2.4}" text-anchor="end" fill="#5a6b73">${v}</text>`).join('')
+  + months.map((m, i) => `<rect x="${36 + i * 37}" y="${165 - before[i] * 2.4}" width="13" height="${before[i] * 2.4}" fill="#a9cbd8"/><rect x="${50 + i * 37}" y="${165 - now[i] * 2.4}" width="13" height="${now[i] * 2.4}" fill="#0b4f6c"/><text x="${50 + i * 37}" y="178" text-anchor="middle" fill="#22313a">${m}</text>`).join('');
+// Table of the routes
+const routes = ['Osmund', 'Westness', 'Hallay', 'Skerry', 'Little Tern', 'North Pier', 'Kelda', 'Sand Bay'];
+const lines = routes.flatMap((a, i) => routes.filter((b, j) => i !== j && (i + j) % 2).map((b, k) =>
+  ({ name: `${a} to ${b}`, size: 1 / (1 + i * 0.7 + k * 0.5) })));
+const all = lines.reduce((sum, line) => sum + line.size, 0);
+for (const line of lines) line.values = now.map((v, m) => Math.round(v * 1000 * line.size / all));
+// Rounding leaves a few passengers over. They sail on the first route.
+now.forEach((v, m) => lines[0].values[m] += Math.round(v * 1000) - lines.reduce((sum, line) => sum + line.values[m], 0));
+const cells = values => [...values, values.reduce((x, y) => x + y)].map(v => `<td class="n">${v.toLocaleString('en-US')}</td>`).join('');
+const rows = lines.map(line => `<tr><td>${line.name}</td>${cells(line.values)}</tr>`);
+rows.push(`<tr class="all"><td>All routes</td>${cells(now.map(v => Math.round(v * 1000)))}</tr>`);
+document.getElementById('t-routes').insertAdjacentHTML('beforeend',
+  `<thead><tr><th>Route</th>${months.map(m => `<th class="n">${m}</th>`).join('')}<th class="n">Year</th></tr></thead><tbody>${rows.join('')}</tbody>`);
+// Contents and lists. The style sheet adds the page numbers.
+const list = (id, elements, name = '') => document.getElementById(id).innerHTML =
+  [...elements].map(x => `<a class="${name}" href="#${x.id}">${x.textContent}</a>`).join('');
+list('toc', document.querySelectorAll('h2[id]'), 'section');
+document.getElementById('lof').innerHTML = [...document.querySelectorAll('figure')].map(x => `<a href="#${x.id}">${x.querySelector('figcaption').textContent.replace(/\.$/, '')}</a>`).join('');
+document.getElementById('lot').innerHTML = [...document.querySelectorAll('table[id]')].map(x => `<a href="#${x.id}">${x.caption.textContent.replace(/\.$/, '')}</a>`).join('');
+</script>
+</body></html>

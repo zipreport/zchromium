@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Margin boxes and running headers</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --accent: #7a3e9d; --page-word: "Page"; }
+html { font: 9.5pt/1.45 Sans; color: #222; } body { margin: 0; }
+h1 { font-size: 17pt; margin: 0 0 3mm; color: var(--accent); bookmark-level: 1; }
+h2 { font-size: 11pt; margin: 4mm 0 1mm; }
+p { margin: 0 0 2.5mm; }
+code { font: 8.5pt monospace; background: #f3edf7; padding: 0 0.6mm; }
+section { break-before: page; }
+@page { size: A5; margin: 24mm 22mm; font: 7.5pt Sans; color: #555; @bottom-right { content: var(--page-word) " " counter(page) "/" counter(pages); } }
+
+/* 1. All sixteen boxes */
+.all { page: all; }
+@page all {
+  @top-left-corner { content: "top-left-\A corner"; white-space: pre; background: #f1e4f8; }
+  @top-left { content: "top-left"; background: #e4d0f0; }
+  @top-center { content: "top-center"; background: #d6bbe8; }
+  @top-right { content: "top-right"; background: #e4d0f0; }
+  @top-right-corner { content: "top-right-\A corner"; white-space: pre; background: #f1e4f8; }
+  @right-top { content: "right-top"; background: #e4d0f0; }
+  @right-middle { content: "right-middle"; background: #d6bbe8; }
+  @right-bottom { content: "right-bottom"; background: #e4d0f0; }
+  @bottom-right-corner { content: "bottom-right-\A corner"; white-space: pre; background: #f1e4f8; }
+  @bottom-right { content: "bottom-right"; background: #e4d0f0; }
+  @bottom-center { content: "bottom-center"; background: #d6bbe8; }
+  @bottom-left { content: "bottom-left"; background: #e4d0f0; }
+  @bottom-left-corner { content: "bottom-left-\A corner"; white-space: pre; background: #f1e4f8; }
+  @left-bottom { content: "left-bottom"; background: #e4d0f0; }
+  @left-middle { content: "left-middle"; background: #d6bbe8; }
+  @left-top { content: "left-top"; background: #e4d0f0; }
+}
+
+/* 2. Style */
+.style { page: style; }
+@page style {
+  border: 0.75pt solid var(--accent); padding: 4mm;
+  @top-left { content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Ccircle cx='13' cy='13' r='12' fill='%237a3e9d'/%3E%3Cpath d='M7 14l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E"); }
+  @top-center { content: "small capitals by hand"; text-transform: uppercase; letter-spacing: 1.5pt; vertical-align: bottom; padding-bottom: 2mm; }
+  @top-right { content: "two lines \A in one box"; white-space: pre; text-align: right; }
+  @left-middle { content: "on its side"; writing-mode: vertical-rl; transform: rotate(180deg); }
+  @right-middle { content: "half as strong"; opacity: 0.5; font-weight: bold; }
+  @bottom-left { content: open-quote "in quotes" close-quote; quotes: "\201C" "\201D"; text-decoration: underline; }
+  @bottom-center { content: counter(page, upper-roman); border: 0.5pt solid var(--accent); border-radius: 2mm; margin: 6mm 12mm; }
+}
+
+/* 3. Sizes: the other boxes of the edge get the space that is left. */
+.sizes { page: sizes; }
+@page sizes {
+  @top-left { content: "max-width: 22mm, so this text has to wrap"; max-width: 22mm; background: #f1e4f8; }
+  @top-right { content: "This one takes what is left"; background: #d6bbe8; }
+  @bottom-left { content: "min-width: 60mm"; min-width: 60mm; background: #f1e4f8; }
+  @left-top { content: "min-height: 80mm"; min-height: 80mm; background: #f1e4f8; }
+  @left-bottom { content: "the rest"; background: #d6bbe8; }
+}
+
+/* 4. Page selectors */
+.select { page: select; }
+@page select {
+  @top-center { content: "Page of the group"; }
+  @top-right { content: string(group, first-except); }
+}
+@page select:first { @top-center { content: "select:first"; font-weight: bold; } }
+@page :nth(2 of select) { @top-center { content: ":nth(2 of select)"; font-weight: bold; } }
+@page :nth(n+3 of select) { @top-center { content: ":nth(n+3 of select)"; font-weight: bold; } }
+@page select:left { @bottom-left { content: ":left"; } }
+@page select:right { @bottom-left { content: ":right"; } }
+@page :nth(4) { @bottom-center { content: ":nth(4)"; } }
+
+/* 5. Strings: the head of a dictionary */
+.dictionary { page: dictionary; columns: 2; column-gap: 6mm; font-size: 8.5pt; }
+.dictionary h1 { column-span: all; }
+.dictionary dt { font-weight: bold; string-set: word content(text), kind attr(data-kind); break-after: avoid; }
+.dictionary dd { margin: 0 0 1.6mm; }
+.dictionary dl { margin: 0; }
+@page dictionary {
+  @top-left { content: string(word, first) " \2013  " string(word, last); font-weight: bold; }
+  @top-right { content: "start: " string(word, start); }
+  @bottom-left { content: "last kind: " string(kind); }
+}
+
+/* 6. Running elements */
+.running { page: running; }
+.badge { position: running(badge); font: 8pt Sans; display: flex; align-items: center; gap: 2mm; }
+.badge i { width: 5mm; height: 5mm; border-radius: 50%; background: linear-gradient(45deg, #7a3e9d, #f2a541); }
+.badge table { border-collapse: collapse; } .badge td { border: 0.4pt solid #7a3e9d; padding: 0.4mm 1.5mm; }
+@page running {
+  @top-left { content: element(badge); width: 75%; }
+  @bottom-center { content: "Text and an element: " element(stamp); }
+}
+.stamp { position: running(stamp); font: bold 8pt Sans; color: #b3261e; border: 1pt solid #b3261e; padding: 0 1.5mm; display: inline-block; }
+</style>
+</head>
+<body>
+<section class="all">
+<h1>Sixteen boxes</h1>
+<p>The margin of a page has sixteen boxes, and this page has text in all of them. A box without <code>content</code> takes no room.</p>
+<p>The three boxes of an edge share its length. The one in the middle stays in the middle when the other two are not of the same size, as long as there is room for that.</p>
+</section>
+
+<section class="style">
+<h1>Style</h1>
+<p>A margin box takes most properties of text and boxes: font, colour, background, border, padding, <code>opacity</code>, <code>letter-spacing</code>, images from <code>url()</code>, quotes and counter styles.</p>
+<p>This page also has a border and padding of its own, from the <code>@page</code> rule. The font of the boxes is set once, on <code>@page</code>, and they inherit it. The colour comes from a variable on <code>:root</code>.</p>
+</section>
+
+<section class="sizes">
+<h1>Sizes</h1>
+<p>Without a size, the boxes of an edge share it by the length of their text. <code>min-width</code> and <code>max-width</code> are limits for that, and the boxes beside them get what is left over. The boxes at the sides do the same with <code>min-height</code> and <code>max-height</code>.</p>
+</section>
+
+<section class="select">
+<h1 style="string-set: group content()">Page selectors</h1>
+<p>The boxes of this page and the next three come from selectors. The text at the top names the one that matches.</p>
+<p><code>select:first</code> is the first page of the group with that name. <code>:nth(2 of select)</code> counts from the start of the group, and <code>:nth(4)</code> from the start of the document: this is its fourth page. The page after this one repeats the title at the top right, by <code>string(group, first-except)</code>, which is empty on the page of the title itself.</p>
+<p style="break-before: page">The second page of the group.</p>
+<p style="break-before: page">The third page of the group.</p>
+<p style="break-before: page">The fourth page of the group.</p>
+</section>
+
+<section class="dictionary">
+<h1>A small dictionary of the page</h1>
+<p>The top left has the first and the last word of the page, as in any dictionary.</p>
+<dl id="words"></dl>
+</section>
+
+<section class="running">
+<div class="badge"><i></i><b>A running element</b><table><tr><td>with</td><td>a table</td></tr></table></div>
+<span class="stamp">DRAFT</span>
+<h1>Running elements</h1>
+<p><code>position: running(badge)</code> takes an element out of the text, and <code>element(badge)</code> puts it in a margin box, on this page and on those after it. It keeps its images, gradients, borders and tables.</p>
+</section>
+<script>
+const words = `ascender|noun|The part of a letter that rises above the others, as in b or h.
+baseline|noun|The line on which the letters stand.
+bleed|noun|What is printed past the edge of the page, to be cut off.
+bind|verb|To join the sheets of a book.
+caption|noun|The words that belong to a picture or a table.
+catchword|noun|The first word of the next page, printed below the last line.
+colophon|noun|The note at the end that tells how the book was made.
+crop|verb|To cut a sheet to its size.
+descender|noun|The part of a letter that goes below the line, as in g or p.
+drop cap|noun|A large first letter that reaches into the lines below it.
+em|noun|A length that is as long as the size of the font.
+flush|adjective|Set in line with the margin.
+folio|noun|The number of a page, and in older use the leaf itself.
+gutter|noun|The white space between two columns, or at the fold.
+hanging|adjective|Set outside the block of text, like a mark in the margin.
+imposition|noun|The order of the pages on a large sheet.
+justify|verb|To make all lines of a paragraph equally long.
+kern|verb|To move two letters closer together.
+leader|noun|A row of dots that leads the eye to a number.
+leading|noun|The distance from one line to the next.
+ligature|noun|Two letters cast as one, such as fi.
+margin|noun|The space around the text.
+measure|noun|The length of a line.
+orphan|noun|The first line of a paragraph, alone at the foot of a page.
+pica|noun|Twelve points.
+point|noun|A seventy-second part of an inch.
+proof|noun|A print made to find mistakes.
+quire|noun|A set of folded sheets, one inside the other.
+recto|noun|The right-hand page.
+register|noun|The match of the lines on both sides of a sheet.
+rule|noun|A printed line.
+serif|noun|The small foot at the end of a stroke.
+set|verb|To put type in its place.
+signature|noun|A folded sheet that is ready to bind.
+tracking|noun|The space between all letters of a word.
+trim|verb|To cut the edges of a bound book.
+verso|noun|The left-hand page.
+widow|noun|The last line of a paragraph, alone at the top of a page.
+wrap|verb|To let text run around a picture.`.split('\n').map(line => line.split('|'));
+document.getElementById('words').innerHTML =
+  words.map(([word, kind, text]) => `<dt data-kind="${kind}">${word}</dt><dd>${kind}. ${text}</dd>`).join('');
+</script>
+</body></html>

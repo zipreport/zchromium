@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Page sizes</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* Each section has a page name, and each name has its size. All are in one PDF. */
+@page { size: A5; margin: 15mm; font: 7.5pt Sans; color: #666; @bottom-center { content: counter(page); } }
+@page landscape { size: A5 landscape; }
+@page letter { size: Letter; margin: 1in; }
+@page square { size: 120mm 120mm; margin: 12mm; background: #eaf1fb; }
+@page label { size: 100mm 40mm; margin: 4mm; @bottom-center { content: none; } }
+@page receipt { size: 80mm 150mm; margin: 6mm 5mm; @bottom-center { content: none; } }
+/* The page area can have a size too. The margins on auto share the rest, so it is in the middle. */
+@page centred { size: A5; width: 80mm; height: 100mm; margin: auto; border: 0.75pt solid #2456a6; padding: 5mm; }
+/* A picture and a border on the page itself */
+@page framed {
+  size: A5; margin: 25mm; border: 3pt double #2456a6; padding: 8mm;
+  background: #fbfaf4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 24L24 0' stroke='%23d9dfee'/%3E%3C/svg%3E");
+}
+/* Page rules inside other rules */
+@media print { @page rem { margin: 2rem; } }
+@supports (float: footnote) { @page rem { @top-center { content: "This browser knows footnotes"; } } }
+@layer base { @page rem { @bottom-left { content: "from a layer"; } } }
+
+html { font: 9.5pt/1.45 Sans; color: #222; } body { margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 3mm; color: #2456a6; bookmark-level: 1; } p { margin: 0 0 2.5mm; }
+code { font: 8.5pt monospace; background: #edf1f9; padding: 0 0.6mm; }
+.landscape { page: landscape; } .letter { page: letter; } .square { page: square; } .label { page: label; }
+.receipt { page: receipt; font: 8pt monospace; } .centred { page: centred; } .framed { page: framed; } .rem { page: rem; }
+.view { width: 100vw; height: 50vh; box-sizing: border-box; background: #dfe8f7; padding: 4mm; }
+.label { display: grid; grid-template-columns: 26mm 1fr; gap: 4mm; align-items: center; height: 32mm; } .label h1 { margin: 0 0 1mm; }
+.receipt div { display: flex; justify-content: space-between; } .receipt h1 { font-size: 11pt; text-align: center; color: #222; } .receipt hr { border: 0; border-top: 0.5pt dashed #222; }
+</style>
+</head>
+<body>
+<section><h1>A5</h1><p>The size of a page is in its style sheet, so one file can have pages of many sizes. This one is <code>size: A5</code>. The names that CSS knows are A3, A4, A5, B4, B5, JIS-B4, JIS-B5, Letter, Legal and Ledger. Any other size is given as two lengths.</p>
+<div class="view"><code>100vw</code> and <code>50vh</code>: as wide as the page area, and half as high.</div></section>
+<section class="landscape"><h1>A5 landscape</h1><p>The same sheet, turned: <code>size: A5 landscape</code>.</p></section>
+<section class="letter"><h1>Letter</h1><p>With margins of one inch.</p></section>
+<section class="square"><h1>A square</h1><p><code>size: 120mm 120mm</code>, with a background colour that covers the whole sheet, margins included.</p></section>
+<section class="label"><svg viewBox="0 0 40 40"><path d="M4 12l16-8 16 8v16l-16 8-16-8z" fill="#2456a6"/><path d="M4 12l16 8 16-8M20 20v16" stroke="#fff" stroke-width="1.5" fill="none"/></svg><div><h1>Parcel 0417</h1>Brackenridge Library<br>4 Station Road, Westbrook</div></section>
+<section class="receipt"><h1>THE NET SHED</h1><div><span>Fish soup</span><span>9.50</span></div><div><span>Bread</span><span>2.00</span></div><div><span>Tea, pot</span><span>3.80</span></div><hr><div><b>Total</b><b>15.30</b></div><hr><p>Thank you. The last boat leaves at 23:30.</p></section>
+<section class="centred"><h1>In the middle</h1><p><code>width: 80mm; height: 100mm; margin: auto</code> in the <code>@page</code> rule puts the page area in the middle of the sheet.</p></section>
+<section class="framed"><h1>A frame</h1><p>A page can have a border, padding and a background image.</p></section>
+<section class="rem"><h1>Rules in rules</h1><p>The margins of this page are <code>2rem</code>, from an <code>@page</code> rule inside <code>@media print</code>. The line at the top comes from <code>@supports</code>, and the one at the lower left from <code>@layer</code>.</p></section>
+</body></html>

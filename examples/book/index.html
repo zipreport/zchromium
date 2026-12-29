@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Printed Page</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* Pages */
+@page { size: A5; margin: 20mm 16mm 22mm 20mm; font: 8.5pt Serif; color: #444; }
+@page :left { margin: 20mm 20mm 22mm 16mm; }
+@page cover { margin: 0; background: #1f3a4d; }
+@page front { @bottom-center { content: counter(page, lower-roman); } }
+@page chapter:left {
+  @top-left { content: counter(page); font-weight: bold; }
+  @top-right { content: string(book); letter-spacing: 1pt; text-transform: uppercase; font-size: 7pt; }
+}
+@page chapter:right {
+  @top-left { content: "Chapter " string(number) "  \2022  " string(title); }
+  @top-right { content: counter(page); font-weight: bold; }
+}
+/* The opening page of each chapter has its number at the foot. */
+@page chapter:first {
+  @top-left { content: none; } @top-right { content: none; }
+  @bottom-center { content: counter(page); }
+}
+@page back:left { @top-left { content: counter(page); font-weight: bold; } @top-right { content: "Index"; } }
+@page back:right { @top-left { content: "Index"; } @top-right { content: counter(page); font-weight: bold; } }
+@page :blank {
+  @top-left { content: none; } @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+@page { @footnote { border-top: 0.4pt solid #888; padding-top: 1.5mm; margin-top: 3mm; } }
+
+/* Text */
+html { font: 10pt/1.42 Serif; color: #111; }
+body { margin: 0; counter-reset: chapter; string-set: book "The Printed Page"; }
+p { margin: 0; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
+p + p { text-indent: 5mm; }
+h1, h2, h3 { font-weight: normal; text-align: left; break-after: avoid; }
+a { color: inherit; text-decoration: none; }
+
+.cover { page: cover; height: 210mm; box-sizing: border-box; padding: 45mm 18mm 18mm; color: #fff; display: flex; flex-direction: column; }
+.cover h1 { font-size: 36pt; line-height: 1.05; margin: 0 0 8mm; bookmark-level: 1; bookmark-label: "Cover"; }
+.cover p { text-align: left; font-size: 12pt; }
+.cover p:last-child { margin-top: auto; text-indent: 0; font-size: 9pt; letter-spacing: 1.5pt; text-transform: uppercase; }
+
+.front { page: front; }
+.imprint { break-before: left; padding-top: 110mm; font-size: 8.5pt; }
+.imprint p { text-align: left; text-indent: 0; margin-bottom: 2mm; }
+.contents { break-before: right; }
+.contents h2, .index h2 { font-size: 20pt; margin: 0 0 10mm; }
+.contents a { display: block; }
+.contents a::after { content: leader(dotted) target-counter(attr(href), page); }
+.contents .chapter { margin-top: 4mm; font-weight: bold; }
+.contents .chapter::before { content: target-counter(attr(href), chapter) ".  "; }
+.contents .plain::before { content: none; }
+.contents .section { padding-left: 6mm; }
+
+/* Chapters */
+.chapter-body { page: chapter; break-before: recto; }
+.first { counter-reset: page 1; }
+.chapter-body > h2 { counter-increment: chapter; counter-reset: footnote; string-set: number counter(chapter), title content(); font-size: 23pt; line-height: 1.1; margin: 22mm 0 12mm; bookmark-level: 1; bookmark-label: counter(chapter) ". " content(); }
+.chapter-body > h2::before { content: "Chapter " counter(chapter); display: block; font: 9pt Sans; letter-spacing: 1.5pt; text-transform: uppercase; color: #a5482a; margin-bottom: 3mm; }
+.chapter-body h3 { font-size: 12.5pt; margin: 6mm 0 2mm; bookmark-level: 2; }
+.chapter-body > h2 + p::first-letter { float: left; font-size: 41pt; line-height: 34pt; padding: 1mm 1.5mm 0 0; color: #a5482a; }
+.note { float: footnote; font-size: 8pt; line-height: 1.3; text-align: left; text-indent: 0; }
+.note::footnote-call { font-size: 6.5pt; color: #a5482a; }
+.note::footnote-marker { content: counter(footnote) ". "; color: #a5482a; }
+.see::after { content: " (\201C" target-text(attr(href)) "\201D, page " target-counter(attr(href), page) ")"; }
+blockquote { margin: 4mm 8mm; font-size: 9.5pt; break-inside: avoid; border-left: 1.5pt solid #a5482a; padding-left: 4mm; -webkit-box-decoration-break: clone; }
+
+/* Index: the script fills it */
+.index { page: back; break-before: recto; }
+.index h2 { bookmark-level: 1; }
+.index ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; font-size: 9pt; }
+.index li { break-inside: avoid; padding-left: 4mm; text-indent: -4mm; }
+</style>
+</head>
+<body>
+<section class="cover">
+<h1>The Printed Page</h1>
+<p>A short guide to the parts of a book,<br>set as the thing it describes</p>
+<p>zchromium examples</p>
+</section>
+
+<section class="front">
+<div class="imprint">
+<p><b>The Printed Page</b></p>
+<p>This book is one HTML file with a style sheet. The pages, the notes, the running heads, the contents and the index are made while it prints.</p>
+<p>Set in Liberation Serif, on A5.</p>
+</div>
+<nav class="contents">
+<h2>Contents</h2>
+<a class="chapter" href="#c1">The sheet and its margins</a>
+<a class="section" href="#s11">Two pages, one opening</a>
+<a class="section" href="#s12">What the margins carry</a>
+<a class="chapter" href="#c2">Finding your place</a>
+<a class="section" href="#s21">The running head</a>
+<a class="section" href="#s22">Contents and index</a>
+<a class="chapter" href="#c3">Words below the line</a>
+<a class="section" href="#s31">Where a note belongs</a>
+<a class="section" href="#s32">When a note is long</a>
+<a class="chapter plain" href="#ix">Index</a>
+</nav>
+</section>
+
+<section class="chapter-body first">
+<h2 id="c1">The sheet and its margins</h2>
+<p>A page begins as an empty sheet, and the first decision is how much of it to leave empty. The <dfn data-ix="margins">margins</dfn> are not what is left over when the text has been placed. They hold the text away from the edge, give the thumbs somewhere to rest, and carry the small furniture that tells readers where they are.<span class="note">In CSS the sheet is the page box. Its margins hold sixteen named boxes, and each of them can have text.</span></p>
+<p>The size of the sheet comes next. This book is set on A5, half of the sheet that most office printers take. A small page wants a short line, and a short line is quick to read, because the eye finds the start of the next one without effort. Between fifty and seventy letters is a comfortable <dfn data-ix="line length">line length</dfn>, and most of the lines here are near the upper end of that.</p>
+<p>Paper has two sides, and a bound book has a fold. The margin at the fold loses a few millimetres to the binding, so it is made wider than the eye would ask for. On the right-hand page that is the left margin, and on the left-hand page it is the right one. The rule for this takes one line in the style sheet, and it is the reason why no printed page should be judged alone.</p>
+<h3 id="s11">Two pages, one opening</h3>
+<p>A reader never sees one page. An open book shows two, and the pair is what a designer calls an <dfn data-ix="opening">opening</dfn>. The two pages mirror each other around the fold: numbers go to the outside, where a thumb can uncover them, and the text blocks lean toward each other as if they were one shape.</p>
+<p>By custom a right-hand page has an odd number. It is called the <dfn data-ix="recto">recto</dfn>, and the left-hand page the <dfn data-ix="verso">verso</dfn>. A new chapter opens on a recto. When the chapter before it ends on a recto too, the page between them stays empty, and an empty page has no number and no running head. Such a page is called a <dfn data-ix="blank page">blank</dfn>.<span class="note">The style sheet says <b>break-before: recto</b> for each chapter, and the selector <b>:blank</b> clears the margins of the empty page.</span></p>
+<p>The habit is older than printing. A scribe who began a new text on a fresh leaf could give the leaf to someone else to copy, and a binder could put the parts together in another order. Later it stayed because it looks well: the opening of a chapter has the right-hand page to itself, and the space above its title says, before a word is read, that something new begins.</p>
+<h3 id="s12">What the margins carry</h3>
+<p>The top margin holds the running head, and the <dfn data-ix="page number">page number</dfn> stands at its outer end. On the first page of a chapter the head would only repeat the title below it, so it is left out, and the number moves to the foot. All of this is in the style sheet, in rules for the first page of a group of pages with the same name.</p>
+<p>The pages before the first chapter have numbers of their own, in small <dfn data-ix="roman numerals">roman numerals</dfn>. That was a practical matter once. The text was printed first, and the title, the contents and the preface were added when the number of pages was known. Counting them apart meant that nothing already printed had to change.</p>
+<blockquote>The counter of the pages starts again at one with the first chapter. The contents, the index and each reference in the text follow, because they ask for the number that is printed and not for the place of the sheet in the pile.</blockquote>
+<p>A generous foot <dfn data-ix="margins">margin</dfn> is the oldest advice of all. Text placed exactly in the middle of a sheet appears to sink, as a picture does in its frame, so it is raised a little. The space below it is also where the notes would go if they were not part of the text block, a subject for later in this book.<a class="see" href="#c3"></a></p>
+</section>
+
+<section class="chapter-body">
+<h2 id="c2">Finding your place</h2>
+<p>Nobody reads a reference book from the first page to the last. They open it in the middle, look at the top corner, and turn a few leaves one way or the other. Everything that helps them do this is a kind of signpost, and a book without signposts is a book that is put back on the shelf.</p>
+<h3 id="s21">The running head</h3>
+<p>The line at the top of a page is the <dfn data-ix="running head">running head</dfn>. The one on the left names the book, and the one on the right names the chapter. In a dictionary they would be the first and the last word of the page, which is the most useful running head there is.<span class="note">A string that is set by an element can be read as its first, last or starting value on a page: <b>string(word, first)</b> and <b>string(word, last)</b> make the head of a dictionary.</span></p>
+<p>The person who sets the page does not write the running head. It is taken from the title of the chapter, so the two can never disagree. When the title changes, or a page moves to the next chapter, the head changes with it. The same title also gives the entry in the contents and the <dfn data-ix="bookmarks">bookmark</dfn> in the side panel of the program that shows this file.</p>
+<p>A head should be quiet. It is smaller than the text or lighter, and it keeps its distance. A thin rule below it is seldom needed, because the white space already separates the two. The test is simple: when you read the page you should not notice the head, and when you look for it you should find it at once.</p>
+<h3 id="s22">Contents and index</h3>
+<p>The <dfn data-ix="contents">contents</dfn> at the front show how the book is built. The dots that lead from a title to its number are called <dfn data-ix="leaders">leaders</dfn>, and they do exactly that: they lead the eye across the gap. They are not typed. Each one fills the space that is left between the title and the number, whatever the length of the two.</p>
+<p>The <dfn data-ix="index">index</dfn> at the back answers another question. Its reader knows a word and wants the page. An entry gives each page once, even when the word is on it three times, and pages that follow one another are written as a range. It cannot be made before the pages are, so a short script waits for the layout, reads on which page each word came to stand, and writes the list.<span class="note">The browser sends the event <b>pagelayout</b> after it has made the pages. If the script changes the document, the pages are made again, until nothing moves.</span></p>
+<p>Between the two stand the references in the text itself. A phrase such as <a class="see" href="#s31">see the section on notes</a> sends the reader somewhere else in the book, and it has to keep its promise. The title and the <dfn data-ix="page number">page number</dfn> in it are read from the place that it points to, so they stay right when a paragraph is added on page two.</p>
+<p>On a screen a reference is also a link. On paper it is only words and a number, which is why it must be written so that it makes sense without a finger to press it. A good test is to read the sentence aloud to someone who cannot see the page.</p>
+<p>The last signpost is the <dfn data-ix="opening">opening</dfn> itself. A reader who knows a book well remembers that a passage was on a left-hand page, near the foot, not far from a figure. That kind of memory needs pages that stay as they are, and it is one of the things that a long scroll of text cannot give.</p>
+</section>
+
+<section class="chapter-body">
+<h2 id="c3">Words below the line</h2>
+<p>A note is a remark that the text can do without. It names a source, admits an exception, or tells the story that would have spoiled the paragraph. Putting it below a line keeps both readers happy: the one who wants it, and the one who does not.</p>
+<h3 id="s31">Where a note belongs</h3>
+<p>A <dfn data-ix="footnotes">footnote</dfn> belongs on the page of its call, the small raised number in the text.<span class="note">Like this one. The call and the number of the note are made by the browser, and they start again in each chapter.</span> That sounds simple, and it is the hardest thing on the page to get right. The note takes room at the foot, so the text above it gets shorter, and that can push the call to the next page, and then the note has to follow it.</p>
+<p>Printers settled this by hand, line by line. A program has to try: it lays out the page, measures the notes, makes room for them, and looks again whether the calls are still there. If a call has moved, its note moves too, and the page is made once more.<span class="note">There is a choice for the case that does not fit. With <b>footnote-policy: line</b> the line of the call goes to the next page, so that its whole note can stand below it.</span></p>
+<p>The alternative is to collect all notes at the end of the book. It is easier to set and harder to read, because the reader needs two bookmarks and a good deal of patience. A note at the end of the chapter is a compromise that pleases nobody much. The <dfn data-ix="footnotes">footnote</dfn> remains the most polite of the three.</p>
+<h3 id="s32">When a note is long</h3>
+<p>Some notes grow. A scholar who has found something out is not easily stopped by a thin line, and there are pages in old editions where two lines of text float on a sea of commentary.<span class="note">Such notes go on at the foot of the next page. This one is long enough to show it, if the page is full enough. It should break between two lines like any paragraph, keep its size and its place on the left, and go on without a second number, because a number would suggest that a new note begins. The rule above it is drawn again. What must never happen is that a line is lost at the bottom of a page, or that the note is printed over the text or over the number of the page. Those two faults are easy to make and hard to find, since the page looks complete until somebody reads it to the end.</span> When a note does not fit, it goes on at the foot of the next page, and the text there makes room for it.</p>
+<p>A careful writer avoids it. If a note is longer than the paragraph it hangs from, it wants to be a paragraph, or an <dfn data-ix="appendix">appendix</dfn>, or nothing. Yet the page has to be ready for it, because the page does not choose its writers.</p>
+<p>That may serve as a summary of the whole craft. The <dfn data-ix="margins">margins</dfn>, the heads, the numbers and the notes are all promises to a reader who is not in the room. When they are kept nobody notices, and the book is simply easy to read.</p>
+</section>
+
+<section class="index">
+<h2 id="ix">Index</h2>
+<ul></ul>
+</section>
+<script>
+// Each word once, with its pages in order, each page once, and pages that follow one another as a range.
+addEventListener('pagelayout', e => {
+  const words = new Map();
+  for (const x of document.querySelectorAll('dfn[data-ix]')) {
+    const page = e.detail.numbers.get(x);
+    if (!words.has(x.dataset.ix)) words.set(x.dataset.ix, new Set());
+    words.get(x.dataset.ix).add(page);
+  }
+  const ranges = pages => pages.reduce((all, n) => {
+    const last = all.at(-1);
+    if (last && n === last[1] + 1) last[1] = n; else all.push([n, n]);
+    return all;
+  }, []).map(([a, b]) => a === b ? a : a + '\u2013' + b).join(', ');
+  document.querySelector('.index ul').innerHTML = [...words].sort(([a], [b]) => a.localeCompare(b))
+    .map(([word, pages]) => `<li>${word}, ${ranges([...pages].sort((a, b) => a - b))}</li>`).join('');
+});
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Footnotes</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+/* Numbers start again on each page. */
+@page { size: A5; margin: 18mm 17mm 18mm; font: 7.5pt Sans; color: #666; counter-reset: footnote;
+  @top-right { content: string(part); } @bottom-center { content: counter(page); }
+  @footnote { border-top: 0.5pt solid #555; padding-top: 1.5mm; margin-top: 3mm; }
+}
+@page boxed { @footnote { border: 0.75pt solid #c77d0a; background: #fff6e3; padding: 2mm 3mm; margin-top: 4mm; } }
+@page limited { @footnote { border-top: 0.5pt solid #555; padding-top: 1.5mm; max-height: 32mm; } }
+
+html { font: 10pt/1.45 Serif; color: #1a1a1a; } body { margin: 0; }
+h1 { font: bold 15pt Sans; margin: 0 0 3mm; string-set: part content(text); bookmark-level: 1; }
+p { margin: 0 0 2.5mm; } code { font: 8.5pt monospace; }
+section { break-before: page; }
+.fn { float: footnote; font-weight: normal; font-size: 8pt; line-height: 1.35; }
+.fn::footnote-marker { content: counter(footnote) ". "; }
+
+.symbols .fn::footnote-call { content: counter(footnote, marks); color: #b3261e; font-weight: bold; }
+.symbols .fn::footnote-marker { content: counter(footnote, marks) " "; color: #b3261e; font-weight: bold; }
+@counter-style marks { system: symbolic; symbols: "*" "\2020" "\2021" "\00A7"; suffix: " "; }
+.inline .fn { footnote-display: inline; }
+.compact .fn { footnote-display: compact; }
+.boxed { page: boxed; } .limited { page: limited; }
+.block { footnote-policy: block; }
+
+table { border-collapse: collapse; width: 100%; font-size: 9pt; } th, td { border: 0.4pt solid #999; padding: 1mm 2mm; text-align: left; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; } .flex { display: flex; gap: 4mm; }
+.grid > *, .flex > * { background: #eef2f5; padding: 2mm; flex: 1; }
+.fn svg { width: 9mm; vertical-align: middle; } .fn .inset { display: block; margin: 1mm 0 1mm 6mm; padding-left: 2mm; border-left: 1.5pt solid #0b4f6c; }
+.rtl { direction: rtl; font-family: Sans; }
+.filler { color: #666; }
+</style>
+</head>
+<body>
+<section>
+<h1>Notes on the page of their call</h1>
+<p>An element with <code>float: footnote</code> leaves the text and goes to the foot of the page.<span class="fn">This is one. In the document it stands right after the word that it belongs to.</span> A small number takes its place, the call, and the note starts with the same number, the marker.</p>
+<p>The browser counts the notes.<span class="fn">In this document the count starts again on each page, by <b>counter-reset: footnote</b> in the page rule.</span> When a note is added or taken out, the others follow.</p>
+<h1>Other marks</h1>
+<div class="symbols">
+<p>The call and the marker can have any counter style.<span class="fn">The call of this note is a sign, although it is the third note of the page. The style has four signs, and doubles them after that.</span> Tables of figures often use signs, because a small number beside a number is easy to misread.<span class="fn">14<sup>2</sup> is not the same as 14 with note 2.</span></p>
+</div>
+</section>
+
+<section>
+<h1>Notes from everywhere</h1>
+<p>A note can start in a table, a list, a grid or a flex box.</p>
+<table><thead><tr><th>Harbour<span class="fn">A note in the head of a table is on each page of that table.</span></th><th>Depth</th></tr></thead>
+<tr><td>Osmund</td><td>6.2 m<span class="fn">At low water in spring.</span></td></tr><tr><td>Skerry</td><td>3.1 m</td></tr></table>
+<ul><li>Bring a lamp<span class="fn">And a spare one.</span></li><li>Tell somebody where you are</li></ul>
+<div class="grid"><div>A cell of a grid<span class="fn">From the grid.</span></div><div>Another cell</div></div><br>
+<div class="flex"><div>One item of a flex box<span class="fn">From the flex box.</span></div><div>Another item</div></div><br>
+<p>It can hold more than plain words: <b>bold text</b>, images and blocks.<span class="fn">With <b>bold text</b>, a picture <svg viewBox="0 0 40 24"><path d="M2 14h36l-6 9H8zM12 7h16v6H12zM18 1h4v6h-4z" fill="#0b4f6c"/></svg> and a quotation: <span class="inset">The captain decides, and nobody in the office may ask why.</span></span> Its direction can be another one than that of the text.<span class="fn rtl">הערה בעברית, with a few words in English, מימין לשמאל.</span></p>
+</section>
+
+<section class="inline">
+<h1>Short notes in one line</h1>
+<p>With <code>footnote-display: inline</code> short notes stand side by side.<span class="fn">Ibid.</span> It saves room when a page has many of them,<span class="fn">Page 12.</span> as in a book with many sources.<span class="fn">Page 40, line 3.</span> A note that is too long for the rest of the line starts on a new one.<span class="fn">This one is too long to stand beside the others, so it has the whole width for itself, and as many lines as it wants.</span></p>
+<div class="compact">
+<h1>Or only where they fit</h1>
+<p>With <code>footnote-display: compact</code> the browser may do the same<span class="fn">Short.</span> where it saves lines.<span class="fn">Also short.</span></p>
+</div>
+</section>
+
+<section class="boxed">
+<h1>The area of the notes</h1>
+<p>The rule <code>@footnote</code> in <code>@page</code> styles the area as a whole: border, background, padding and margin.<span class="fn">Here it is a box with a background. The box is as wide as the text, and it grows with its notes.</span> Each named page can have its own.<span class="fn">This page is named <b>boxed</b>.</span></p>
+</section>
+
+<section class="limited">
+<h1>A long note</h1>
+<p>A note that does not fit goes on on the next page.<span class="fn">On this page the area of the notes has a <b>max-height</b> of 32 mm, so this note cannot stay in one piece. The first lines are here, and the others are at the foot of the next page. The number is not repeated there. A pilot book of the islands has a note of this kind, about the passage between Hallay and Little Tern. It begins with the depth and the marks: keep the white cairn in line with the chapel, and turn when the lighthouse opens behind the point. Then it goes on to the tide, which runs hard for two hours after high water and is slack for twenty minutes. Then come the opinions of four captains, none of whom agree, and the remark that the passage saves eleven minutes and has cost three propellers. A later edition adds that the chapel has been painted red. The last sentence of the note, which every reader of the book remembers, says that there is a perfectly good way around the north side.</span> The text on that page makes room for the rest.</p>
+<p>Nothing of the note is lost, and it never prints over the page number. That holds for a note over three or four pages too.</p>
+<p>The text goes on as usual above it. The passage was measured again last summer, by two people in a small boat with a long pole, and their numbers agree with the old ones to the width of a hand. They had good weather for it, and they were asked to say so in the report.</p>
+<p>The harbour master of Hallay keeps a copy of every edition of the pilot book. They stand in a row above his desk, and the row is as long as an oar. He can tell the year of a ship's copy from the colour of its back.</p>
+<p>When the chapel was painted red, he wrote to the publisher on the same day. The answer came four months later, and it thanked him for his interest in colours.</p>
+<p>Since then he has kept a book of his own. It has no notes at all. Everything that matters is in the text, he says, and what does not matter is not in the book.</p>
+<p>It is eleven pages long, and people come from other islands to copy it. They sit at his desk with a pencil, below the long row of the printed editions, and he makes tea and corrects their drawings of the coast.</p>
+<p>A visitor once asked him what the passage looks like from a boat. He thought for a while, and then he said that it looks like the picture in the book, only wetter, and that the picture leaves out the seals.</p>
+<p>The seals lie on the flat rocks south of the point. They are the best mark of all, he says, because where they lie there is no water for a ship. It is not in the printed editions, and he has not told the publisher.</p>
+<p>Nobody has lost a propeller for six years.</p>
+</section>
+
+<section>
+<h1>When there is no room</h1>
+<p>Below, a call is so near the end of the page that its note does not fit there. <code>footnote-policy</code> says what happens then. With <code>auto</code> the note may start on the next page. With <code>line</code>, the line of the call moves to the next page, and with <code>block</code> its whole paragraph does.</p>
+<div style="height: 112mm; background: #eef2f5; display: grid; place-items: center" class="filler">A picture that takes most of the page</div><br>
+<p class="block"><span class="fn block">Because of <b>footnote-policy: block</b>, the whole paragraph moved here together with this note. It would have fitted on the page before without its note, which needs these three lines at the foot of the page.</span>This paragraph has a note at its start. It has room at the end of the page, but the note has not, so both are on the next page, and the page before ends with a gap below the picture.</p>
+</section>
+</body></html>

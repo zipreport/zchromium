@@ -17,6 +17,8 @@ everything it must do: all of paged.js and all of ZWebKitGTK.
 | `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline` | |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
+`examples/` has ten documents that show all of this, and a program that prints them.
+
 ## Use from Go
 
 ```go

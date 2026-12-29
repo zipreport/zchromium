@@ -1,0 +1,5 @@
+/* The fonts of the tests, so that the examples look the same everywhere. */
+@font-face { font-family: Serif; src: url("../tests/features/fonts/LiberationSerif-Regular.ttf"); }
+@font-face { font-family: Serif; src: url("../tests/features/fonts/LiberationSerif-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: Sans; src: url("../tests/features/fonts/LiberationSans-Regular.ttf"); }
+@font-face { font-family: Sans; src: url("../tests/features/fonts/LiberationSans-Bold.ttf"); font-weight: bold; }
