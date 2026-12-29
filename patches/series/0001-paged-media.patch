@@ -469,7 +469,7 @@ index 618468f498..95e0104525 100644
        NOTREACHED();
    }
 diff --git a/third_party/blink/renderer/core/css/css_value_keywords.json5 b/third_party/blink/renderer/core/css/css_value_keywords.json5
-index b5ac877000..b4aa3dc63e 100644
+index b5ac877000..e29e317a4e 100644
 --- a/third_party/blink/renderer/core/css/css_value_keywords.json5
 +++ b/third_party/blink/renderer/core/css/css_value_keywords.json5
 @@ -495,6 +495,12 @@
@@ -485,7 +485,26 @@ index b5ac877000..b4aa3dc63e 100644
      "inline-end",
      //
      // list-style-position
-@@ -699,6 +705,10 @@
+@@ -651,6 +657,18 @@
+     "-webkit-isolate-override",
+     "-webkit-plaintext",
+     "jis-b5",
++    "a0",
++    "a1",
++    "a2",
++    "a6",
++    "a7",
++    "a8",
++    "a9",
++    "a10",
++    "c4",
++    "c5",
++    "c6",
++    "dl",
+     "jis-b4",
+     "landscape",
+     "ledger",
+@@ -699,6 +717,10 @@
      "clone",
      "slice",
  
@@ -1084,7 +1103,7 @@ index 2187aa3bcc..ae81ce7e16 100644
  
  UnitlessQuirk UnitlessUnlessShorthand(CSSParserLocalContext&);
 diff --git a/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc b/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
-index 410e992a79..64cd1015f7 100644
+index 410e992a79..f94b9f150b 100644
 --- a/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
 +++ b/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
 @@ -3145,6 +3145,30 @@ const CSSValue* ContainIntrinsicHeight::CSSValueFromComputedStyleInternal(
@@ -1371,7 +1390,47 @@ index 410e992a79..64cd1015f7 100644
    return CSSIdentifierValue::Create(style.PositionInternal());
  }
  
-@@ -9639,6 +9888,102 @@ static gfx::SizeF GetPageSizeFromName(
+@@ -9602,7 +9851,9 @@ static CSSValue* ConsumePageSize(CSSParserTokenStream& stream) {
+   return css_parsing_utils::ConsumeIdent<
+       CSSValueID::kA3, CSSValueID::kA4, CSSValueID::kA5, CSSValueID::kB4,
+       CSSValueID::kB5, CSSValueID::kJisB5, CSSValueID::kJisB4,
+-      CSSValueID::kLedger, CSSValueID::kLegal, CSSValueID::kLetter>(stream);
++      CSSValueID::kLedger, CSSValueID::kLegal, CSSValueID::kLetter,
++      // Not in the specification.
++      CSSValueID::kA0, CSSValueID::kA1, CSSValueID::kA2, CSSValueID::kA6, CSSValueID::kA7, CSSValueID::kA8, CSSValueID::kA9, CSSValueID::kA10, CSSValueID::kC4, CSSValueID::kC5, CSSValueID::kC6, CSSValueID::kDl>(stream);
+ }
+ 
+ static float MmToPx(float mm) {
+@@ -9634,11 +9885,131 @@ static gfx::SizeF GetPageSizeFromName(
+       return gfx::SizeF(InchToPx(8.5), InchToPx(14));
+     case CSSValueID::kLedger:
+       return gfx::SizeF(InchToPx(11), InchToPx(17));
++    case CSSValueID::kA0:
++      return gfx::SizeF(MmToPx(841), MmToPx(1189));
++    case CSSValueID::kA1:
++      return gfx::SizeF(MmToPx(594), MmToPx(841));
++    case CSSValueID::kA2:
++      return gfx::SizeF(MmToPx(420), MmToPx(594));
++    case CSSValueID::kA6:
++      return gfx::SizeF(MmToPx(105), MmToPx(148));
++    case CSSValueID::kA7:
++      return gfx::SizeF(MmToPx(74), MmToPx(105));
++    case CSSValueID::kA8:
++      return gfx::SizeF(MmToPx(52), MmToPx(74));
++    case CSSValueID::kA9:
++      return gfx::SizeF(MmToPx(37), MmToPx(52));
++    case CSSValueID::kA10:
++      return gfx::SizeF(MmToPx(26), MmToPx(37));
++    case CSSValueID::kC4:
++      return gfx::SizeF(MmToPx(229), MmToPx(324));
++    case CSSValueID::kC5:
++      return gfx::SizeF(MmToPx(162), MmToPx(229));
++    case CSSValueID::kC6:
++      return gfx::SizeF(MmToPx(114), MmToPx(162));
++    case CSSValueID::kDl:
++      return gfx::SizeF(MmToPx(110), MmToPx(220));
+     default:
+       NOTREACHED();
    }
  }
  
@@ -2561,11 +2620,15 @@ index 3e37a1715a..cf1eb4161d 100644
  
    WebPluginContainerImpl* GetPluginToPrintHelper(
 diff --git a/third_party/blink/renderer/core/layout/box_fragment_builder.cc b/third_party/blink/renderer/core/layout/box_fragment_builder.cc
-index a95baa659b..0a28def898 100644
+index a95baa659b..fedc1c6ff0 100644
 --- a/third_party/blink/renderer/core/layout/box_fragment_builder.cc
 +++ b/third_party/blink/renderer/core/layout/box_fragment_builder.cc
-@@ -588,7 +588,10 @@ void BoxFragmentBuilder::PropagateBreakInfo(
-     if (fragmentainer_overflow > LayoutUnit()) {
+@@ -585,10 +585,13 @@ void BoxFragmentBuilder::PropagateBreakInfo(
+     LayoutUnit fragmentainer_overflow =
+         fragment_block_end -
+         FragmentainerSpaceLeft(*this, /*is_for_children=*/false);
+-    if (fragmentainer_overflow > LayoutUnit()) {
++    if (fragmentainer_overflow > GetConstraintSpace().FragmentainerBleed()) {
        // This child overflows the page, because there's something monolithic
        // inside.
 -      ReserveSpaceForMonolithicOverflow(fragmentainer_overflow);
@@ -2589,6 +2652,73 @@ index 3eabfae2da..adc05afce0 100644
    "pagination_utils.cc",
    "pagination_utils.h",
    "page_border_box_layout_algorithm.cc",
+diff --git a/third_party/blink/renderer/core/layout/constraint_space.h b/third_party/blink/renderer/core/layout/constraint_space.h
+index 2d77cea0b0..ea2ac1d14f 100644
+--- a/third_party/blink/renderer/core/layout/constraint_space.h
++++ b/third_party/blink/renderer/core/layout/constraint_space.h
+@@ -322,6 +322,12 @@ class CORE_EXPORT ConstraintSpace final {
+     return rare_data_ ? rare_data_->fragmentainer_block_size : kIndefiniteSize;
+   }
+ 
++  // How far a box may go past the end of the page, into its `bleed`. Only set
++  // for positioned boxes that end there, and for what is in them.
++  LayoutUnit FragmentainerBleed() const {
++    return rare_data_ ? rare_data_->fragmentainer_bleed : LayoutUnit();
++  }
++
+   // Return true if we're column-balancing, and are in the initial pass where
+   // we're calculating the initial minimal column block-size.
+   bool IsInitialColumnBalancingPass() const {
+@@ -907,6 +913,7 @@ class CORE_EXPORT ConstraintSpace final {
+           page_name(other.page_name),
+           fragmentainer_block_size(other.fragmentainer_block_size),
+           fragmentainer_offset(other.fragmentainer_offset),
++          fragmentainer_bleed(other.fragmentainer_bleed),
+           safe_printable_inset(other.safe_printable_inset),
+           data_union_type(other.data_union_type),
+           is_pushed_by_floats(other.is_pushed_by_floats),
+@@ -1058,6 +1065,7 @@ class CORE_EXPORT ConstraintSpace final {
+           decoration_percentage_resolution_type !=
+               other.decoration_percentage_resolution_type ||
+           safe_printable_inset != other.safe_printable_inset ||
++          fragmentainer_bleed != other.fragmentainer_bleed ||
+           is_adjacent_to_paper_edge_inline_start !=
+               other.is_adjacent_to_paper_edge_inline_start ||
+           is_adjacent_to_paper_edge_inline_end !=
+@@ -1097,7 +1105,7 @@ class CORE_EXPORT ConstraintSpace final {
+       if (replaced_child_percentage_resolution_block_size != kIndefiniteSize ||
+           block_start_annotation_space || page_name ||
+           fragmentainer_block_size != kIndefiniteSize || fragmentainer_offset ||
+-          safe_printable_inset || is_pushed_by_floats ||
++          fragmentainer_bleed || safe_printable_inset || is_pushed_by_floats ||
+           is_restricted_block_size_table_cell || hide_table_cell_if_empty ||
+           block_direction_fragmentation_type != kFragmentNone ||
+           is_block_fragmentation_forced_off ||
+@@ -1359,6 +1367,7 @@ class CORE_EXPORT ConstraintSpace final {
+     AtomicString page_name;
+     LayoutUnit fragmentainer_block_size = kIndefiniteSize;
+     LayoutUnit fragmentainer_offset;
++    LayoutUnit fragmentainer_bleed;
+     LayoutUnit safe_printable_inset;
+ 
+     unsigned data_union_type : 3 = static_cast<unsigned>(DataUnionType::kNone);
+diff --git a/third_party/blink/renderer/core/layout/constraint_space_builder.h b/third_party/blink/renderer/core/layout/constraint_space_builder.h
+index e999893638..92b1e4ad0b 100644
+--- a/third_party/blink/renderer/core/layout/constraint_space_builder.h
++++ b/third_party/blink/renderer/core/layout/constraint_space_builder.h
+@@ -171,6 +171,12 @@ class CORE_EXPORT ConstraintSpaceBuilder final {
+       EnsureRareData()->fragmentainer_block_size = size;
+   }
+ 
++  void SetFragmentainerBleed(LayoutUnit bleed) {
++    if (bleed || space_.rare_data_) {
++      EnsureRareData()->fragmentainer_bleed = bleed;
++    }
++  }
++
+   // This function may be called after having set available size (and thus
+   // converted to the destination writing mode, if necessary).
+   void SetFragmentainerBlockSizeFromAvailableSize() {
 diff --git a/third_party/blink/renderer/core/layout/fragment_builder.cc b/third_party/blink/renderer/core/layout/fragment_builder.cc
 index 6e7a445311..a5084a9f6e 100644
 --- a/third_party/blink/renderer/core/layout/fragment_builder.cc
@@ -2762,7 +2892,7 @@ index 43e72d1104..b06d6b2f83 100644
    bool is_first_clone_;
  
 diff --git a/third_party/blink/renderer/core/layout/fragmentation_utils.cc b/third_party/blink/renderer/core/layout/fragmentation_utils.cc
-index bb7cc7f6e6..c3a7c2b96b 100644
+index bb7cc7f6e6..141dec4682 100644
 --- a/third_party/blink/renderer/core/layout/fragmentation_utils.cc
 +++ b/third_party/blink/renderer/core/layout/fragmentation_utils.cc
 @@ -5,6 +5,9 @@
@@ -2813,7 +2943,15 @@ index bb7cc7f6e6..c3a7c2b96b 100644
      appeal = kBreakAppealViolatingBreakAvoid;
    return appeal;
  }
-@@ -447,7 +463,9 @@ void SetupSpaceBuilderForFragmentation(
+@@ -396,6 +412,7 @@ void SetupSpaceBuilderForFragmentation(const ConstraintSpace& parent_space,
+ 
+   builder->SetFragmentainerBlockSize(fragmentainer_block_size);
+   builder->SetFragmentainerOffset(fragmentainer_offset);
++  builder->SetFragmentainerBleed(parent_space.FragmentainerBleed());
+   if (fragmentainer_offset <= LayoutUnit())
+     builder->SetIsAtFragmentainerStart();
+   builder->SetFragmentationType(parent_space.BlockFragmentationType());
+@@ -447,7 +464,9 @@ void SetupSpaceBuilderForFragmentation(
        fragmentainer_block_offset, fragmentainer_block_size,
        parent_fragment_builder.RequiresContentBeforeBreaking(), builder);
    if (IsAvoidBreakValue(parent_fragment_builder.GetConstraintSpace(),
@@ -2824,7 +2962,20 @@ index bb7cc7f6e6..c3a7c2b96b 100644
      builder->SetIsInsideBreakAvoid(true);
    }
  }
-@@ -895,8 +913,14 @@ BreakStatus FinishFragmentationForFragmentainer(BoxFragmentBuilder* builder) {
+@@ -643,6 +662,12 @@ BreakStatus FinishFragmentation(BoxFragmentBuilder* builder) {
+     }
+   }
+ 
++  if (space_left != kIndefiniteSize && desired_block_size > space_left &&
++      desired_block_size <= space_left + space.FragmentainerBleed() &&
++      !builder->ShouldBreakInsideForContent()) {
++    space_left = desired_block_size;
++  }
++
+   if (space_left != kIndefiniteSize) {
+     // If intrinsic block-size is larger than space left, it means that we have
+     // some tall unbreakable child content (otherwise it would already have
+@@ -895,8 +920,14 @@ BreakStatus FinishFragmentationForFragmentainer(BoxFragmentBuilder* builder) {
      LayoutUnit block_size = space.FragmentainerBlockSize();
      LayoutUnit fragmentainer_capacity =
          FragmentainerCapacity(*builder, /*is_for_children=*/false);
@@ -2841,6 +2992,49 @@ index bb7cc7f6e6..c3a7c2b96b 100644
      builder->SetConsumedBlockSize(consumed_block_size);
  
      if (previous_break_token && previous_break_token->MonolithicOverflow()) {
+@@ -1248,6 +1279,10 @@ bool MovePastBreakpoint(const ConstraintSpace& space,
+   LayoutUnit block_size =
+       BlockSizeForFragmentation(layout_result, space.GetWritingDirection());
+   BreakAppeal appeal_inside = CalculateBreakAppealInside(space, layout_result);
++  if (physical_fragment.IsBox() && !IsBreakInside(break_token)) {
++    // Lines of text do not go into the bleed, where they would be cut off.
++    space_left += space.FragmentainerBleed();
++  }
+ 
+   // If breaking before is impossible, we have to move past.
+   bool move_past = refuse_break_before;
+@@ -1453,7 +1488,8 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
+     bool balance_columns,
+     BreakAppeal min_break_appeal,
+     LayoutUnit block_start_annotation_space,
+-    const BoxFragmentBuilder* container_builder) {
++    const BoxFragmentBuilder* container_builder,
++    LayoutUnit fragmentainer_bleed) {
+   ConstraintSpaceBuilder space_builder(
+       parent_space, parent_space.GetWritingDirection(), /* is_new_fc */ true);
+   space_builder.SetAvailableSize(fragmentainer_size);
+@@ -1462,6 +1498,7 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
+   space_builder.SetFragmentationType(fragmentation_type);
+   space_builder.SetShouldPropagateChildBreakValues();
+   space_builder.SetFragmentainerBlockSize(fragmentainer_size.block_size);
++  space_builder.SetFragmentainerBleed(fragmentainer_bleed);
+   space_builder.SetIsAnonymous(true);
+   if (RuntimeEnabledFeatures::AnnotationSpaceForMultiColEnabled()) {
+     space_builder.SetBlockStartAnnotationSpace(block_start_annotation_space);
+diff --git a/third_party/blink/renderer/core/layout/fragmentation_utils.h b/third_party/blink/renderer/core/layout/fragmentation_utils.h
+index 247d4e7dc0..d6e5ce5c8e 100644
+--- a/third_party/blink/renderer/core/layout/fragmentation_utils.h
++++ b/third_party/blink/renderer/core/layout/fragmentation_utils.h
+@@ -588,7 +588,8 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
+     bool balance_columns,
+     BreakAppeal min_break_appeal,
+     LayoutUnit block_start_annotation_space,
+-    const BoxFragmentBuilder* = nullptr);
++    const BoxFragmentBuilder* = nullptr,
++    LayoutUnit fragmentainer_bleed = LayoutUnit());
+ 
+ // Calculate the container builder and constraint space for a multicol.
+ BoxFragmentBuilder CreateContainerBuilderForMulticol(
 diff --git a/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc b/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc
 index 9bdb69c928..bbe38874f1 100644
 --- a/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc
@@ -2912,7 +3106,7 @@ index f1b1bcebe7..3cc68201a4 100644
    // generated text.
    StringBuilder plain_text_builder;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
-index dd1a28875d..0555b5d944 100644
+index dd1a28875d..5bb491863e 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 @@ -24,6 +24,7 @@
@@ -3221,8 +3415,81 @@ index dd1a28875d..0555b5d944 100644
  void OutOfFlowLayoutPart::PropagateOOFsFromPageAreas() {
    DCHECK(!RuntimeEnabledFeatures::FragmentedOofInCbEnabled());
    DCHECK(container_builder_.IsPaginatedRoot());
+@@ -1780,6 +2058,10 @@ void OutOfFlowLayoutPart::LayoutFragmentainerDescendants(
+             node_info.default_writing_direction.GetWritingMode(),
+             node_to_layout.offset_info.node_dimensions.size.block_size,
+             node_info.containing_block.ClippedContainerBlockOffset(),
++            node_info.containing_block.Fragment()
++                ? std::make_optional(
++                      node_info.containing_block.Offset().block_offset)
++                : std::nullopt,
+             &start_index, &node_to_layout.offset_info.offset);
+         if (start_index >= descendants_to_layout.size())
+           descendants_to_layout.resize(start_index + 1);
+@@ -3046,6 +3328,16 @@ const LayoutResult* OutOfFlowLayoutPart::GenerateFragment(
+           space.FragmentainerBlockSize(),
+           node_info.requires_content_before_breaking, &builder);
+ 
++      // Only a box that ends in the bleed goes into it. Longer ones go on on
++      // the next page.
++      const LayoutUnit block_end =
++          block_offset + offset_info.node_dimensions.size.block_size -
++          (break_token ? break_token->ConsumedBlockSize() : LayoutUnit());
++      if (block_end >
++          space.FragmentainerBlockSize() + space.FragmentainerBleed()) {
++        builder.SetFragmentainerBleed(LayoutUnit());
++      }
++
+       // Out-of-flow positioned elements whose containing block is inside
+       // clipped overflow shouldn't generate any additional fragmentainers. Just
+       // place everything in the last fragmentainer. This is similar to what
+@@ -3356,7 +3648,17 @@ ConstraintSpace OutOfFlowLayoutPart::GetFragmentainerConstraintSpace(
+   return CreateConstraintSpaceForFragmentainer(
+       GetConstraintSpace(), GetFragmentainerType(), fragmentainer_size,
+       percentage_resolution_size, /* balance_columns */ false, min_break_appeal,
+-      /* block_start_annotation_space */ LayoutUnit());
++      /* block_start_annotation_space */ LayoutUnit(),
++      /* container_builder */ nullptr, GetPageBleed(index).block_end);
++}
++
++BoxStrut OutOfFlowLayoutPart::GetPageBleed(wtf_size_t index) const {
++  if (!Node().IsPaginatedRoot()) {
++    return BoxStrut();
++  }
++  return PageContentBleed(To<PhysicalBoxFragment>(
++                              *FragmentationContextChildren()[index].get()))
++      .ConvertToLogical(GetConstraintSpace().GetWritingDirection());
+ }
+ 
+ // Compute in which fragmentainer the OOF element will start its layout and
+@@ -3365,6 +3667,7 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
+     WritingMode default_writing_mode,
+     LayoutUnit block_estimate,
+     std::optional<LayoutUnit> clipped_container_block_offset,
++    std::optional<LayoutUnit> containing_block_offset,
+     wtf_size_t* start_index,
+     LogicalOffset* offset) const {
+   DCHECK(!RuntimeEnabledFeatures::FragmentedOofInCbEnabled());
+@@ -3412,6 +3715,17 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
+       if (target_block_offset < current_max_block_size ||
+           (target_block_offset == current_max_block_size &&
+            block_estimate == 0)) {
++        if (containing_block_offset &&
++            *containing_block_offset >= current_max_block_size &&
++            child_index + 1 < ChildCount() &&
++            target_block_offset + GetPageBleed(child_index + 1).block_start >=
++                current_max_block_size) {
++          // It starts in the bleed above the page of its containing block, not
++          // at the end of the page before.
++          *start_index = child_index + 1;
++          offset->block_offset -= current_max_block_size;
++          return;
++        }
+         *start_index = child_index;
+         offset->block_offset -= used_block_size;
+         return;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
-index 6ad3a654b9..6a2460d575 100644
+index 6ad3a654b9..0afde2a22f 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
 @@ -57,7 +57,9 @@ class CORE_EXPORT OutOfFlowLayoutPart {
@@ -3245,6 +3512,20 @@ index 6ad3a654b9..6a2460d575 100644
 +
    struct ColumnBalancingInfo {
      DISALLOW_NEW();
+ 
+@@ -451,10 +456,13 @@ class CORE_EXPORT OutOfFlowLayoutPart {
+                              SimplifiedOofLayoutAlgorithm* algorithm,
+                              HeapVector<NodeToLayout>* fragmented_descendants);
+   ConstraintSpace GetFragmentainerConstraintSpace(wtf_size_t index);
++  // The bleed that content on the page at `index` can go into.
++  BoxStrut GetPageBleed(wtf_size_t index) const;
+   void ComputeStartFragmentIndexAndRelativeOffset(
+       WritingMode default_writing_mode,
+       LayoutUnit block_estimate,
+       std::optional<LayoutUnit> clipped_container_block_offset,
++      std::optional<LayoutUnit> containing_block_offset,
+       wtf_size_t* start_index,
+       LogicalOffset* offset) const;
  
 diff --git a/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc b/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
 index 90117d6433..2131ee4199 100644
@@ -5463,7 +5744,7 @@ index 611884e1ef..03d3370e83 100644
    for (const LogicalFragmentLink& container : page_containers) {
      const auto& page_container = To<PhysicalBoxFragment>(*container.fragment);
 diff --git a/third_party/blink/renderer/core/layout/pagination_utils.cc b/third_party/blink/renderer/core/layout/pagination_utils.cc
-index 65b33c9f2e..cf1068438e 100644
+index 65b33c9f2e..430973e379 100644
 --- a/third_party/blink/renderer/core/layout/pagination_utils.cc
 +++ b/third_party/blink/renderer/core/layout/pagination_utils.cc
 @@ -121,9 +121,29 @@ LogicalSize DesiredPageContainingBlockSize(const Document& document,
@@ -5496,10 +5777,34 @@ index 65b33c9f2e..cf1068438e 100644
  LayoutUnit CalculateSafePrintableInset(const Document& document) {
    if (!RuntimeEnabledFeatures::CSSSafePrintableInsetEnabled()) {
      return LayoutUnit();
-@@ -254,6 +274,29 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(
+@@ -254,6 +274,53 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(
           layout_view.PaginationScaleFactor();
  }
  
++PhysicalBoxStrut PageContentBleed(const PhysicalBoxFragment& page_container) {
++  const PhysicalBoxStrut bleed =
++      PageBleed(page_container.GetDocument(), page_container.Style());
++  if (bleed.IsZero()) {
++    return bleed;
++  }
++  const float scale = TargetScaleForPage(page_container);
++  const PhysicalFragmentLink& link = GetPageBorderBoxLink(page_container);
++  const PhysicalBoxStrut insets(
++      page_container.Size(), PhysicalRect(link.offset, link->Size() * scale));
++  const auto& border_box = To<PhysicalBoxFragment>(*link);
++  const PhysicalBoxStrut inner = border_box.Borders() + border_box.Padding();
++  auto Side = [scale](LayoutUnit inset, LayoutUnit side, LayoutUnit inside) {
++    // The margin of the page is rounded, and so is the page area.
++    return side && !inside && inset < side + 1
++               ? LayoutUnit((side + 1).ToFloat() / scale)
++               : LayoutUnit();
++  };
++  return PhysicalBoxStrut(Side(insets.top, bleed.top, inner.top),
++                          Side(insets.right, bleed.right, inner.right),
++                          Side(insets.bottom, bleed.bottom, inner.bottom),
++                          Side(insets.left, bleed.left, inner.left));
++}
++
 +PhysicalRect PageBackgroundPositioningRect(
 +    const PhysicalBoxFragment& page_container) {
 +  if (page_container.Style().BackgroundLayers().SizeType() ==
@@ -5526,7 +5831,7 @@ index 65b33c9f2e..cf1068438e 100644
  float TargetScaleForPage(const PhysicalBoxFragment& page_container) {
    DCHECK_EQ(page_container.GetBoxType(), PhysicalFragment::kPageContainer);
    const Document& document = page_container.GetDocument();
-@@ -456,9 +499,24 @@ const BlockBreakToken* FindPreviousBreakTokenForPageArea(
+@@ -456,9 +523,24 @@ const BlockBreakToken* FindPreviousBreakTokenForPageArea(
  float CalculateOverflowShrinkForPrinting(const LayoutView& view,
                                           float maximum_shrink_factor) {
    float overall_scale_factor = 1.0;
@@ -5552,7 +5857,7 @@ index 65b33c9f2e..cf1068438e 100644
        if (child->GetBoxType() == PhysicalFragment::kPageBorderBox) {
          const auto& page_border_box = *To<PhysicalBoxFragment>(child.get());
 diff --git a/third_party/blink/renderer/core/layout/pagination_utils.h b/third_party/blink/renderer/core/layout/pagination_utils.h
-index b1e3a4425d..44fa86ff75 100644
+index b1e3a4425d..d9d9eb1fff 100644
 --- a/third_party/blink/renderer/core/layout/pagination_utils.h
 +++ b/third_party/blink/renderer/core/layout/pagination_utils.h
 @@ -21,6 +21,7 @@ struct BoxStrut;
@@ -5574,10 +5879,14 @@ index b1e3a4425d..44fa86ff75 100644
  // Return the safe printable inset from print parameters.
  //
  // Each of the four paper edges may have its own inset, but since the printer
-@@ -80,6 +85,12 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(Document&);
+@@ -80,6 +85,16 @@ PhysicalSize CalculateInitialContainingBlockSizeForPagination(Document&);
  // be necessary to scale everything down to fit within the given paper size.
  float TargetScaleForPage(const PhysicalBoxFragment& page_container);
  
++// How far content can go past each edge of the page area into the `bleed`, in
++// the coordinates of the content. Zero at a side with a margin.
++PhysicalBoxStrut PageContentBleed(const PhysicalBoxFragment& page_container);
++
 +// The area that an @page background image is placed in: the page border box,
 +// and the bleed at each side that has no margin. With `background-size: cover`
 +// it is the whole sheet.
@@ -5741,11 +6050,14 @@ index 17577c6091..915215d3a4 100644
      const auto& physical_fragment =
          To<PhysicalBoxFragment>(child_result->GetPhysicalFragment());
 diff --git a/third_party/blink/renderer/core/paint/box_background_paint_context.cc b/third_party/blink/renderer/core/paint/box_background_paint_context.cc
-index ea8ec83b04..fda3ad77de 100644
+index ea8ec83b04..b9d873ec25 100644
 --- a/third_party/blink/renderer/core/paint/box_background_paint_context.cc
 +++ b/third_party/blink/renderer/core/paint/box_background_paint_context.cc
-@@ -100,8 +100,11 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
+@@ -98,10 +98,14 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
+       box_fragment->GetBoxType() == PhysicalFragment::kPageContainer) {
+     // @page backgrounds are painted on the page container, but borders and
      // padding outsets are part of the page border box child fragment.
++    page_box_ = box_fragment->GetLayoutObject();
      positioning_box_ =
          To<LayoutBox>(GetPageBorderBox(*box_fragment).GetLayoutObject());
 +    positioning_size_override_ =
@@ -5756,7 +6068,7 @@ index ea8ec83b04..fda3ad77de 100644
    }
  
    has_background_fixed_to_viewport_ = view.IsBackgroundAttachmentFixedObject();
-@@ -109,7 +112,6 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
+@@ -109,7 +113,6 @@ BoxBackgroundPaintContext::BoxBackgroundPaintContext(
    // The background of the box generated by the root element covers the
    // entire canvas and will be painted by the view object, but the we should
    // still use the root element box for positioning.
@@ -5764,6 +6076,31 @@ index ea8ec83b04..fda3ad77de 100644
    // The background image should paint from the root element's coordinate space.
    element_positioning_area_offset_ = element_positioning_area_offset;
  }
+@@ -393,6 +396,9 @@ const ComputedStyle& BoxBackgroundPaintContext::Style() const {
+ }
+ 
+ const ImageResourceObserver& BoxBackgroundPaintContext::ImageClient() const {
++  if (page_box_) {
++    return *page_box_;
++  }
+   return *(painting_view_ ? box_ : positioning_box_);
+ }
+ 
+diff --git a/third_party/blink/renderer/core/paint/box_background_paint_context.h b/third_party/blink/renderer/core/paint/box_background_paint_context.h
+index e6da8dfa8b..62f31694ad 100644
+--- a/third_party/blink/renderer/core/paint/box_background_paint_context.h
++++ b/third_party/blink/renderer/core/paint/box_background_paint_context.h
+@@ -131,6 +131,10 @@ class BoxBackgroundPaintContext {
+   // comment for box_.
+   const LayoutBoxModelObject* positioning_box_;
+ 
++  // Set for the background of a page, whose images belong to the page box. A
++  // gradient only paints for a client that it knows.
++  const ImageResourceObserver* page_box_ = nullptr;
++
+   const PhysicalBoxFragment* box_fragment_ = nullptr;
+ 
+   // When painting table cells or the view, the positioning area
 diff --git a/third_party/blink/renderer/core/paint/box_fragment_painter.cc b/third_party/blink/renderer/core/paint/box_fragment_painter.cc
 index b03abaf104..e4c5bf2b70 100644
 --- a/third_party/blink/renderer/core/paint/box_fragment_painter.cc

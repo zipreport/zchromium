@@ -1,0 +1,236 @@
+{
+ "note": "Gradients as the background of @page.",
+ "assert": [
+  {
+   "type": "all",
+   "feature": "@page gradient",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-FIRST",
+     "color": "c80000",
+     "mm": [
+      12,
+      30,
+      48,
+      88
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-FIRST",
+     "color": "0050c8",
+     "mm": [
+      52,
+      30,
+      88,
+      88
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "@page gradient: size, position, no-repeat",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-PART",
+     "color": "c80000",
+     "mm": [
+      71,
+      71,
+      79,
+      89
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-PART",
+     "color": "0050c8",
+     "mm": [
+      81,
+      71,
+      89,
+      89
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-PART",
+     "color": "ffffff",
+     "mm": [
+      12,
+      30,
+      68,
+      88
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "@page gradient: repeat",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-TILE",
+     "color": "c80000",
+     "mm": [
+      51,
+      31,
+      59,
+      88
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-TILE",
+     "color": "0050c8",
+     "mm": [
+      61,
+      31,
+      69,
+      88
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-TILE",
+     "color": "c80000",
+     "mm": [
+      71,
+      31,
+      79,
+      88
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "@page gradient over a colour",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-BOTH",
+     "color": "c80000",
+     "mm": [
+      11,
+      20,
+      29,
+      49
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-BOTH",
+     "color": "0050c8",
+     "mm": [
+      31,
+      20,
+      49,
+      49
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-BOTH",
+     "color": "00a03c",
+     "mm": [
+      52,
+      52,
+      99,
+      99
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "@page gradient: to the edge of the bleed",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-SHEET",
+     "color": "c80000",
+     "mm": [
+      0.3,
+      20,
+      52,
+      105.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-SHEET",
+     "color": "0050c8",
+     "mm": [
+      54,
+      0.3,
+      105.5,
+      105.5
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "@page gradient: radial",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-ROUND",
+     "color": "c80000",
+     "mm": [
+      40,
+      40,
+      60,
+      60
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "PG-ROUND",
+     "color": "0050c8",
+     "mm": [
+      12,
+      75,
+      25,
+      88
+     ],
+     "share": 0.95
+    }
+   ]
+  }
+ ]
+}

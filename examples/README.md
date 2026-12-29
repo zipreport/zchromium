@@ -30,7 +30,7 @@ of the project. The files also open in any browser, but only zchromium makes the
 |---|---|
 | `size`, landscape, named pages, `margin: auto`, `@page` in `@media`, `@supports` and `@layer` | page-sizes, report |
 | Background, border and image on `@page` | report, flyer, page-sizes, margin-boxes |
-| `bleed`, `marks` | flyer |
+| `bleed`, `marks`, a gradient on `@page` | flyer |
 | `:first`, `:left`, `:right`, `:blank`, `name:first` | book, page-breaks, margin-boxes |
 | `:nth(An+B)`, `:nth(An+B of name)` | margin-boxes |
 | The sixteen margin boxes, their style and sizes | margin-boxes |
@@ -52,6 +52,3 @@ of the project. The files also open in any browser, but only zchromium makes the
 The companies, people and figures in the documents are invented. The text of `vertical` is the start of a novel by Natsume
 Soseki (1905), which is in the public domain. Its font is a part of Noto Serif CJK, and the other fonts are those in
 `tests/features/fonts`, where their licences are too.
-
-Two things to know when you write such documents: a gradient as the background of `@page` does not print, so use an SVG
-image, and an element that goes past the bottom of a page starts a new page, even with a `bleed`.

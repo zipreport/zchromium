@@ -1,0 +1,628 @@
+{
+ "note": "Boxes that go past the page into the bleed, and content that must not.",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "feature": "",
+   "min": 9,
+   "max": 9
+  },
+  {
+   "type": "all",
+   "feature": "bleed: a positioned box goes past the bottom of the page",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-FRONT",
+     "color": "c80000",
+     "mm": [
+      0.5,
+      135,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-FRONT",
+     "color": "ffffff",
+     "mm": [
+      0.5,
+      1,
+      110.5,
+      50
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-FRONT",
+     "color": "c80000",
+     "mm": [
+      0.5,
+      151.5,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "bleed: a box goes past every edge, on a later page",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      0.5,
+      0.5,
+      110.5,
+      50
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      0.5,
+      100,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      0.5,
+      151.5,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      0.5,
+      0.5,
+      110.5,
+      2.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      0.5,
+      0.5,
+      2.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-BACK",
+     "color": "0050c8",
+     "mm": [
+      108.5,
+      0.5,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "bleed: an image goes past the bottom of the page",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-IMAGE",
+     "color": "00a03c",
+     "mm": [
+      0.5,
+      135,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-IMAGE",
+     "color": "ffffff",
+     "mm": [
+      0.5,
+      1,
+      110.5,
+      50
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-IMAGE",
+     "color": "00a03c",
+     "mm": [
+      0.5,
+      151.5,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "bleed: an image in a positioned box goes past the bottom",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-INNER",
+     "color": "00a03c",
+     "mm": [
+      0.5,
+      135,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-INNER",
+     "color": "ffffff",
+     "mm": [
+      0.5,
+      1,
+      110.5,
+      50
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-INNER",
+     "color": "00a03c",
+     "mm": [
+      0.5,
+      151.5,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "bleed: an image in the text is not cut, but goes to the next page",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-FLOW",
+     "color": "ffffff",
+     "mm": [
+      0.5,
+      100,
+      110.5,
+      153.5
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BE-NEXT",
+     "color": "00a03c",
+     "mm": [
+      4,
+      4,
+      52,
+      22
+     ],
+     "share": 0.95
+    }
+   ]
+  },
+  {
+   "type": "all",
+   "feature": "bleed: long positioned text goes on on the next pages",
+   "all": [
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T1\\.",
+     "regex": "BE-T1\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T2\\.",
+     "regex": "BE-T2\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T3\\.",
+     "regex": "BE-T3\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T4\\.",
+     "regex": "BE-T4\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T5\\.",
+     "regex": "BE-T5\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T6\\.",
+     "regex": "BE-T6\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T7\\.",
+     "regex": "BE-T7\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T8\\.",
+     "regex": "BE-T8\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T9\\.",
+     "regex": "BE-T9\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T10\\.",
+     "regex": "BE-T10\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T11\\.",
+     "regex": "BE-T11\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T12\\.",
+     "regex": "BE-T12\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T13\\.",
+     "regex": "BE-T13\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T14\\.",
+     "regex": "BE-T14\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T15\\.",
+     "regex": "BE-T15\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T16\\.",
+     "regex": "BE-T16\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T17\\.",
+     "regex": "BE-T17\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T18\\.",
+     "regex": "BE-T18\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T19\\.",
+     "regex": "BE-T19\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T20\\.",
+     "regex": "BE-T20\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T21\\.",
+     "regex": "BE-T21\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T22\\.",
+     "regex": "BE-T22\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T23\\.",
+     "regex": "BE-T23\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T24\\.",
+     "regex": "BE-T24\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T25\\.",
+     "regex": "BE-T25\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T26\\.",
+     "regex": "BE-T26\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T27\\.",
+     "regex": "BE-T27\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T28\\.",
+     "regex": "BE-T28\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T29\\.",
+     "regex": "BE-T29\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T30\\.",
+     "regex": "BE-T30\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T31\\.",
+     "regex": "BE-T31\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T32\\.",
+     "regex": "BE-T32\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T33\\.",
+     "regex": "BE-T33\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T34\\.",
+     "regex": "BE-T34\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T35\\.",
+     "regex": "BE-T35\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T36\\.",
+     "regex": "BE-T36\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T37\\.",
+     "regex": "BE-T37\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T38\\.",
+     "regex": "BE-T38\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T39\\.",
+     "regex": "BE-T39\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T40\\.",
+     "regex": "BE-T40\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T41\\.",
+     "regex": "BE-T41\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T42\\.",
+     "regex": "BE-T42\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T43\\.",
+     "regex": "BE-T43\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T44\\.",
+     "regex": "BE-T44\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T45\\.",
+     "regex": "BE-T45\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T46\\.",
+     "regex": "BE-T46\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T47\\.",
+     "regex": "BE-T47\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T48\\.",
+     "regex": "BE-T48\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T49\\.",
+     "regex": "BE-T49\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T50\\.",
+     "regex": "BE-T50\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T51\\.",
+     "regex": "BE-T51\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T52\\.",
+     "regex": "BE-T52\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T53\\.",
+     "regex": "BE-T53\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T54\\.",
+     "regex": "BE-T54\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T55\\.",
+     "regex": "BE-T55\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T56\\.",
+     "regex": "BE-T56\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T57\\.",
+     "regex": "BE-T57\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T58\\.",
+     "regex": "BE-T58\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T59\\.",
+     "regex": "BE-T59\\."
+    },
+    {
+     "type": "found_text",
+     "feature": "",
+     "find": "BE-T60\\.",
+     "regex": "BE-T60\\."
+    }
+   ]
+  }
+ ]
+}

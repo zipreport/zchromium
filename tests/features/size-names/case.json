@@ -1,0 +1,248 @@
+{
+ "note": "Every name of paper. The request asks for A4, which an ignored value gives.",
+ "assert": [
+  {
+   "type": "found_size",
+   "feature": "size: A0",
+   "find": "N0\\.",
+   "mm": [
+    841,
+    1189
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A1",
+   "find": "N1\\.",
+   "mm": [
+    594,
+    841
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A2",
+   "find": "N2\\.",
+   "mm": [
+    420,
+    594
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A3",
+   "find": "N3\\.",
+   "mm": [
+    297,
+    420
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A4",
+   "find": "N4\\.",
+   "mm": [
+    210,
+    297
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A5",
+   "find": "N5\\.",
+   "mm": [
+    148,
+    210
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A6",
+   "find": "N6\\.",
+   "mm": [
+    105,
+    148
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A7",
+   "find": "N7\\.",
+   "mm": [
+    74,
+    105
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A8",
+   "find": "N8\\.",
+   "mm": [
+    52,
+    74
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A9",
+   "find": "N9\\.",
+   "mm": [
+    37,
+    52
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: A10",
+   "find": "N10\\.",
+   "mm": [
+    26,
+    37
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: C4",
+   "find": "N11\\.",
+   "mm": [
+    229,
+    324
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: C5",
+   "find": "N12\\.",
+   "mm": [
+    162,
+    229
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: C6",
+   "find": "N13\\.",
+   "mm": [
+    114,
+    162
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: DL",
+   "find": "N14\\.",
+   "mm": [
+    110,
+    220
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: B4",
+   "find": "N15\\.",
+   "mm": [
+    250,
+    353
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: B5",
+   "find": "N16\\.",
+   "mm": [
+    176,
+    250
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: JIS-B4",
+   "find": "N17\\.",
+   "mm": [
+    257,
+    364
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: JIS-B5",
+   "find": "N18\\.",
+   "mm": [
+    182,
+    257
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: letter",
+   "find": "N19\\.",
+   "mm": [
+    215.9,
+    279.4
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: legal",
+   "find": "N20\\.",
+   "mm": [
+    215.9,
+    355.6
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: ledger",
+   "find": "N21\\.",
+   "mm": [
+    279.4,
+    431.8
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: a6 landscape",
+   "find": "N22\\.",
+   "mm": [
+    148,
+    105
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: landscape dl",
+   "find": "N23\\.",
+   "mm": [
+    220,
+    110
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: portrait A7",
+   "find": "N24\\.",
+   "mm": [
+    74,
+    105
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: an unknown name is ignored",
+   "find": "N25\\.",
+   "mm": [
+    210,
+    297
+   ]
+  },
+  {
+   "type": "found_size",
+   "feature": "size: two names are ignored",
+   "find": "N26\\.",
+   "mm": [
+    210,
+    297
+   ]
+  }
+ ]
+}

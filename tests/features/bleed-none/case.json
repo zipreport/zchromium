@@ -1,0 +1,44 @@
+{
+ "note": "Without a bleed, a box that goes past the bottom of the page goes on on the next one.",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "feature": "",
+   "min": 2,
+   "max": 2
+  },
+  {
+   "type": "all",
+   "feature": "no bleed: the rest of the box is on the next page",
+   "all": [
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BN-ONE",
+     "color": "c80000",
+     "mm": [
+      1,
+      132,
+      104,
+      147
+     ],
+     "share": 0.95
+    },
+    {
+     "type": "found_color",
+     "feature": "",
+     "find": "BN-ONE",
+     "color": "c80000",
+     "mm": [
+      1,
+      0.3,
+      104,
+      2.5
+     ],
+     "share": 0.8,
+     "offset": 1
+    }
+   ]
+  }
+ ]
+}

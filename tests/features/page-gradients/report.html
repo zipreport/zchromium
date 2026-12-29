@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>page-gradients</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0; }
+@page { size: 100mm 100mm; margin: 10mm; background: linear-gradient(to right, #c80000 50%, #0050c8 50%); }
+@page part { background: linear-gradient(to right, #c80000 50%, #0050c8 50%) right bottom / 20mm 20mm no-repeat; } .part { page: part; }
+@page tile { background: linear-gradient(to right, #c80000 50%, #0050c8 50%) 0 0 / 20mm 20mm; } .tile { page: tile; }
+@page both { background: #00a03c linear-gradient(to right, #c80000 50%, #0050c8 50%) 0 0 / 40mm 40mm no-repeat; } .both { page: both; }
+@page sheet { margin: 0; bleed: 3mm; background: linear-gradient(to right, #c80000 50%, #0050c8 50%) center / cover; } .sheet { page: sheet; }
+@page round { background: radial-gradient(circle, #c80000 20mm, #0050c8 20mm) no-repeat; } .round { page: round; }
+</style>
+</head>
+<body>
+<p class="first">PG-FIRST</p>
+<p class="part">PG-PART</p>
+<p class="tile">PG-TILE</p>
+<p class="both">PG-BOTH</p>
+<p class="sheet">PG-SHEET</p>
+<p class="round">PG-ROUND</p>
+</body></html>

@@ -11,7 +11,7 @@ features, and from the source of paged.js. [COMPATIBILITY.md](COMPATIBILITY.md) 
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-113 features: 58 in Chromium, 55 done, 0 to do, 0 prototype. A feature that both lack is not required.
+115 features: 58 in Chromium, 57 done, 0 to do, 0 prototype. A feature that both lack is not required.
 Rows from **CSS** are in the specification and in neither of the two.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -21,6 +21,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Feature | From | State |
 |---|---|---|
 | `@page` `size`: named sizes, two lengths, `landscape` | both | in Chromium |
+| `size`: A0 to A2, A6 to A10, and the envelopes DL, C4, C5 and C6 | paged.js | done |
 | `@page` margins, one set for the document | both | in Chromium |
 | Sizes in the PDF are the CSS sizes | paged.js | in Chromium |
 | Margins of `:first`, `:left`, `:right` and named pages | paged.js | in Chromium |
@@ -34,6 +35,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Root background to the end of the page area | paged.js | in Chromium |
 | Root background over the margins | paged.js | done |
 | `bleed`, `marks` | paged.js | done |
+| Gradients as the background of `@page` | paged.js | done |
 | Document without content gives a page | paged.js | in Chromium |
 
 - Chromium loads only the images of a first page without a name, and sizes them by the length of the document. Here
@@ -44,6 +46,9 @@ A state changes to **done** only when a test in this repository prints it and ch
 - With `bleed`, content can go past the page area to the edge of the sheet, so a wide element no longer makes the
   document print smaller. What a page prints outside its own sheet does not show on another page, except the rest of
   something that cannot be split, such as an image higher than the page.
+- Past the top and the bottom, only a positioned box can go into the bleed, and only when all of it ends there:
+  `position: absolute; inset: -3mm`. Everything else goes on on the next page, as without a bleed. Else an image that
+  ends just past the page would lose its last millimetres to the knife. Lines of text never go past the bottom.
 - Without a `bleed`, Chromium makes the whole document smaller when something is wider than the page.
   `html { overflow-x: clip }` turns that off: the text keeps its size and what is too wide is cut. The stand-in for
   paged.js sets it.

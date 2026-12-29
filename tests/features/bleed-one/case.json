@@ -1,0 +1,11 @@
+{
+ "note": "One page with a band that runs off its foot, and marks.",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "feature": "bleed: a band at the foot does not start another page",
+   "min": 1,
+   "max": 1
+  }
+ ]
+}

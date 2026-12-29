@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>bleed-edges</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0; }
+@page { size: 105mm 148mm; margin: 0; bleed: 3mm; }
+section { position: relative; height: 148mm; break-before: page; } section:first-child { break-before: auto; }
+section > p { position: relative; padding: 60mm 0 0 10mm; }
+.band { position: absolute; left: -3mm; right: -3mm; bottom: -3mm; height: 20mm; }
+.all { position: absolute; inset: -3mm; background: #0050c8; }
+.long { position: absolute; top: 0; left: 5mm; line-height: 5mm; }
+.flow { height: 130mm; } .flow + img { display: block; width: 50mm; height: 20mm; }
+</style>
+</head>
+<body>
+<section><div class="band" style="background: #c80000"></div><p>BE-FRONT</p></section>
+<section><div class="all"></div><p>BE-BACK</p></section>
+<section><img class="band" style="width: 111mm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 111 20' preserveAspectRatio='none'%3E%3Cpath fill='%2300a03c' d='M0 0h111v20H0z'/%3E%3C/svg%3E"><p>BE-IMAGE</p></section>
+<section><div class="band" style="height: auto"><img style="display: block; width: 111mm; height: 20mm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 111 20' preserveAspectRatio='none'%3E%3Cpath fill='%2300a03c' d='M0 0h111v20H0z'/%3E%3C/svg%3E"></div><p>BE-INNER</p></section>
+<section style="height: auto"><div class="flow">BE-FLOW</div><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 111 20' preserveAspectRatio='none'%3E%3Cpath fill='%2300a03c' d='M0 0h111v20H0z'/%3E%3C/svg%3E">BE-NEXT</section>
+<section><div class="long">BE-T1.<br>BE-T2.<br>BE-T3.<br>BE-T4.<br>BE-T5.<br>BE-T6.<br>BE-T7.<br>BE-T8.<br>BE-T9.<br>BE-T10.<br>BE-T11.<br>BE-T12.<br>BE-T13.<br>BE-T14.<br>BE-T15.<br>BE-T16.<br>BE-T17.<br>BE-T18.<br>BE-T19.<br>BE-T20.<br>BE-T21.<br>BE-T22.<br>BE-T23.<br>BE-T24.<br>BE-T25.<br>BE-T26.<br>BE-T27.<br>BE-T28.<br>BE-T29.<br>BE-T30.<br>BE-T31.<br>BE-T32.<br>BE-T33.<br>BE-T34.<br>BE-T35.<br>BE-T36.<br>BE-T37.<br>BE-T38.<br>BE-T39.<br>BE-T40.<br>BE-T41.<br>BE-T42.<br>BE-T43.<br>BE-T44.<br>BE-T45.<br>BE-T46.<br>BE-T47.<br>BE-T48.<br>BE-T49.<br>BE-T50.<br>BE-T51.<br>BE-T52.<br>BE-T53.<br>BE-T54.<br>BE-T55.<br>BE-T56.<br>BE-T57.<br>BE-T58.<br>BE-T59.<br>BE-T60.<br></div></section>
+</body></html>

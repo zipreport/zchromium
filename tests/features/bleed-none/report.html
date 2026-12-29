@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>bleed-none</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+html { font-family: Body; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; } body { margin: 0; } p { margin: 0; }
+@page { size: 105mm 148mm; margin: 0; }
+section { position: relative; height: 148mm; break-before: page; } section:first-child { break-before: auto; }
+section > p { position: relative; padding: 60mm 0 0 10mm; }
+.band { position: absolute; left: 0; right: 0; bottom: -3mm; height: 20mm; }
+.all { position: absolute; inset: -3mm; background: #0050c8; }
+.long { position: absolute; top: 0; left: 5mm; line-height: 5mm; }
+.flow { height: 130mm; } .flow + img { display: block; width: 50mm; height: 20mm; }
+</style>
+</head>
+<body>
+<section><div class="band" style="background: #c80000"></div><p>BN-ONE</p></section>
+</body></html>

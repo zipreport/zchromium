@@ -11,7 +11,7 @@ What prints in Chromium, in Chromium with the [paged.js](https://pagedjs.org) sc
 
 | | Chromium | + paged.js | zchromium |
 |---|---|---|---|
-| Our feature checks, of 329 | 198 | 263 | 328 |
+| Our feature checks, of 372 | 214 | 273 | 371 |
 | web-platform-tests, print, of 429 | 386 | not run | 394 |
 
 **yes**: it prints right. **no**: it does not. **partly**: see the note. **?**: not tested.
@@ -25,6 +25,8 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Feature | Chromium | + paged.js | zchromium | Note |
 |---|---|---|---|---|
 | `@page` `size`, margins | yes | yes | yes | |
+| `size: A6` and the other A sizes from A0 to A10 | partly | partly | yes | Chromium: only A3, A4 and A5. paged.js: the page is A6, but the paper of the PDF is not |
+| `size`: envelopes DL, C4, C5, C6 | no | no | yes | |
 | Margins of `:first`, `:left`, `:right` and named pages | yes | yes | yes | |
 | Landscape page among portrait ones | yes | no | yes | paged.js: one size for the file |
 | Named page with its own size | yes | no | yes | |
@@ -38,9 +40,11 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | `@media (orientation)`: the page | yes | no | yes | |
 | Background colour, border, padding on `@page` | yes | yes | yes | |
 | Background image on `@page` | partly | yes | yes | Chromium: not always loaded, and in the margins it fails |
+| Gradient as the background of `@page` | no | yes | yes | paged.js: placed from the edge of the sheet, not of the margins |
 | Root background to the end of the page area | yes | yes | yes | |
 | Root background over the margins | no | yes | yes | zchromium: the background of `html`; that of `body` with the stand-in |
 | `bleed`, `marks` | no | yes | yes | |
+| Positioned box into the bleed, at every edge | no | partly | yes | paged.js: at the bottom only images |
 | Document without text gives a page | yes | yes | yes | |
 | A wide element does not make all text smaller | no | yes | yes | zchromium: with `html { overflow-x: clip }`, which the stand-in sets |
 | `page-margin-safety` | ? | ? | ? | for paper printers |
@@ -185,8 +189,10 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 ## How this was measured
 
 - Each check prints a document and reads the PDF: text and its place, page sizes, and colours.
-- `tests/features` has the 329 checks. `tests/compatibility/pagedjs.py` adds the script of paged.js to them, and moves
+- `tests/features` has the 372 checks. `tests/compatibility/pagedjs.py` adds the script of paged.js to them, and moves
   paged media properties from `style` attributes to a style sheet, because paged.js reads only style sheets.
 - `tests/compatibility/probe.py` has a small document for each feature that those checks leave open.
+- 26 of the failures of paged.js are in `size-names`, which has many sizes in one file. The rows on `size` come from files
+  with one size each.
 - Where a check failed with paged.js, the text of the page was read before the row said **no**.
 - The `@page` `width` row comes from web-platform-tests.
