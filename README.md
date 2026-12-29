@@ -1,29 +1,107 @@
+<div align="center">
+
 # zchromium
 
-Chromium's `headless_shell` with CSS paged media: footnotes, running headers and more, so reports print without the
-paged.js polyfill. Any DevTools driver works with it, such as [rod](https://github.com/go-rod/rod).
+**Chromium that prints books, reports and magazines: CSS paged media in the engine, without a polyfill.**
 
-**State: prototype**, on Chromium 159.0.8154.112. Not for production. [`FEATURES.md`](FEATURES.md) lists the features: all of
-paged.js, and what reports need beyond it. [`COMPATIBILITY.md`](COMPATIBILITY.md) compares them with Chromium and with paged.js.
+[![Chromium 159](https://img.shields.io/badge/Chromium-159.0.8154.112-4285F4?logo=googlechrome&logoColor=white)](CHROMIUM_VERSION)
+[![Go Reference](https://pkg.go.dev/badge/github.com/zipreport/zchromium.svg)](https://pkg.go.dev/github.com/zipreport/zchromium)
+[![Platform](https://img.shields.io/badge/platform-Linux%20x86--64-555)](#build)
+[![Features](https://img.shields.io/badge/paged%20media-117%20features-2ea44f)](FEATURES.md)
+[![State](https://img.shields.io/badge/state-prototype-e85d14)](#state)
+[![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
 
-What it adds:
+[Examples](#examples) · [Quick start](#quick-start) · [Features](#features) · [Command line](#use-from-the-command-line) · [Making templates](AGENTS.md) · [Compatibility](COMPATIBILITY.md)
 
-- Footnotes: calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers per page
-- `string-set`, `string()`, `position: running()`, `element()`
-- `:nth()`, `:nth(2 of name)`, `:blank` and `name:first` pages; `break-before: left`, `right`, `recto`, `verso`
-- `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()`
-- `bleed`, `marks`, the background of `html` over the margins
-- Templates made for paged.js, with `standin/paged.polyfill.js` in the place of its script
-- `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline`
-- Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`)
+<a href="examples/pdf/brochure.pdf"><img src="examples/preview/brochure-exploded.jpg" width="49%" alt="A page of a brochure: a drone taken apart, with numbers at its parts"></a>
+<a href="examples/pdf/porto.pdf"><img src="examples/preview/porto-tiles.jpg" width="49%" alt="Two pages of a magazine about Porto: a chapel with blue tiles, and an article"></a>
 
-Known limits: text with `blur()` or `drop-shadow()` becomes an image, and scripts do not know the number of pages before
-printing.
+</div>
 
-**To write templates, read [`AGENTS.md`](AGENTS.md)**: how each feature is written, how to look at the result with `scripts/preview.sh`,
-and what goes wrong. It is for AI agents and for people.
+zchromium is Chromium's `headless_shell` with a series of patches. It has footnotes, running headers, page numbers in the text,
+contents, bookmarks, bleed and crop marks, written in the CSS of the W3C. What you print today with Chromium and
+[paged.js](https://pagedjs.org) prints without the polyfill. Any DevTools driver works with it, such as [rod](https://github.com/go-rod/rod).
 
-[`examples/`](examples/README.md) has eighteen documents that show all of this, with their PDFs, and a program that prints them.
+## Examples
+
+### Premium examples
+
+Two documents that show how far one HTML file can go.
+
+<table>
+<tr>
+<td width="45%"><a href="examples/pdf/brochure.pdf"><img src="examples/preview/brochure-drawing.png" alt="A technical drawing of the drone on a sheet of A3"></a></td>
+<td><b>Product brochure</b> · <a href="examples/pdf/brochure.pdf">PDF</a> · <a href="examples/brochure/index.html">source</a><br><br>
+A drone, modelled in code with three.js. The same model gives the 3D pictures, the exploded view, a motor cut open, and a drawing on A3 with vector lines and dimensions. The curves of its flight are calculated in the page.</td>
+</tr>
+<tr>
+<td><a href="examples/pdf/porto.pdf"><img src="examples/preview/porto-spread.jpg" alt="One photo of the riverside of Porto over two facing pages"></a></td>
+<td><b>Travel magazine about Porto</b> · <a href="examples/pdf/porto.pdf">PDF</a> · <a href="examples/porto/index.html">source</a><br><br>
+28 pages: photos over two pages, columns, notes, a map from OpenStreetMap data, a chart, and a credit with licence at each photo.</td>
+</tr>
+</table>
+
+### And sixteen more
+
+<a href="examples/pdf/quarterly-results.pdf"><img src="examples/preview/quarterly-results.png" width="19%" alt="Quarterly results"></a>
+<a href="examples/pdf/report.pdf"><img src="examples/preview/report.png" width="19%" alt="Annual report"></a>
+<a href="examples/pdf/textbook.pdf"><img src="examples/preview/textbook.png" width="19%" alt="Textbook"></a>
+<a href="examples/pdf/magazine.pdf"><img src="examples/preview/magazine.jpg" width="19%" alt="Magazine"></a>
+<a href="examples/pdf/cookbook.pdf"><img src="examples/preview/cookbook.jpg" width="19%" alt="Cookbook"></a>
+
+[Annual report](examples/pdf/report.pdf) · [quarterly results](examples/pdf/quarterly-results.pdf) · [board papers](examples/pdf/board-pack.pdf) · [audit report](examples/pdf/audit-report.pdf) ·
+[invoice](examples/pdf/invoice.pdf) · [book](examples/pdf/book.pdf) · [textbook](examples/pdf/textbook.pdf) · [cookbook](examples/pdf/cookbook.pdf) · [magazine](examples/pdf/magazine.pdf) ·
+[flyer with crop marks](examples/pdf/flyer.pdf) · [Japanese in vertical lines](examples/pdf/vertical.pdf) · [**all examples, with their sources**](examples/README.md)
+
+<sub>Photos of Porto: Krzysztof Golik (chapel, riverside; CC BY-SA 4.0) and Diego Delso (station; CC BY-SA 4.0), cropped. [All credits and licences](examples/README.md#licences).</sub>
+
+## State
+
+**A prototype, not for production.** It is built without some of the optimisation and hardening of a Chromium release, and
+**no archive to download is published yet**: [build it](#build), and name the result in `ZCHROMIUM_BIN`.
+
+Known limits: text with `blur()` or `drop-shadow()` becomes an image, and scripts do not know the number of pages before printing.
+
+## Quick start
+
+```html
+<!DOCTYPE html>
+<style>
+  @page {
+    size: A5; margin: 20mm;
+    @top-left { content: string(title); }
+    @bottom-right { content: counter(page) " / " counter(pages); }
+  }
+  h1    { string-set: title content(); break-before: page; }
+  .note { float: footnote; }
+  .toc a::after { content: leader(dotted) target-counter(attr(href), page); }
+</style>
+<nav class="toc"><a href="#one">Chapter one</a></nav>
+<h1 id="one">Chapter one</h1>
+<p>It has a note.<span class="note">At the foot of the page.</span></p>
+```
+
+```sh
+headless_shell --no-pdf-header-footer --print-to-pdf=out.pdf file:///path/page.html
+```
+
+**To write templates, read [`AGENTS.md`](AGENTS.md)**: how each feature is written, how to look at the result with
+`scripts/preview.sh`, and what goes wrong. It is for AI agents and for people.
+
+## Features
+
+| Area | What works |
+|---|---|
+| **Pages** | `size` of any kind in one file, named pages, `:nth()`, `:nth(2 of name)`, `:blank`, `name:first`, `break-before: left`, `right`, `recto`, `verso` |
+| **Headers and footers** | The sixteen margin boxes, `string-set` and `string()`, `position: running()` and `element()` |
+| **Numbers and references** | `counter(page)` in the text, new starts, `target-counter()`, `target-text()`, `leader()` |
+| **Footnotes** | Calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers for each page |
+| **For the printer** | `bleed`, `marks`, backgrounds over the margins |
+| **PDF** | Bookmarks with `bookmark-level` and `bookmark-label`, tags, links, text that stays text |
+| **Scripts** | The event `pagelayout` gives the page of each element, for indexes and sums |
+| **paged.js** | Its templates print with `standin/paged.polyfill.js` in the place of its script |
+
+[`FEATURES.md`](FEATURES.md) has all of them, with their limits. [`COMPATIBILITY.md`](COMPATIBILITY.md) compares Chromium, Chromium with paged.js, and zchromium.
 
 ## Use from Go
 
@@ -33,11 +111,10 @@ browser := rod.New().ControlURL(l.MustLaunch()).MustConnect()
 pdf, err := zchromium.PDF(browser.MustPage(url), nil)
 ```
 
-The first call downloads the browser into the cache folder of rod, and checks its SHA-256. `ZCHROMIUM_BIN` names a browser
-to use instead, `ZCHROMIUM_URL` another place for the archive. `PDF` waits for fonts, images and the stand-in for paged.js.
-`Supported(page)` tells whether the browser prints paged media. Where Linux does not let
-the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use `NoSandbox(true)` of rod
-for documents that you trust. Linux x86-64 only. **No archive is published yet**, so set one of the two variables.
+- `ZCHROMIUM_BIN` names the browser. Without it, the first call downloads an archive from `ZCHROMIUM_URL` and checks its SHA-256.
+- `PDF` waits for fonts, images and the stand-in for paged.js. `Supported(page)` tells whether the browser prints paged media.
+- Where Linux does not let the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use
+  `NoSandbox(true)` of rod for documents that you trust.
 
 ## Use from the command line
 
@@ -98,3 +175,12 @@ paged.js and with zchromium.
 
 `tests/footnotes/gen.py DIR` writes HTML files; print each to a PDF of the same name in `DIR`, then
 `tests/footnotes/check.py DIR` reports notes on the wrong page, lost text and lines printed twice.
+
+## Licence
+
+[BSD-3-Clause](LICENSE), with these exceptions:
+
+- A patch keeps the licence of the Chromium file that it changes. Most are BSD-3-Clause; some files of Blink are LGPL 2 or later.
+- The photos, the map data, three.js and the fonts keep their own: see [the examples](examples/README.md#licences) and `tests/features/fonts`.
+
+zchromium is an independent project. It is not made or endorsed by Google or by the authors of Chromium or paged.js.
