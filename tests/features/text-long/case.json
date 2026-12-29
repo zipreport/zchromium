@@ -1,0 +1,15 @@
+{
+ "note": "A text of 200 to 400 pages.",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "min": 200,
+   "max": 400
+  },
+  {
+   "type": "text_on_page",
+   "page": 1,
+   "regex": "Section 001"
+  }
+ ]
+}

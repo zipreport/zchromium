@@ -2,7 +2,7 @@
 
 - **Type**: new project. **Status**: IN PROGRESS, step 1
 - **Planned at**: Chromium 156.0.8078.47, rod v0.116.2, 2026-12-27
-- **Follows from**: the engine study. The Chromium prototype passed; ZWebKitGTK layout work is paused.
+- **Follows from**: the [engine study](000-engine-study.md). The Chromium prototype passed; ZWebKitGTK layout work is paused.
 
 ## Goal
 

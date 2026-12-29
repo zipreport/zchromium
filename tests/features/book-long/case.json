@@ -1,0 +1,65 @@
+{
+ "note": "A book of 60 to 130 pages: contents, running headers, footnotes, tables and figures.",
+ "assert": [
+  {
+   "type": "page_count_between",
+   "feature": "60 to 130 pages",
+   "min": 60,
+   "max": 130
+  },
+  {
+   "type": "toc_numbers_match",
+   "feature": "contents give the right pages",
+   "toc_page": 2,
+   "entries": [
+    "Chapter 01 Forecast expense.",
+    "Chapter 02 Network delivery.",
+    "Chapter 03 Change supply.",
+    "Chapter 04 Survey result.",
+    "Chapter 05 Transfer method.",
+    "Chapter 06 Rate audit.",
+    "Chapter 07 Increase payment.",
+    "Chapter 08 Balance document.",
+    "Chapter 09 Survey schedule.",
+    "Chapter 10 Stock volume.",
+    "Chapter 11 Product estimate.",
+    "Chapter 12 Income program.",
+    "Chapter 13 Inventory service.",
+    "Chapter 14 Network section.",
+    "Chapter 15 Process current.",
+    "Chapter 16 Survey survey.",
+    "Chapter 17 Finance expense.",
+    "Chapter 18 Material increase.",
+    "Chapter 19 Transfer budget.",
+    "Chapter 20 Increase capital.",
+    "Chapter 21 Program quarter.",
+    "Chapter 22 Cost supply.",
+    "Chapter 23 Material volume.",
+    "Chapter 24 Office output.",
+    "Chapter 25 Statement value.",
+    "Chapter 26 Industry profit."
+   ]
+  },
+  {
+   "type": "header_follows",
+   "feature": "running header names the chapter",
+   "from": 3,
+   "regex": "^(Chapter \\d\\d) \\w+ \\w+\\.$",
+   "second": "(Chapter \\d\\d)",
+   "min": 60
+  },
+  {
+   "type": "page_numbers",
+   "feature": "page number and total on every page",
+   "from": 2,
+   "regex": "Page (\\d+) of (\\d+)"
+  },
+  {
+   "type": "pairs_on_same_page",
+   "feature": "footnotes on the page of their call",
+   "regex": "Call(\\d{3})",
+   "second": "Note(\\d{3})",
+   "min": 100
+  }
+ ]
+}
