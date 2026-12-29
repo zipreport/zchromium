@@ -49,6 +49,7 @@ func run(dir, out string, names []string, pages, noSandbox bool) error {
 	if err != nil {
 		return err
 	}
+	l.Set("enable-unsafe-swiftshader") // WebGL without a graphics card, for the pictures of the brochure.
 	u, err := l.NoSandbox(noSandbox).Launch()
 	if err != nil {
 		return err

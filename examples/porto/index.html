@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Farshore: Porto, the city at the end of the river</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --ink: #16202b; --blue: #1f4f8f; --rust: #b4532a; --gold: #d9a441; --paper: #f6f1e7; --grey: #5d6873; }
+@page { size: 175mm 254mm; margin: 20mm 15mm 19mm 15mm; font: 7pt Sans; color: #5d6873; @footnote { border-top: 0.4pt solid #b4532a; padding-top: 1.5mm; margin-top: 4mm; } }
+@page :left { margin: 20mm 17mm 19mm 13mm; @bottom-left { content: counter(page); font: bold 9pt Sans; color: #16202b; } @bottom-right { content: "FARSHORE"; letter-spacing: 2pt; } }
+@page :right { margin: 20mm 13mm 19mm 17mm; @bottom-right { content: counter(page); font: bold 9pt Sans; color: #16202b; } @bottom-left { content: string(story); letter-spacing: 0.5pt; } }
+/* Photos to the edge of the paper: no margins, nothing in them. */
+@page plate { margin: 0; background: #1b1f24; @bottom-left { content: none; } @bottom-right { content: none; } } @page plate:left { margin: 0; } @page plate:right { margin: 0; }
+/* A photo at the head of the page: only the foot has a margin, the text brings its own. */
+@page head { margin: 0 0 19mm; @bottom-left { padding-left: 17mm; } @bottom-right { padding-right: 13mm; } } @page head:right { margin: 0 0 19mm; } @page head:left { margin: 0 0 19mm; }
+@page night { background: #14233a; color: #b9c6d8; @bottom-left { color: #b9c6d8; } @bottom-right { color: #b9c6d8; } }
+
+html { font: 9.7pt/1.47 Serif; color: var(--ink); } body { margin: 0; }
+p { margin: 0; text-align: justify; hyphens: auto; orphans: 2; widows: 2; } p + p { text-indent: 4mm; } a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; line-height: 1.02; break-after: avoid; } img { display: block; }
+.plate { page: plate; position: relative; height: 254mm; overflow: hidden; break-before: page; color: #fff; } .plate > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.left { break-before: left; } .plate .shade { position: absolute; inset: 0; }
+/* One photo over two pages: each page shows its half. */
+.half > img { width: 200%; } .half.r > img { left: -100%; }
+.note { position: absolute; left: 13mm; right: 13mm; bottom: 11mm; font: 8pt/1.45 Sans; } .note p, .note { text-align: left; text-indent: 0; } .note b { display: block; font: bold 15pt/1.15 Serif; margin-bottom: 1.5mm; } .note.narrow { right: auto; width: 82mm; }
+.by { display: block; font: 6.3pt/1.4 Sans; opacity: .85; margin-top: 1mm; }
+.cover h1 { position: absolute; top: 9mm; left: 0; right: 0; text-align: center; font: bold 63pt/1 Serif; letter-spacing: 1pt; bookmark-level: none; } .cover .issue { position: absolute; top: 33mm; left: 0; right: 0; text-align: center; font: 7.5pt Sans; letter-spacing: 2.5pt; }
+.cover .lead { position: absolute; left: 13mm; bottom: 26mm; font: bold 66pt/0.86 Serif; } .cover .lead small { display: block; font: 13pt/1.3 Sans; margin-top: 5mm; } .cover .by { position: absolute; left: 13mm; bottom: 9mm; }
+.contents { break-before: page; } .contents h2 { font-size: 34pt; margin-bottom: 9mm; string-set: story "Contents"; } .contents nav a { display: grid; grid-template-columns: 17mm 1fr; border-top: 0.5pt solid var(--ink); padding: 3.2mm 0 6.5mm; } .contents nav a::before { content: target-counter(attr(href), page); font: bold 20pt/1 Serif; color: var(--rust); grid-row: 1 / 3; } .contents b { font-size: 13pt; line-height: 1.2; } .contents span { font: 8.3pt/1.45 Sans; color: var(--grey); }
+.about { border-top: 2pt solid var(--rust); padding-top: 3mm; font: 7.6pt/1.5 Sans; color: var(--grey); } .about p { text-align: left; }
+.title { position: absolute; left: 13mm; top: 16mm; width: 140mm; } .title h2 { font-size: 52pt; letter-spacing: -1pt; } .title p { font: 13pt/1.4 Sans; margin-top: 5mm; width: 105mm; text-align: left; }
+.story { break-before: page; } .story header { margin-bottom: 7mm; } .story header h2 { font-size: 39pt; letter-spacing: -.8pt; } .story header p { font: 11.5pt/1.42 Sans; color: var(--grey); margin-top: 4mm; text-align: left; hyphens: none; } .kicker { font: bold 7.5pt Sans; letter-spacing: 2pt; text-transform: uppercase; color: var(--rust); margin-bottom: 3mm; }
+.run { string-set: story content(); font-size: 0; height: 0; overflow: hidden; }
+.cols { columns: 2; column-gap: 7mm; } .cols h3 { font: bold 9.5pt/1.3 Sans; color: var(--blue); margin: 4mm 0 1mm; } .cols h3 + p { text-indent: 0; }
+.drop::first-letter { float: left; font-size: 55pt; line-height: 41pt; padding: 1.5mm 2mm 0 0; color: var(--blue); font-weight: bold; }
+.pull { column-span: all; font: 21pt/1.2 Serif; color: var(--blue); text-align: center; text-indent: 0; hyphens: none; padding: 5mm 8mm; margin: 5mm 0; border-block: 1.2pt solid var(--rust); }
+figure { margin: 0 0 5mm; break-inside: avoid; } figure img { width: 100%; object-fit: cover; } figcaption { font: 7.4pt/1.42 Sans; color: var(--grey); margin-top: 1.5mm; } .cols figure { margin-top: 3mm; } figure.wide { column-span: all; margin: 2mm 0 6mm; }
+.head { page: head; break-before: page; } .head > :not(figure, .run) { margin-inline: 17mm 13mm; } .head figure { margin-bottom: 6mm; } .head figcaption { margin-inline: 17mm 13mm; }
+.fn { float: footnote; font: 7.2pt/1.4 Sans; text-align: left; text-indent: 0; }
+.dates { font-size: 22pt; margin: 9mm 0 4mm; } dl { display: grid; grid-template-columns: 27mm 1fr; margin: 0; font: 9pt/1.4 Sans; border-bottom: 0.4pt solid #c9c4b8; } dt, dd { margin: 0; border-top: 0.4pt solid #c9c4b8; padding: 2.1mm 0; } dt { font-weight: bold; color: var(--rust); }
+.facts { column-span: all; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin: 5mm 0; font: 7.6pt/1.4 Sans; break-inside: avoid; } .facts div { border-top: 1.2pt solid var(--rust); padding-top: 2mm; } .facts b { display: block; font: bold 19pt/1.15 Serif; color: var(--blue); }
+.map { break-before: page; } .map h2, .night h2 { font-size: 27pt; margin-bottom: 3mm; } .map svg, .night svg, .bridge svg { display: block; width: 100%; } .map svg text, .bridge text { font-family: Sans; } .keys { columns: 2; column-gap: 7mm; font: 8pt/1.45 Sans; margin: 5mm 0 0; padding: 0; list-style: none; counter-reset: k; } .keys li { counter-increment: k; padding: 0 0 2.6mm 7mm; position: relative; break-inside: avoid; } .keys li::before { content: counter(k); position: absolute; left: 0; top: .2mm; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: var(--rust); color: #fff; font: bold 7pt/4.4mm Sans; text-align: center; } .keys a::after { content: ", page " target-counter(attr(href), page); color: var(--rust); }
+.night { page: night; break-before: page; color: #fff; } .night p, .night figcaption { color: #d5deea; } .night .kicker { color: var(--gold); }
+.credits { break-before: page; } .credits h2 { font-size: 27pt; margin-bottom: 3mm; } .credits > p { font: 8pt/1.5 Sans; text-align: left; text-indent: 0; margin-bottom: 3mm; } .credits table { border-collapse: collapse; width: 100%; font: 6.8pt/1.38 Sans; } .credits th { text-align: left; border-bottom: 1pt solid var(--rust); padding: 1mm 2mm 1mm 0; } .credits td { border-bottom: 0.3pt solid #c9c4b8; padding: 1.1mm 2mm 1.1mm 0; vertical-align: top; } .credits tr { break-inside: avoid; } .credits td a { color: var(--blue); } .credits .p::before { content: target-counter(attr(href), page); font-weight: bold; color: var(--rust); } .credits thead { display: table-header-group; } .credits td:nth-child(4) { white-space: nowrap; }
+</style></head>
+<body>
+
+<div class="plate cover" data-photo="ribeira-evening"><div class="shade" style="background:linear-gradient(#0009,#0000 30%,#0000 45%,#000b)"></div>
+<h1>FARSHORE</h1><div class="issue">PLACES AT THE EDGE OF THE WATER</div>
+<div class="lead">Porto<small>Granite, blue tiles and a river<br>that carried wine to the world</small></div></div>
+
+<div class="plate" data-photo="sunset"><div class="shade" style="background:linear-gradient(#0000 65%,#000a)"></div><div class="note narrow"><b>Last light</b>The roofs of the old town, seen from the upper deck of the Dom Luís I Bridge.</div></div>
+
+<section class="contents"><h2>In this issue</h2><nav id="toc"></nav>
+<div class="about"><p>Farshore is an invented magazine, made to show how such pages are printed. The city, the facts and the photos are real. The facts were checked against Wikipedia in December 2026. The photos come from Wikimedia Commons, under free licences: <a href="#credits">the list of all of them, with authors and licences, is on page <span id="cp"></span></a>.</p></div></section>
+
+<div class="plate left half" data-photo="ribeira"><div class="shade" style="background:linear-gradient(#0b2b52cc,#0000 48%)"></div><div class="title"><h2 id="s1" data-line="A walk up from the quay, through two thousand years">The city that named a&nbsp;country</h2></div></div>
+<div class="plate half r" data-photo="ribeira" data-same><div class="shade" style="background:linear-gradient(#0b2b52cc,#0000 48%,#0000 80%,#0009)"></div><div class="title"><p>Porto stands on granite, where the Douro cuts its last gorge before the sea. The houses had nowhere to go but up.</p></div><div class="note">The Ribeira quarter in the morning, with the cathedral hill above it.</div></div>
+
+<section class="story"><div class="run">The city that named a country</div>
+<div class="cols"><p class="drop">Begin at the water. The quay of the Ribeira is the lowest street of the old town, and everything else is above it: arcades, then balconies, then washing, then more balconies, then the cathedral. The houses are narrow and tall because the land by the river was short, and each generation that wanted more room built one more floor.</p>
+<p>The Romans knew a harbour here. They called it Portus Cale, and it stood on the way between Olissipona, which is now Lisbon, and Bracara Augusta, now Braga.<span class="fn">The first part of the name is the Latin word for a harbour. The origin of the second part is not settled.</span> The name outlived the empire. It passed to the land around the harbour, and then to a kingdom: Portugal.</p>
+<h3>Up from the river</h3><p>From the quay the lanes climb in steps. They turn often, and at each turn the river shows itself again, a little lower. Some are so narrow that neighbours on opposite sides could pass a cup of coffee across. The granite of the walls is grey in the rain, and almost gold in the evening.</p>
+<p>People from Porto have an old nickname, <i>tripeiros</i>, the tripe eaters. The story goes that when the city fitted out ships for the expeditions of the fifteenth century, it gave them the good meat and kept the tripe. The nickname is worn with pride, and the dish is still on the menu.</p>
+<p class="pull">The houses are narrow and tall because the land by the river was short.</p>
+<figure class="wide" data-photo="tower"><img style="height:78mm"><figcaption>The tower of the Clérigos church stands above the roofs. It was finished in 1763.</figcaption></figure>
+<h3>A town that held out</h3><p>In 1832 and 1833 the city stood a siege of more than a year, in the civil war between two royal brothers. It did not give in. The old centre is remarkably whole all the same, and in 1996 UNESCO put it on the World Heritage list, together with the bridge and the monastery of Serra do Pilar on the other bank.</p>
+<p>Some 273,000 people live in the city itself, and about 1.86 million in the metropolitan area around it. From the hill by the cathedral you can see how the one becomes the other: roofs, then towers, then a line of light that is the ocean.</p></div>
+<h3 class="dates" id="dates">Two thousand years in ten dates</h3><dl><dt>Roman times</dt><dd>Portus Cale is a harbour on the way from Lisbon to Braga.</dd><dt>1703</dt><dd>The Methuen Treaty opens England to Portuguese wine.</dd><dt>1756</dt><dd>A company is founded to guard the quality of port.</dd><dt>1763</dt><dd>The tower of the Clérigos is finished.</dd><dt>1832</dt><dd>The siege of the city begins. It lasts for more than a year.</dd><dt>1886</dt><dd>The Dom Luís I Bridge and the Felgueiras lighthouse are built.</dd><dt>1916</dt><dd>São Bento station opens.</dd><dt>1953</dt><dd>The first francesinha is served.</dd><dt>1996</dt><dd>The old centre becomes a World Heritage site.</dd><dt>2005</dt><dd>The Casa da Música opens.</dd></dl></section>
+
+<section class="map"><div class="run">The city that named a country</div><p class="kicker">The map</p><h2 id="s2" data-line="Ten places in this issue, and how to find them">Six kilometres to the sea</h2><svg id="map" viewBox="0 0 1000 521"></svg><ol class="keys" id="keys"></ol><p class="by" style="text-indent:0">Map data © OpenStreetMap contributors, available under the Open Database Licence: <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a>. Drawn by a script in this page.</p></section>
+
+<div class="plate" data-photo="lane"><div class="shade" style="background:linear-gradient(#0000 78%,#000c)"></div><div class="note narrow"><b>Steps and corners</b>Rua de Sant’Ana, in the old town below the cathedral.</div></div>
+
+<div class="plate left" data-photo="almas"><div class="shade" style="background:linear-gradient(#0000 78%,#001a)"></div><div class="note narrow" style="background:#fffd;color:var(--ink);padding:3mm;left:0;bottom:12mm"><b>A chapel in blue</b>The Capela das Almas, in Rua de Santa Catarina.</div></div>
+<section class="story head"><div class="run">Blue skin</div><figure data-photo="sao-bento"><img style="height:112mm;object-position:50% 60%"><figcaption>The hall of São Bento station. The large panel shows a battle, and the coloured band above it the history of transport.</figcaption></figure>
+<header><p class="kicker">Tiles</p><h2 id="s3" data-line="A railway station, a chapel and the art of the azulejo">Blue skin</h2><p>Glazed tiles keep the rain out of the walls. In Porto they also tell the stories.</p></header>
+<div class="cols"><p class="drop">People come into São Bento to catch a train, and miss it. The hall is covered with around twenty thousand tiles, 551 square metres of them, designed and painted by Jorge Colaço. The first went up in August 1905, and the work took eleven years.</p>
+<p>The station stands where a convent stood. The nuns had been there since the sixteenth century, and the building could not be taken while one of them was alive. The last died in 1892. The plans for the station were drawn by José Marques da Silva, and it was opened in 1916.</p>
+<p>The large scenes are blue and white: a battle at Arcos de Valdevez, King João I on his way into the city, the conquest of Ceuta. Near the ceiling runs a band in many colours, with every way of travelling that people had found before the train.</p></div></section>
+<section class="story"><div class="cols">
+<figure class="wide" data-photo="carriage"><img style="height:72mm"><figcaption>From the band of São Bento: a Roman imperial carriage and a supply cart, by Jorge Colaço.</figcaption></figure>
+<h3>Saints on the outside</h3><p>A quarter of an hour away, in the busiest shopping street, the Capela das Almas looks as old as anything in the city. Its tiles are younger than the cinema. Until 1929 the walls were plain white. Then 15,947 tiles by Eduardo Leite were put on them, made by the Viúva Lamego factory in Lisbon.</p><p>They cover some 360 square metres, and show the lives of Saint Francis of Assisi and Saint Catherine. The style is that of the eighteenth century, on purpose.</p>
+<h3>Why tiles?</h3><p>A glazed wall sheds the rain that comes in from the Atlantic, and there is a great deal of it.<span class="fn">See the chart of the rain on page <a class="pg" href="#s8"></a>.</span> It needs no paint. And it gives back the light, in streets where there is not much of it to spare.</p></div>
+<div class="facts"><div><b>20,000</b>tiles in the hall of São Bento, about</div><div><b>11 years</b>to paint them and put them up</div><div><b>15,947</b>tiles on the Capela das Almas</div><div><b>1929</b>the year when the chapel turned blue</div></div></section>
+
+<div class="plate" data-photo="bridge"><div class="shade" style="background:linear-gradient(#0000 75%,#000b)"></div><div class="note narrow"><b>Two streets, one arch</b>The metro crosses on the upper deck, high above the boats.</div></div>
+<section class="story"><div class="run">An arch of iron</div><header><p class="kicker">The bridge</p><h2 id="s4" data-line="How the Dom Luís I Bridge crosses the river twice">An arch of iron</h2><p>A bridge had to serve two towns at once: the one by the water, and the one on the hill. So it was given two decks.</p></header>
+<figure class="bridge"><svg id="bridge" viewBox="0 0 420 112"></svg><figcaption>The lengths of the two decks. The drawing is simplified, and its heights are approximate.</figcaption></figure>
+<div class="cols"><p class="drop">The engineer was Théophile Seyrig, who had been the partner of Gustave Eiffel. He knew the river: a few years before, he had worked on the railway bridge a little upstream, the Maria Pia. This time he won the contract against his old firm.</p>
+<p>Work began on 21 November 1881, by the Belgian company of Willebroek, and the bridge was opened on 31 October 1886, with its lower deck to follow a year later. The toll began the next day. It was collected until the first day of 1944.</p>
+<p>The lower deck is 172 metres long, and hangs from the arch. The upper deck rests on top of it, and reaches from hill to hill: 395 metres. Today it belongs to the metro and to people on foot, who stop in the middle to look, and then have to look out for the metro.</p>
+<h3>The short way up</h3><p>Between the two levels there is a railway of its own. The first Guindais funicular opened in June 1891 and closed after an accident two years later. For more than a century there was none. The new one opened in 2004, on the same path, beside what is left of the medieval walls.</p>
+<figure data-photo="funicular"><img style="height:88mm;object-position:50% 70%"><figcaption>The Guindais funicular, between the quay and the upper town.</figcaption></figure>
+<h3>Trams</h3><p>In 1872 a company put mules in front of carriages on rails, from the old town to Foz, by the sea. By 1949 the electric trams had 81 kilometres of lines. Buses replaced nearly all of them. Three lines are left, with cars that were mostly built in the city in the 1940s.</p></div>
+<figure data-photo="trams" style="margin-top:5mm"><img style="height:118mm;object-position:20% 60%"><figcaption>Two trams at Praça de Parada Leitão, by the Carmo church.</figcaption></figure></section>
+
+<div class="plate left half" data-photo="terraces"><div class="shade" style="background:linear-gradient(#0009,#0000 45%)"></div><div class="title"><h2 id="s5" data-line="Port, from the terraces of the Douro to the cellars of Gaia">The wine that came by&nbsp;river</h2></div></div>
+<div class="plate half r" data-photo="terraces" data-same><div class="shade" style="background:linear-gradient(#0000 78%,#000b)"></div><div class="note">Terraces near Pinhão, in the Alto Douro.</div></div>
+<section class="story"><div class="run">The wine that came by river</div><div class="cols"><p class="drop">Port does not come from Porto. It comes from the valley of the Douro, far up the river, from slopes so steep that people had to build walls before they could plant a vine. The city gave it a name and a way out.</p>
+<p>What makes it port is an interruption. While the grapes are still fermenting, a neutral grape spirit is added. The yeast dies, a part of the sugar stays, and the result is sweet and strong, usually 19 or 20 per cent of alcohol.</p>
+<figure data-photo="grapes"><img style="height:46mm"><figcaption>Ripe grapes at Carrazeda de Ansiães, north of the Douro.</figcaption></figure>
+<h3>An English thirst</h3><p>In 1703 the Methuen Treaty let Portuguese wine into England at a low duty, while war kept the French wine out. The trade grew fast, and so did the tricks. In 1756 the Marquis of Pombal founded a company to guard the quality and the price of the wine, and to say which of it was good enough to be sent abroad.</p>
+<h3>Small tails</h3><p>The barrels came down on the <i>rabelo</i>, a flat boat for shallow and angry water. The name means “little tail”, for the long oar at the back that steers it. First the railway took its work, then the dams of the twentieth century closed the river to it. Tankers bring the wine now, and the boats lie at the quay of Gaia as signs for the cellars. Once a year they race, on 24 June, the day of Saint John.</p>
+<p>The cellars are not in Porto either. They are across the bridge, in Vila Nova de Gaia. Until 1986 nearly all port had to leave the country from there.</p></div>
+<figure data-photo="autumn" style="margin-top:5mm"><img style="height:82mm;object-position:50% 70%"><figcaption>Vineyards in November, further up the river, in the International Douro Natural Park.</figcaption></figure></section>
+<div class="plate" data-photo="barrels"><div class="shade" style="background:linear-gradient(#0000 75%,#000c)"></div><div class="note narrow"><b>Waiting</b>Casks in the Cálem cellars, in Vila Nova de Gaia.</div></div>
+
+<div class="plate" data-photo="clerigos"><div class="shade" style="background:linear-gradient(#0000 75%,#000c)"></div><div class="note narrow"><b>An oval of gold</b>The nave of the Clérigos church, by Nicolau Nasoni.</div></div>
+<section class="story"><div class="run">Four rooms</div><header><p class="kicker">Interiors</p><h2 id="s6" data-line="A church, a bookshop, a concert hall and a plate">Four rooms</h2><p>The granite keeps its face closed. The surprise is on the inside.</p></header>
+<div class="cols"><h3>The church</h3><p>Nicolau Nasoni was a painter and architect from Tuscany, who came to Porto and stayed. His church for the brotherhood of the clergy was begun in 1732 and finished in 1750, with a nave that is nearly an ellipse. The tower behind it followed. It is 75.6 metres high, and those who want the view have to climb 240 steps.</p>
+<h3>The bookshop</h3><p>The Livraria Lello opened in 1906 in Rua das Carmelitas, in a building by the engineer Francisco Xavier Esteves. The staircase divides, turns, and meets itself again on the upper floor. Above it is a window of stained glass, eight metres by three and a half, with the motto <i>Decus in Labore</i>: honour in work.<span class="fn">So many people came to look, and not to buy, that the shop has asked for an entrance fee since 2015.</span></p>
+<h3>The concert hall</h3><p>Where a tram depot used to be, at the Boavista roundabout, there has been a white block with cut corners since April 2005. The Casa da Música is by Rem Koolhaas and his office. Two walls of its main hall are made of glass, and 1,300 people can hear the music by daylight.</p>
+<h3>The plate</h3><p>The last room is any café at one o’clock. In 1953 Daniel David de Silva, back from years in France and Belgium, set out to make a <i>croque monsieur</i> for people from Porto. The <i>francesinha</i>, the “little French one”, is bread, steak, ham and sausage under melted cheese, in a hot sauce of tomato and beer. It is not a light lunch.</p>
+<figure data-photo="lello"><img style="height:112mm"><figcaption>The staircase and the window of the Livraria Lello.</figcaption></figure>
+<figure class="wide" data-photo="musica"><img style="height:88mm"><figcaption>The Casa da Música in the last sun of a December day.</figcaption></figure>
+<figure class="wide" data-photo="francesinha"><img style="height:88mm"><figcaption>A francesinha at the restaurant O Afonso.</figcaption></figure></div></section>
+
+<div class="plate" data-photo="lighthouse"><div class="shade" style="background:linear-gradient(#0000 78%,#000b)"></div><div class="note narrow"><b>The end of the river</b>The Felgueiras lighthouse, at Foz do Douro.</div></div>
+<section class="story head"><div class="run">Where the river ends</div><figure data-photo="rocks"><img style="height:112mm"><figcaption>The rocks of Praia do Castelo do Queijo, at the north end of the city’s shore.</figcaption></figure>
+<header><p class="kicker">The coast</p><h2 id="s7" data-line="Foz, the lighthouse and the open Atlantic">Where the river ends</h2></header>
+<div class="cols"><p class="drop">The Douro has come 897 kilometres when it gets here, from the Picos de Urbión in Spain. It ends without a fuss at Foz, between a garden and a sandbank. The fuss is made by the sea.</p><p>The Felgueiras lighthouse has stood at the end of its pier since 1886, a tower of granite with six sides and only ten metres of height. In a winter storm the waves go over the top. Its light was put out in 2009. The foghorn still works.</p><p>Tram number 1 runs along the river nearly all the way here. Go in the evening, and sit on the right side when you go back.</p></div></section>
+
+<section class="night"><div class="run">Where the river ends</div><p class="kicker">When to go</p><h2 id="s8" data-line="Rain and sun, month by month">Bring a coat, except in July</h2><p style="margin-bottom:5mm">Most of the rain falls from October to April. The summers are dry and mild, with the ocean as an air conditioner.</p><svg id="rain" viewBox="0 0 145 82" style="margin-bottom:7mm"></svg><figure data-photo="gull"><img style="height:76mm"><figcaption>A yellow-legged gull. It does not mind the weather.</figcaption></figure></section>
+
+<section class="credits"><div class="run">Credits</div><h2 id="credits">Photos and licences</h2><p>All the photos are from Wikimedia Commons. Each was cropped and reduced in size for these pages, and nothing else was changed, apart from the dark shades under the text. The changed photos have the same licences as the originals. The authors have not approved this magazine, and have nothing to do with it.</p>
+<table><thead><tr><th>Page</th><th>Photo</th><th>Author, year</th><th>Licence</th></tr></thead><tbody id="list"></tbody></table>
+<p style="margin-top:4mm">Map: © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" style="color:var(--blue)">ODbL 1.0</a>. Weather: normals for 1981 to 2010, from the article “Porto” in the English Wikipedia. Text: written for this example, with facts from the English and Portuguese Wikipedia.</p></section>
+
+<section class="story head"><div class="run">Next</div><figure data-photo="arrow"><img style="height:118mm"><figcaption>An arrow on a wall, along the Way of Saint James.</figcaption></figure>
+<header><p class="kicker">Next</p><h2 id="s9" data-line="Following the yellow arrows out of town">North, on foot</h2><p>Yellow arrows like this one mark the Way of Saint James. One of its Portuguese routes starts at the door of Porto’s cathedral, and reaches Santiago de Compostela after some 260 kilometres.</p></header></section>
+
+<div class="plate" data-photo="knocker"><div class="shade" style="background:linear-gradient(#0000 70%,#0009)"></div><div class="note"><b style="font-size:27pt">Knock twice</b>A door in the old town.</div></div>
+
+<script src="photos.js"></script><script src="map.js"></script>
+<script>
+const $ = id => document.getElementById(id), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// The credit of each photo stands with it, and links to the original.
+for (const box of document.querySelectorAll('[data-photo]')) {
+  const key = box.dataset.photo, p = PHOTOS[key];
+  let img = box.querySelector('img'); if (!img) { img = new Image(); box.prepend(img); }
+  const caption = box.querySelector('figcaption, .note');
+  img.src = `photos/${key}.jpg`; img.alt = caption ? caption.textContent : p.title;
+  if ('same' in box.dataset) { img.alt = ''; } else box.id = 'p-' + key;
+  if (box.matches('.half') && !('same' in box.dataset)) continue;
+  (caption || box).insertAdjacentHTML('beforeend', `<a class="by" href="${p.source}">Photo: ${esc(p.by)}, ${p.license}</a>`);
+}
+$('list').innerHTML = [...document.querySelectorAll('[id^="p-"]')].map(b => { const p = PHOTOS[b.dataset.photo]; return `<tr><td><a class="p" href="#${b.id}"></a></td><td><a href="${p.source}">${esc(p.title)}</a></td><td>${esc(p.by)}, ${p.year}</td><td><a href="${p.deed}">${p.license}</a></td></tr>`; }).join('');
+$('toc').innerHTML = [...document.querySelectorAll('h2[data-line]')].map(h => `<a href="#${h.id}"><b>${h.textContent}</b><span>${h.dataset.line}</span></a>`).join('');
+document.head.insertAdjacentHTML('beforeend', '<style>#cp::before { content: target-counter("#credits", page); } .pg::before { content: target-counter(attr(href), page); }</style>');
+
+// The map: the paths come from OpenStreetMap, the places are set by hand.
+const places = [[774.5, 356.7, 'Ribeira', 'The quay and the oldest streets', 's1'], [809.8, 365.9, 'Dom Luís I Bridge', 'Two decks, opened in 1886', 's4'], [800, 291.6, 'São Bento station', 'Twenty thousand tiles', 's3'], [765.7, 289, 'Clérigos church', 'The tower with 240 steps', 's6'], [756.9, 274.7, 'Livraria Lello', 'The bookshop with the staircase', 'p-lello'], [847.1, 238.3, 'Capela das Almas', 'The blue chapel', 'p-almas'], [779.4, 395.8, 'Cellars of Gaia', 'Where the port waits', 'p-barrels'], [601, 118.5, 'Casa da Música', 'Glass walls and concerts', 'p-musica'], [122.5, 277.3, 'Felgueiras lighthouse', 'Ten metres of granite', 'p-lighthouse'], [26, 8, 'Castelo do Queijo', 'The fort by the rocks', 'p-rocks']];
+const shift = { 3: [-13, 9], 4: [-14, -9], 0: [-14, 4], 1: [16, 2], 6: [-4, 14], 2: [14, 0], 9: [4, 6] }, line = (d, c, w, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+$('map').innerHTML = `<defs><clipPath id="c"><path d="M0 0h1000v521H0z"/></clipPath></defs><g clip-path="url(#c)"><path d="M0 0h1000v521H0z" fill="#f1eadb"/><path d="${MAP.parks}" fill="#cfd9b4"/>` + line(MAP.secondary, '#fff', 2.2) + line(MAP.primary, '#fff', 3.6) + line(MAP.motorway, '#e6c48d', 4) + line(MAP.rail, '#9b9285', 1.3, 'stroke-dasharray="5 2"') + `<path d="${MAP.coast[0]}L-300 1571L-300 -23z" fill="#a9c6dd"/><path d="${MAP.river}" fill="#a9c6dd" fill-rule="evenodd"/>` + MAP.coast.slice(1).map(d => `<path d="${d}" fill="#f1eadb"/>`).join('') + line(MAP.tram, '#b4532a', 1.6) +
+  `<g font-size="15" fill="#1f4f8f" font-style="italic"><text x="20" y="150">Atlantic</text><text x="20" y="168">Ocean</text><text x="478" y="315" transform="rotate(14 478 315)">Douro</text></g><g font-size="17" fill="#5d6873" letter-spacing="3"><text x="640" y="205">PORTO</text><text x="560" y="470">VILA NOVA DE GAIA</text><text x="180" y="235">FOZ</text></g>` +
+  places.map(([x, y], i) => { const [a, b] = shift[i] || [0, 0]; return `<circle cx="${x + a}" cy="${y + b}" r="10.5" fill="#b4532a" stroke="#fff" stroke-width="1.5"/><text x="${x + a}" y="${y + b + 4.6}" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">${i + 1}</text>`; }).join('') + `<path d="M840 498h117M840 493v10M957 493v10" stroke="#16202b" stroke-width="1.5" fill="none"/><text x="898" y="488" text-anchor="middle" font-size="13">1 km</text></g>`;
+$('keys').innerHTML = places.map(([, , n, t, id]) => `<li><b>${n}</b><br><a href="#${id}">${t}</a></li>`).join('');
+
+// The bridge, in metres: the arch of 172 m, the decks, the posts between them.
+{ const L = 124, S = 172, top = 28, low = 84, foot = 92, o = t => foot - 4 * 58 * t * (1 - t), n = t => foot - 4 * 49 * t * (1 - t), N = 22, P = Array.from({ length: N + 1 }, (_, i) => i / N), x = t => L + S * t; let s = '';
+  const arc = f => 'M' + P.map(t => `${x(t).toFixed(1)} ${f(t).toFixed(1)}`).join('L');
+  s += `<path d="M0 104H420V112H0z" fill="#a9c6dd"/><path d="M0 28H12L30 60 70 82 112 92 122 104H0zM420 28H408L392 60 350 82 308 92 298 104H420z" fill="#d8cdb8"/>`;
+  s += line(arc(o), '#1f4f8f', 1.4) + line(arc(t => n(t) + 3), '#1f4f8f', 1.4) + line(P.slice(1).map((t, i) => `M${x(P[i])} ${o(P[i])}L${x(t)} ${n(t) + 3}M${x(t)} ${o(t)}V${n(t) + 3}`).join(''), '#1f4f8f', .5);
+  s += line(`M12.4 ${top}H407.6M12.4 ${top + 4}H407.6`, '#16202b', 1.2) + line(Array.from({ length: 57 }, (_, i) => `M${12.4 + i * 6.93} ${top + (i % 2 ? 4 : 0)}l6.93 ${i % 2 ? -4 : 4}`).join(''), '#16202b', .4) + line(`M${L} ${low}h${S}`, '#16202b', 2);
+  s += line([.2, .32, .68, .8].map(t => `M${x(t)} ${n(t) + 3}V${low}`).join(''), '#5d6873', .7) + line([.06, .2, .8, .94].map(t => `M${x(t)} ${top + 4}V${o(t)}`).join('') + 'M60 32V77M95 32V88M325 32V88M360 32V77', '#5d6873', 1.6);
+  const dim = (a, b, y, t) => line(`M${a} ${y}H${b}M${a} ${y - 3}v6M${b} ${y - 3}v6`, '#b4532a', .5) + `<text x="${(a + b) / 2}" y="${y - 2}" text-anchor="middle" font-size="7.5" fill="#b4532a">${t}</text>`;
+  $('bridge').innerHTML = s + dim(12.4, 407.6, 16, 'upper deck, 395.25 m') + dim(L, L + S, 101, 'lower deck, 172 m'); }
+
+{ const rain = [147.1, 110.5, 95.6, 117.6, 89.6, 39.9, 20.4, 32.9, 71.9, 158.3, 172, 181], high = [13.8, 15, 17.4, 18.1, 20.1, 23.5, 25.3, 25.7, 24.1, 20.7, 17.1, 14.4], X = i => 10 + i * 11.2, t = (x, y, s, c, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-family="Sans" font-size="2.7">${s}</text>`;
+  $('rain').innerHTML = t(6, 4, 'Rain in millimetres (bars)', '#9fc0e6', 'start') + t(140, 4, 'Highest temperature of the day in °C (line), mean', '#d9a441', 'end') + rain.map((r, i) => `<rect x="${X(i) - 3.6}" y="${74 - r / 4}" width="7.2" height="${r / 4}" fill="#5f8fc9"/>` + t(X(i), 72.6, Math.round(r), '#fff') + t(X(i), 79, 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i], '#d5deea')).join('') + `<path d="M4 74h135" stroke="#b9c6d8" stroke-width=".2"/>` + line('M' + high.map((h, i) => `${X(i)} ${46 - h * 1.35}`).join('L'), '#d9a441', .7) + high.map((h, i) => `<circle cx="${X(i)}" cy="${46 - h * 1.35}" r="1" fill="#d9a441"/>` + t(X(i), 43.6 - h * 1.35, Math.round(h), '#d9a441')).join(''); }
+</script>
+</body></html>
