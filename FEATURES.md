@@ -210,11 +210,33 @@ text.
 | List of element ids with their page numbers, for the calling program | own | done |
 | `bookmark-level`: `auto`, `none` or a number, on any element; `bookmark-label`: strings, `content()`, `attr()`, counters. Needs the print option `generateDocumentOutline` | CSS | done |
 
-What a PDF can hold only as an image has 300 dots per inch: `blur()`, `drop-shadow()`, shadows with a blur, and emoji in an
-element with a filter. The switch `--pdf-raster-dpi=N` of the browser changes that, from 72 to 1200. Pictures keep their own pixels.
-
 Filters are applied to each colour. Where one goes past the range of a colour, as `contrast(2)` or `saturate(3)` do,
 half-transparent parts look a little different from the screen.
+
+## Resolution
+
+A PDF has no blur, so blurred things are put in it as images, with 300 dots per inch. The switch `--pdf-raster-dpi=N` of
+the browser sets another resolution:
+
+```sh
+headless_shell --pdf-raster-dpi=150 --print-to-pdf=out.pdf file:///path/page.html
+```
+
+From Go, `l.Set("pdf-raster-dpi", "150")` on the launcher, before the launch.
+
+| Follows the switch | Does not |
+|---|---|
+| `filter: blur()` and `drop-shadow()`, with the text in the element | Text, borders, SVG, gradients, masks: they stay vectors |
+| `box-shadow` and `text-shadow` with a blur | Shadows without a blur: they stay vectors |
+| Emoji in an element with a `filter` | Emoji elsewhere |
+| | Pictures and `canvas`: they keep their own pixels, also with a colour filter |
+
+- The lowest value is 72 and the highest 1200. A value outside is moved to the nearest of the two; one that is not a whole
+  number is ignored, and 300 holds.
+- It holds for the whole browser. There is no print option and no CSS for it, so two resolutions need two browsers.
+- Choose 150 for the screen and for small files, 300 for print, and 600 for blurred text that must stay fine. One page
+  full of filters had 103 KB at 72, 147 KB at 150, 266 KB at 300, 575 KB at 600 and 1.6 MB at 1200.
+- For a sharper `canvas`, give it more pixels: `canvas.width` larger than its width in CSS.
 
 ## Dynamic indexes
 

@@ -32,9 +32,19 @@ to use instead, `ZCHROMIUM_URL` another place for the archive. `PDF` waits for f
 `Supported(page)` tells whether the browser prints paged media. Where Linux does not let
 the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use `NoSandbox(true)` of rod
 for documents that you trust. Linux x86-64 only.
-A PDF can hold a blurred shadow or `blur()` only as an image. These images have 300 dots per inch. `l.Set("pdf-raster-dpi", "150")`
-before the launch gives smaller files, 600 finer ones; from 72 to 1200, for all the documents of the browser. **No archive is published yet**, so set
+**No archive is published yet**, so set
 one of the two.
+
+### Resolution
+
+Text, lines and gradients have no resolution, and pictures keep their own pixels. Only blurred shadows and `blur()` become
+images, with 300 dots per inch. Change that before the launch:
+
+```go
+l.Set("pdf-raster-dpi", "150") // 72 to 1200
+```
+
+It holds for all the documents of this browser. See "Resolution" in [`FEATURES.md`](FEATURES.md#resolution).
 
 ## Build
 
