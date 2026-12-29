@@ -75,6 +75,8 @@ body{{font:bold 20px/2 monospace}} #cover{{page:cover}} .low{{position:absolute;
     'body': AUTO + '<style>@page{size:A5;margin:20mm}body{background:#c8c800}div{height:100%;display:flex;align-items:end}</style><body><div>END</div>',
     # `vh` is of the cover, so it is not used for the other pages.
     'min-height': AUTO + '<style>@page{size:A5;margin:20mm}@page c{margin:0}.c{page:c}div{min-height:100%;break-after:page}</style><body><div class="c">A</div><div>B</div><div>C</div>',
+    # A box wider than the page, which does not make the text smaller.
+    'wide': AUTO + '<style>@page{size:A5;margin:20mm}p{font:20pt/1 sans-serif}</style><body><div style="width:200mm;height:9mm;background:red"></div><p>WIDE</p>',
     # One page: nothing makes the body higher than its content.
     'one-page': AUTO + '<style>@page{size:A5;margin:20mm;@footnote{border-top:1px solid}}i{float:footnote}</style><body><h1>Title</h1><p>text<i>note</i></p>',
     # Hooks that are left out give a warning, and the document prints.

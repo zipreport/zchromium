@@ -44,7 +44,7 @@ Measured in the engine study with the prototype, on 4 CPUs and 8 GB:
 ## Go package
 
 ```go
-l := zchromium.NewLauncher()          // *launcher.Launcher with Bin set; every rod option still works
+l, err := zchromium.NewLauncher(ctx)  // *launcher.Launcher with Bin set; every rod option still works
 b := rod.New().ControlURL(l.MustLaunch())
 r, err := zchromium.PDF(page, opts)   // waits for fonts and images, uses the CSS page size, prints
 ```
@@ -159,6 +159,24 @@ Each step ends with its tests passing.
    the same, but for the margin of a rule that is not valid CSS. They showed three faults that are corrected: an empty
    last page after notes with a line above them, missing images of named pages, and page images of the wrong size.
 8. **Go package**, with the example reports printed both ways: paged.js and zchromium.
+   *Result, 28 December 2026*: 6 of the 7 reports have the same words on every page. The seventh has 6 pages and not 7,
+   because its style sheet has a `@page :left` inside another rule, which is not valid CSS. In the same step: `leader()`,
+   `counter()` in `string-set`, `string(name, start)`, `counter-increment: page` in the document,
+   `html { overflow-x: clip }`, fonts of margin boxes, and letter widths as in Chrome.
+
+   | Suite | Chrome 156 | zchromium |
+   |---|---|---|
+   | web-platform-tests, print (edges may be a pixel off) | 370 of 413 | 379 |
+   | Our feature checks | 181 of 290 | 289 |
+
+   Time to a PDF, middle of three runs, on 4 processors, build without ThinLTO and PGO:
+
+   | Document | Chrome with paged.js | zchromium, stand-in | zchromium, CSS only |
+   |---|---|---|---|
+   | Book, 106 pages | 2.8 s | 1.0 s | 0.7 s |
+   | Book, 324 pages | 8.8 s | 2.6 s | 2.1 s |
+   | Text, 359 pages | 8.9 s | 3.1 s | 2.2 s |
+   | Table, 98 pages | 3.6 s | 3.0 s | 2.1 s |
 9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
 
 Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need. Rows marked

@@ -4,15 +4,15 @@ The rule: **everything paged.js 0.4.3 does, and everything ZWebKitGTK does.** A 
 same in zchromium, without the polyfill.
 
 Taken from the comparison of ZWebKitGTK, Chromium 156 and paged.js of 26 December 2026, from the list of ZWebKitGTK
-features, and from the source of paged.js.
+features, and from the source of paged.js. [COMPATIBILITY.md](COMPATIBILITY.md) compares the results in all three.
 
 - **in Chromium**: our check passed on unpatched Chromium. It needs a test here, no code.
 - **prototype**: works, with limits. Not finished.
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-105 features: 58 in Chromium, 47 done, 0 to do, 0 prototype. A feature that both lack, such as `leader()` or
-`:nth(An+B of name)`, is not required.
+110 features: 58 in Chromium, 52 done, 0 to do, 0 prototype. A feature that both lack, such as
+`:nth(An+B of name)`, is not required. Rows from **CSS** are in the specification and in neither of the two.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
 
@@ -44,6 +44,13 @@ A state changes to **done** only when a test in this repository prints it and ch
 - With `bleed`, content can go past the page area to the edge of the sheet, so a wide element no longer makes the
   document print smaller. What a page prints outside its own sheet does not show on another page, except the rest of
   something that cannot be split, such as an image higher than the page.
+- Without a `bleed`, Chromium makes the whole document smaller when something is wider than the page.
+  `html { overflow-x: clip }` turns that off: the text keeps its size and what is too wide is cut. The stand-in for
+  paged.js sets it.
+- Each page name starts a new page, also on flex items, in positioned boxes and on boxes without a height, as in
+  Chromium and paged.js. Five web-platform-tests ask for one page there.
+- Letters have the width that the font says, as in Chrome. An unpatched `headless_shell` makes small text of web fonts
+  up to 8% wider, which gives other line breaks.
 - Only the background colour of `html` goes over the margins. One on `body` stays in the page area, as the
   web-platform-tests ask.
 
@@ -68,6 +75,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Horizontal text in the left and right boxes | paged.js | in Chromium |
 | `var()` from `:root` | paged.js | in Chromium |
 | Inherit font and colour from `@page` | paged.js | in Chromium |
+| A web font that only the margin boxes use is loaded | paged.js | done |
 | Background, border, padding, margin, `url()` images | paged.js | in Chromium |
 | `text-transform`, `letter-spacing`, `text-decoration` | paged.js | in Chromium |
 | `opacity` | paged.js | done |
@@ -76,7 +84,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | Counter styles | both | in Chromium |
 | `content: "text" / "alt"` | ZWebKitGTK | in Chromium |
 | `var(--x, fallback)` in `content` | ZWebKitGTK | in Chromium |
-| `min-width`, `max-width`, `min-height`, `max-height` | ZWebKitGTK | in Chromium |
+| `min-width`, `max-width`, `min-height`, `max-height`, in a box with a `width` or `height` | ZWebKitGTK | in Chromium |
 | Long text wraps inside the box | ZWebKitGTK | in Chromium |
 
 ### Running headers
@@ -88,6 +96,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `string(name, start)` | both | done |
 | `string(name, first-except)` | paged.js | done |
 | `string-set` with `attr()` | both | done |
+| `string-set` with `counter()` and `counters()`, also of `page` and `pages` | CSS | done |
 | `string-set` with `content(text)`, or with two names | both | done |
 | Text after `string()` in `content` | both | done |
 | `position: running()`, `element(name)` | both | done |
@@ -97,8 +106,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 
 A running element alone in its margin box is as wide as the box; a line of plain text follows the `text-align` of the
 box. It inherits from its place in the document. In paged.js it inherits from the margin box.
-Limits: `counter()` in `string-set` gives nothing; `start` is always the value of the page before, also when the
-element is the first thing on the page.
+`string(name, start)` is the value of the page before, or that of the element when it is the first thing on the page.
 
 ### Page counter and cross-references
 
@@ -106,11 +114,17 @@ element is the first thing on the page.
 |---|---|---|
 | `counter-reset: page` in the document | paged.js | done |
 | `counter-increment: page` in `@page` | paged.js | in Chromium |
+| `counter-increment: page` in the document | CSS | done |
 | `counter(page)` in the text | paged.js | done |
 | `target-counter(attr(href), page)` | both | done |
 | `target-counter()` with counter styles, other counters or attributes | paged.js | done |
 | `target-text()`: `content`, `before`, `first-letter` | paged.js | done |
 | `target-text(…, after)` | paged.js | done |
+| `leader()`: `dotted`, `solid`, `space`, or a string | CSS | done |
+
+`.toc a::after { content: leader(dotted) target-counter(attr(href), page) }` fills the line up to the page number. Several
+leaders on a line share the space, and a float beside the line makes it shorter. Limit: a leader in a margin box prints
+its text once.
 
 ### Page breaks
 
@@ -174,6 +188,7 @@ text.
 | Feature | From | State |
 |---|---|---|
 | Text stays text, fonts are embedded | both | in Chromium |
+| `html { overflow-x: clip }`: a wide element does not make the document smaller | paged.js | done |
 | Ligatures read back as the letters of the document | paged.js | in Chromium |
 | Clickable links | paged.js | in Chromium |
 | Tagged PDF | paged.js | in Chromium |
@@ -211,8 +226,7 @@ addEventListener('pagelayout', e => {
   printing.
 - The calling program gets the element ids and their pages in the same way: it adds a listener that keeps them in a
   variable, prints, and reads the variable.
-- Limits: `counter-increment: page` on an element of the document does not change the page number, and a document that
-  changes at every event is printed as it is after the fifth.
+- Limit: a document that changes at every event is printed as it is after the fifth.
 
 It cannot do what needs the content of a page while that page is made, such as moving one line to another page by
 script. Page breaks in CSS are for that.
@@ -220,7 +234,8 @@ script. Page breaks in CSS are for that.
 ## The script API of paged.js
 
 `standin/paged.polyfill.js` takes the place of the file of that name in a template, so the template does not change.
-Named `paged.js` it waits for the template to start it, like that file.
+Named `paged.js` it waits for the template to start it, like that file. `Paged.ready` is a promise for the program that
+prints: it resolves when the hooks are done.
 
 | Function | State |
 |---|---|

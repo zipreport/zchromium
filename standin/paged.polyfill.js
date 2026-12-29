@@ -13,6 +13,13 @@
     }
   };
 
+  // Resolves when all that was started is done.
+  let ready;
+  const wait = promise => {
+    ready = Promise.all([ready, promise]);
+    return promise;
+  };
+
   const emitter = {
     on(name, listener) {
       ((this.listeners ??= {})[name] ??= []).push(listener);
@@ -73,10 +80,11 @@
   });
 
   // What paged.js sets for each document. In a layer, so that every rule of the document wins.
+  // With `overflow-x: clip`, something too wide does not make the text of all pages smaller.
   const defaults = `@layer pagedjs-defaults {
   @page { size: letter; margin: 1in; }
   @media print {
-    html { print-color-adjust: exact; }
+    html { print-color-adjust: exact; overflow-x: clip; }
     body { margin: 0; padding: 0; width: auto !important; height: auto !important; }
   }
 }`;
@@ -138,23 +146,27 @@
       if (isBody || found === PLACED) anchors.push(...candidates);
       return found;
     };
-    // Without boxes, getComputedStyle gives `auto` or a percentage and not the size on the screen.
-    const {display} = document.body.style;
-    const priority = document.body.style.getPropertyPriority('display');
-    document.body.style.setProperty('display', 'none', 'important');
-    if (!contains(getComputedStyle(document.body))) visit(document.body, true);
+    const isAbsolute = (element, pseudo) => getComputedStyle(element, pseudo).position === 'absolute';
+    if (!contains(getComputedStyle(document.body)) && [document.body, ...document.body.querySelectorAll('*')].some(
+      element => isAbsolute(element) || isAbsolute(element, '::before') || isAbsolute(element, '::after'))) {
+      // Without boxes, getComputedStyle gives `auto` and not the place on the screen.
+      const {display} = document.body.style;
+      const priority = document.body.style.getPropertyPriority('display');
+      document.body.style.setProperty('display', 'none', 'important');
+      visit(document.body, true);
+      document.body.style.setProperty('display', display, priority);
+      if (!document.body.getAttribute('style')) document.body.removeAttribute('style');
+    }
     // The height of the page is what a percentage is of, for what is directly in the body. `vh` is of the first page.
     for (const element of pagesAreEqual() ? document.body.children : []) {
-      const style = getComputedStyle(element);
+      const style = element.computedStyleMap();
       for (const name of ['height', 'min-height', 'max-height']) {
-        const value = style.getPropertyValue(name);
-        if (value.includes('%') && style.position !== 'absolute' && style.position !== 'fixed') {
+        const value = String(style.get(name));
+        if (value.includes('%') && !/absolute|fixed/.test(style.get('position'))) {
           element.style.setProperty(name, value.replaceAll('%', 'vh'));
         }
       }
     }
-    document.body.style.setProperty('display', display, priority);
-    if (!document.body.getAttribute('style')) document.body.removeAttribute('style');
     anchors.forEach(element => { element.style.position = 'relative'; });
   };
 
@@ -288,7 +300,10 @@
     initializeHandlers() {
       return initializeHandlers(this.chunker, this.polisher, this);
     }
-    async preview(content, stylesheets, renderTo) {
+    preview(content, stylesheets, renderTo) {
+      return wait(this.show(content, stylesheets, renderTo));
+    }
+    async show(content, stylesheets, renderTo) {
       const start = performance.now();
       await this.hooks.beforePreview.trigger(content, renderTo);
       this.polisher.setup();
@@ -307,7 +322,13 @@
 
   for (const type of [Handler, Previewer, Chunker]) Object.assign(type.prototype, emitter);
 
-  window.Paged = Object.freeze({Chunker, Handler, Polisher, Previewer, initializeHandlers, registerHandlers, registeredHandlers});
+  window.Paged = Object.freeze({
+    Chunker, Handler, Polisher, Previewer, initializeHandlers, registerHandlers, registeredHandlers,
+    // Not in paged.js: for the program that prints.
+    get ready() {
+      return ready;
+    },
+  });
 
   if (!CSS.supports('float', 'footnote')) warn('this browser is not zchromium. Footnotes, running headers and more will be missing');
   if (/\/paged(\.min)?\.js$/.test(document.currentScript?.src.split(/[?#]/)[0])) return;
@@ -320,8 +341,8 @@
     await config.after?.(done);
   };
   if (document.readyState === 'loading') {
-    document.addEventListener('readystatechange', start, {once: true});
+    document.addEventListener('readystatechange', () => wait(start()), {once: true});
   } else {
-    start();
+    wait(start());
   }
 })();

@@ -10,5 +10,10 @@ table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #99
 <body>
 <table><thead><tr><th>Reference</th><th>Item</th><th>Count</th><th>Value</th></tr></thead>
 <tbody>
-{{body}}</tbody></table>
+</tbody></table>
+<script>
+let rows = '';
+for (let i = 1; i <= 3300; i++) rows += `<tr><td>R${String(i).padStart(5, '0')}</td><td>steady demand</td><td>${i % 90}</td><td>${i % 5000}.${i % 100}</td></tr>`;
+document.querySelector('tbody').innerHTML = rows;
+</script>
 </body></html>

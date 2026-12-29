@@ -23,8 +23,23 @@ addEventListener('pagelayout', e => {
   for (const k of document.querySelectorAll('.k')) (words[k.dataset.word] ??= new Set()).add(e.detail.numbers.get(k));
   document.querySelector('#index').innerHTML = Object.keys(words).sort().map(w => `<p>IDX-${w}: ${[...words[w]].join(', ')}.</p>`).join('');
 });</script>'''
+LEADER = '.toc p{margin:0}.toc a::after{content:leader(%s) target-counter(attr(href),page)}h2{break-before:page}a{color:#000}'
+TITLES = '<div class="toc">' + ''.join(f'<p><a href="#c{n}">TOC{n}{" long" * (n * 3 % 11)}</a></p>' for n in range(14)) + '</div>'
 DOCS = {
     # name: (style, body)
+    # string-set with counters: of the document, in another style, and of the page.
+    'string-counter': ('body{counter-reset:c}h2{counter-increment:c;break-before:page;string-set:s "STR" counter(c) "/" counter(c,upper-roman) "/" counter(page)}@page{@top-center{content:string(s)}}', CHAPTERS),
+    # The first thing on a page, in the middle of a page, and first after a break.
+    'string-start': ('h2{string-set:s content()}.p{break-before:page}@page{@top-center{content:"START[" string(s,start) "]"}}',
+                     f'<h2>S0</h2>{text(0, 40)}<h2>S1</h2>{text(40, 40)}<div class="p"><section><h2>S2</h2></section>{text(80, 40)}</div>'),
+    'increment': ('.p{break-before:page}.i{counter-increment:page 5}.r{counter-reset:page 40;counter-increment:page 2}a::after{content:target-counter(attr(href),page)}',
+                  f'<p><a href="#i">REF</a></p>{text(0, 40)}<div class="p i" id="i">INC</div>{text(40, 40)}<div class="p r">RES</div>{text(80, 40)}'),
+    'leader': (LEADER % '"."', TITLES + CHAPTERS),
+    'leader-names': (LEADER % 'dotted' + '.toc p:nth-child(2n) a::after{content:leader(solid) target-counter(attr(href),page)}.toc p:nth-child(3n) a::after{content:leader(space) target-counter(attr(href),page)}', TITLES + CHAPTERS),
+    'leader-right': (LEADER % '" . "' + '.toc{direction:rtl;padding-left:20mm;font-size:9pt}', TITLES.replace('>TOC', '>\u05d0\u05d1\u05d2 TOC').replace(' long', ' \u05d3\u05d4').replace('</a>', ' \u05d5\u05d6</a>') + CHAPTERS),
+    # Lines beside a float: it is 30 mm wide, and the first five entries are next to it.
+    'leader-float': (LEADER % '"."' + '.f{float:right;width:30mm;height:70pt}p{font:11pt/14pt sans-serif}',
+                     TITLES.replace('<p>', '<div class="f"></div><p>', 1).replace(' long', ' x') + CHAPTERS),
     'toc-long': (TOC_CSS, TOC + CHAPTERS),
     'index-end': (TOC_CSS, TOC + CHAPTERS + '<h2>Index</h2>' + INDEX),
     # The index moves everything after it, more so as it gets longer.

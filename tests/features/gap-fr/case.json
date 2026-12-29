@@ -115,7 +115,8 @@
    "feature": "rows joined by rowspan not split",
    "regex": "RSA(\\d\\d)",
    "second": "RSB(\\d\\d)",
-   "min": 8
+   "min": 8,
+   "beside": true
   },
   {
    "type": "found_color",

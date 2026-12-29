@@ -47,7 +47,8 @@
    "type": "found_text",
    "feature": "ROTTEXT stays text",
    "find": "PDFOUT",
-   "regex": "ROTTEXT"
+   "regex": "ROTTEXT",
+   "raw": true
   },
   {
    "type": "found_text",

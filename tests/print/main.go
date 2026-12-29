@@ -257,6 +257,26 @@ func pages(pdf string) ([]page, error) {
 	}
 }
 
+// differs tells whether the pixel of a at i and that of b at j have another colour.
+func differs(a, b page, i, j int) bool {
+	s := 0
+	for k := range 3 {
+		if v := int(a.px[i+k]) - int(b.px[j+k]); v < 0 {
+			s -= v
+		} else {
+			s += v
+		}
+	}
+	return s >= 210
+}
+
+// isNear tells whether b has the colour of the pixel of a at i in a pixel beside it, above it or below it.
+func isNear(a, b page, i int) bool {
+	x, y := i/3%a.w, i/3/a.w
+	return x > 0 && !differs(a, b, i, i-3) || x < a.w-1 && !differs(a, b, i, i+3) ||
+		y > 0 && !differs(a, b, i, i-3*a.w) || y < a.h-1 && !differs(a, b, i, i+3*a.w)
+}
+
 // compare says how two printed files differ, or nothing.
 func compare(a, b []page) string {
 	if len(a) != len(b) {
@@ -269,15 +289,8 @@ func compare(a, b []page) string {
 		}
 		n := 0
 		for j := 0; j < len(a[i].px); j += 3 {
-			s := 0
-			for k := j; k < j+3; k++ {
-				if v := int(a[i].px[k]) - int(b[i].px[k]); v < 0 {
-					s -= v
-				} else {
-					s += v
-				}
-			}
-			if s >= 210 {
+			// An edge can be one pixel off: pdftoppm rounds clips and fills in different ways.
+			if differs(a[i], b[i], j, j) && (!isNear(a[i], b[i], j) || !isNear(b[i], a[i], j)) {
 				n++
 			}
 		}

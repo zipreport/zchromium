@@ -112,6 +112,10 @@ func read(pdf string) (document, error) {
 	if err != nil {
 		return d, err
 	}
+	raw, err := exec.Command("pdftotext", "-raw", pdf, "-").Output()
+	if err != nil {
+		return d, err
+	}
 	info, err := exec.Command("pdfinfo", "-f", "1", "-l", "100000", pdf).Output()
 	if err != nil {
 		return d, err
@@ -120,7 +124,7 @@ func read(pdf string) (document, error) {
 	if err != nil {
 		return d, err
 	}
-	d = document{pages: parsePdftotext(string(text)), sizes: parsePdfinfo(string(info)), words: parseBBox(string(box))}
+	d = document{pages: parsePdftotext(string(text)), raw: parsePdftotext(string(raw)), sizes: parsePdfinfo(string(info)), words: parseBBox(string(box))}
 	d.image = func(page int) (image.Image, error) {
 		n := fmt.Sprint(page + 1) // the first page is 0 here, and 1 for pdftoppm
 		b, err := exec.Command("pdftoppm", "-r", "96", "-png", "-f", n, "-l", n, pdf).Output()

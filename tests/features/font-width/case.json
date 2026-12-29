@@ -1,0 +1,6 @@
+{
+ "note": "40 letters e of 11 pt are 68.9 mm wide. With widths in whole pixels they are 74.1 mm.",
+ "assert": [
+  {"type": "found_word", "feature": "letters of a web font have their width, not whole pixels", "find": "FONT-WIDTH", "regex": "^MARK$", "mm": [102, 20, 107, 60]}
+ ]
+}

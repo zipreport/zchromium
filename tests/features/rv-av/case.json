@@ -87,7 +87,8 @@
    "feature": "wrapped flex rows not split",
    "regex": "WRA(\\d\\d)",
    "second": "WRB(\\d\\d)",
-   "min": 4
+   "min": 4,
+   "beside": true
   },
   {
    "type": "found_text",

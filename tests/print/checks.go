@@ -29,6 +29,8 @@ type assertion struct {
 	Offset  int         `json:"offset,omitempty"`  // pages after that page
 	Area    string      `json:"area,omitempty"`    // "top" or "bottom": only the first or last lines
 	Not     bool        `json:"not,omitempty"`     // the text must be missing
+	Raw     bool        `json:"raw,omitempty"`     // read the text in the order of the file, not of the lines
+	Beside  bool        `json:"beside,omitempty"`  // the two of a pair can stand side by side
 	Second  string      `json:"second,omitempty"`
 	Color   string      `json:"color,omitempty"` // rrggbb
 	Share   float64     `json:"share,omitempty"` // the least part of the area with this colour
@@ -38,6 +40,7 @@ type assertion struct {
 // document is what the checks see of a PDF.
 type document struct {
 	pages []string     // pdftotext -layout, one per page
+	raw   []string     // pdftotext -raw
 	sizes [][2]float64 // page boxes in mm, from pdfinfo
 	words [][]word     // from pdftotext -bbox
 	image func(page int) (image.Image, error)
@@ -372,6 +375,9 @@ func checkFound(a assertion, d document) (bool, string) {
 		return false, err.Error()
 	}
 	text := d.pages[n]
+	if a.Raw {
+		text = d.raw[n]
+	}
 	switch a.Area {
 	case "top":
 		text = strings.Join(firstLines(text, headerLines), "\n")
@@ -405,7 +411,7 @@ func pairsOnSamePage(a assertion, d document) (bool, string) {
 			total++
 			number, rest := text[m[2]:m[3]], strings.TrimSpace(text[m[1]:])
 			next := second.FindStringSubmatchIndex(rest)
-			if !here[number] || (next != nil && next[0] == 0) {
+			if !here[number] || (!a.Beside && next != nil && next[0] == 0) {
 				apart = append(apart, number)
 			}
 		}

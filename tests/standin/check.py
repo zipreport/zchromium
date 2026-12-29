@@ -56,6 +56,7 @@ CHECKS = {
                          word('anchor', 'LOW')[2] > 580, abs(word('anchor', 'FOOT')[3] - word('anchor', 'RIGHT')[3]) < 0.5],
     'body': lambda t: [colours('body') and 'ffffff' not in colours('body'), word('body', 'END')[0] == 1, 525 < word('body', 'END')[2] < 540],
     'min-height': lambda t: [run('pdfinfo', f'{root}/min-height.pdf').decode().count('Pages:           3\n') == 1],
+    'wide': lambda t: [any(abs(float(b) - float(a) - 20) < 5 for a, b in re.findall(r'yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">WIDE', run('pdftotext', '-bbox', f'{root}/wide.pdf', '-').decode()))],
     'one-page': lambda t: [run('pdfinfo', f'{root}/one-page.pdf').decode().count('Pages:           1\n') == 1],
     'left-out': lambda t: [w in t for w in ('finalizePage', 'renderNode', 'onDeclaration', 'event1', 'number of pages')],
 }
