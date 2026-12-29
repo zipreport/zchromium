@@ -210,6 +210,9 @@ text.
 | List of element ids with their page numbers, for the calling program | own | done |
 | `bookmark-level`: `auto`, `none` or a number, on any element; `bookmark-label`: strings, `content()`, `attr()`, counters. Needs the print option `generateDocumentOutline` | CSS | done |
 
+What a PDF can hold only as an image has 300 dots per inch: `blur()`, `drop-shadow()`, shadows with a blur, and emoji in an
+element with a filter. The switch `--pdf-raster-dpi=N` of the browser changes that, from 72 to 1200. Pictures keep their own pixels.
+
 Filters are applied to each colour. Where one goes past the range of a colour, as `contrast(2)` or `saturate(3)` do,
 half-transparent parts look a little different from the screen.
 

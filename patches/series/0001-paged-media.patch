@@ -1,3 +1,27 @@
+diff --git a/headless/lib/browser/headless_content_browser_client.cc b/headless/lib/browser/headless_content_browser_client.cc
+index 16e13d2d2b..f96ff380de 100644
+--- a/headless/lib/browser/headless_content_browser_client.cc
++++ b/headless/lib/browser/headless_content_browser_client.cc
+@@ -79,6 +79,7 @@
+ 
+ #if BUILDFLAG(ENABLE_PRINTING)
+ #include "components/printing/browser/headless/headless_print_manager.h"
++#include "printing/common/metafile_utils.h"
+ #endif  // defined(ENABLE_PRINTING)
+ 
+ namespace headless {
+@@ -355,6 +356,11 @@ void HeadlessContentBrowserClient::AppendExtraCommandLineSwitches(
+     static const char* const kForwardSwitches[] = {switches::kEnableGPU};
+     command_line->CopySwitchesFrom(old_command_line, kForwardSwitches);
+   }
++#if BUILDFLAG(ENABLE_PRINTING)
++  // The PDF is made in a renderer or in the print compositor.
++  static const char* const kPrintSwitches[] = {printing::kPdfRasterDpiSwitch};
++  command_line->CopySwitchesFrom(old_command_line, kPrintSwitches);
++#endif
+ }
+ 
+ base::i18n::LanguageTag HeadlessContentBrowserClient::GetApplicationLocale() {
 diff --git a/headless/public/headless_browser.h b/headless/public/headless_browser.h
 index 8ed67f1607..e0b708b872 100644
 --- a/headless/public/headless_browser.h
@@ -15,10 +39,23 @@ index 8ed67f1607..e0b708b872 100644
    // Whether lazy loading of images and frames is enabled.
    bool lazy_load_enabled = true;
 diff --git a/printing/common/metafile_utils.cc b/printing/common/metafile_utils.cc
-index b7f98c365c..e4e4676338 100644
+index b7f98c365c..bbe14f4765 100644
 --- a/printing/common/metafile_utils.cc
 +++ b/printing/common/metafile_utils.cc
-@@ -15,6 +15,7 @@
+@@ -4,17 +4,20 @@
+ 
+ #include "printing/common/metafile_utils.h"
+ 
++#include <algorithm>
+ #include <string_view>
+ #include <variant>
+ 
+ #include "base/check.h"
+ #include "base/check_op.h"
++#include "base/command_line.h"
+ #include "base/compiler_specific.h"
+ #include "base/containers/span.h"
+ #include "base/containers/span_reader.h"
  #include "base/feature_list.h"
  #include "base/logging.h"
  #include "base/notreached.h"
@@ -26,7 +63,7 @@ index b7f98c365c..e4e4676338 100644
  #include "base/strings/stringprintf.h"
  #include "base/time/time.h"
  #include "pdf/pdf_accessibility_constants.h"
-@@ -379,6 +380,14 @@ bool RecursiveBuildStructureTree(const ui::AXNode* ax_node,
+@@ -379,6 +382,14 @@ bool RecursiveBuildStructureTree(const ui::AXNode* ax_node,
    if (!lang.empty() && lang != parent_lang)
      tag->fLang = lang.c_str();
  
@@ -41,6 +78,35 @@ index b7f98c365c..e4e4676338 100644
    tag->fChildVector.resize(ax_node->GetUnignoredChildCount());
    for (size_t i = 0; i < tag->fChildVector.size(); i++) {
      tag->fChildVector[i] = std::make_unique<SkPDF::StructureElementNode>();
+@@ -422,6 +433,13 @@ sk_sp<SkDocument> MakePdfDocument(
+       creator.empty() ? SkString("Chromium") : SkString(creator);
+   metadata.fTitle = SkString(title);
+   metadata.fRasterDPI = 300.0f;
++  int dpi;
++  if (base::StringToInt(
++          base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
++              kPdfRasterDpiSwitch),
++          &dpi)) {
++    metadata.fRasterDPI = std::clamp(dpi, 72, 1200);
++  }
+ 
+ #if BUILDFLAG(IS_MAC)
+   // Avoid macOS PDF-to-PostScript aborts on Skia alpha-gradient soft masks.
+diff --git a/printing/common/metafile_utils.h b/printing/common/metafile_utils.h
+index 27cc7aa198..7ef724d163 100644
+--- a/printing/common/metafile_utils.h
++++ b/printing/common/metafile_utils.h
+@@ -43,6 +43,10 @@ using TypefaceSerializationContext = ContentProxySet;
+ // Stores the set of serialized image ids used by the content.
+ using ImageSerializationContext = base::flat_set<uint64_t>;
+ 
++// The resolution of what a PDF can only hold as an image, such as blurred
++// shadows. 300 without the switch.
++inline constexpr char kPdfRasterDpiSwitch[] = "pdf-raster-dpi";
++
+ sk_sp<SkDocument> MakePdfDocument(
+     std::string_view creator,
+     std::string_view title,
 diff --git a/third_party/blink/public/mojom/use_counter/metrics/css_property_id.mojom b/third_party/blink/public/mojom/use_counter/metrics/css_property_id.mojom
 index ca73caaeb7..7fef02a7dd 100644
 --- a/third_party/blink/public/mojom/use_counter/metrics/css_property_id.mojom

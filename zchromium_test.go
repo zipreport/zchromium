@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -139,7 +140,7 @@ func TestVersion(t *testing.T) {
 	}
 }
 
-func open(t *testing.T) *rod.Browser {
+func open(t *testing.T, dpi ...string) *rod.Browser {
 	t.Helper()
 	if os.Getenv("ZCHROMIUM_BIN") == "" {
 		t.Skip("ZCHROMIUM_BIN is not set")
@@ -147,6 +148,9 @@ func open(t *testing.T) *rod.Browser {
 	l, err := NewLauncher(context.Background())
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(dpi) > 0 {
+		l.Set("pdf-raster-dpi", dpi...)
 	}
 	u, err := l.NoSandbox(os.Geteuid() == 0).Launch()
 	if err != nil {
@@ -222,5 +226,38 @@ func TestPrint(t *testing.T) {
 				t.Fatalf("%d pages, not 2", n)
 			}
 		})
+	}
+}
+
+// A blurred box, an inch wide with its blur, is an image as wide as the resolution.
+func TestRasterDPI(t *testing.T) {
+	width := func(dpi ...string) int {
+		p, err := open(t, dpi...).Page(proto.TargetCreateTarget{URL: "data:text/html,<div style='width:1in;height:1in;background:red;filter:blur(1px)'>"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := PDF(p.Timeout(20*time.Second), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := io.ReadAll(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := regexp.MustCompile(`/Width (\d+)`).FindSubmatch(b)
+		if m == nil {
+			t.Fatal("no image")
+		}
+		w, _ := strconv.Atoi(string(m[1]))
+		return w
+	}
+	normal := width()
+	if normal < 300 || normal > 330 {
+		t.Fatalf("%d pixels without the switch", normal)
+	}
+	for dpi, want := range map[string]int{"150": normal / 2, "600": normal * 2, "x": normal} {
+		if w := width(dpi); w < want-4 || w > want+4 {
+			t.Errorf("%s: %d pixels, not about %d", dpi, w, want)
+		}
 	}
 }

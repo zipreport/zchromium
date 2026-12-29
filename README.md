@@ -17,7 +17,7 @@ everything it must do: all of paged.js, and what reports need beyond it.
 | `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline` | |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
-[`examples/`](examples/README.md) has sixteen documents that show all of this, with their PDFs, and a program that prints them.
+[`examples/`](examples/README.md) has eighteen documents that show all of this, with their PDFs, and a program that prints them.
 
 ## Use from Go
 
@@ -31,7 +31,9 @@ The first call downloads the browser into the cache folder of rod, and checks it
 to use instead, `ZCHROMIUM_URL` another place for the archive. `PDF` waits for fonts, images and the stand-in for paged.js.
 `Supported(page)` tells whether the browser prints paged media. Where Linux does not let
 the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use `NoSandbox(true)` of rod
-for documents that you trust. Linux x86-64 only. **No archive is published yet**, so set
+for documents that you trust. Linux x86-64 only.
+A PDF can hold a blurred shadow or `blur()` only as an image. These images have 300 dots per inch. `l.Set("pdf-raster-dpi", "150")`
+before the launch gives smaller files, 600 finer ones; from 72 to 1200, for all the documents of the browser. **No archive is published yet**, so set
 one of the two.
 
 ## Build

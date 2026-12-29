@@ -51,7 +51,7 @@ index d50a632..ca48b64 100644
  
      // Ensure that non-RSXForm runs are passed to onDrawGlyphRunList.
 diff --git a/src/pdf/SkPDFDevice.cpp b/src/pdf/SkPDFDevice.cpp
-index 52517f5..3080529 100644
+index 52517f5..215c3fb 100644
 --- a/src/pdf/SkPDFDevice.cpp
 +++ b/src/pdf/SkPDFDevice.cpp
 @@ -66,6 +66,8 @@
@@ -215,9 +215,9 @@ index 52517f5..3080529 100644
 +        return;
 +    }
 +    bounds.outset(1, 1);
-+    // Enough pixels for print, within reason.
++    // The resolution of the document, within reason.
 +    constexpr float kMaxSide = 4096;
-+    const float scale = std::min({4 * this->localToDevice().mapRadius(1),
++    const float scale = std::min({this->localToDevice().mapRadius(1),
 +                                  kMaxSide / bounds.width(), kMaxSide / bounds.height()});
 +    auto surface = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(
 +            SkSize::Make(bounds.width() * scale, bounds.height() * scale).toCeil()));
