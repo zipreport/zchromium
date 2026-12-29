@@ -3,19 +3,25 @@
 Chromium's `headless_shell` with CSS paged media: footnotes, running headers and more, so reports print without the
 paged.js polyfill. Any DevTools driver works with it, such as [rod](https://github.com/go-rod/rod).
 
-**State: prototype.** Not for production. The plan is in `plans/001-zchromium.md`; `FEATURES.md` lists
-everything it must do: all of paged.js, and what reports need beyond it.
+**State: prototype**, on Chromium 159.0.8154.112. Not for production. [`FEATURES.md`](FEATURES.md) lists the features: all of
+paged.js, and what reports need beyond it. [`COMPATIBILITY.md`](COMPATIBILITY.md) compares them with Chromium and with paged.js.
 
-| Works | Missing |
-|---|---|
-| Footnotes: calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers per page | |
-| `string-set`, `string()`, `position: running()`, `element()` | |
-| `:nth()`, `:nth(2 of name)`, `:blank` and `name:first` pages; `break-before: left`, `right`, `recto`, `verso` | |
-| `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()` | |
-| `bleed`, `marks`, the background of `html` over the margins | |
-| Templates made for paged.js, with `standin/paged.polyfill.js` in the place of its script | the number of pages before printing |
-| `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline` | |
-| Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
+What it adds:
+
+- Footnotes: calls, markers, `@footnote`, `footnote-policy`, `footnote-display`, numbers per page
+- `string-set`, `string()`, `position: running()`, `element()`
+- `:nth()`, `:nth(2 of name)`, `:blank` and `name:first` pages; `break-before: left`, `right`, `recto`, `verso`
+- `counter(page)` in the text, `counter-reset: page`, `target-counter()`, `target-text()`
+- `bleed`, `marks`, the background of `html` over the margins
+- Templates made for paged.js, with `standin/paged.polyfill.js` in the place of its script
+- `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline`
+- Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`)
+
+Known limits: text with `blur()` or `drop-shadow()` becomes an image, and scripts do not know the number of pages before
+printing.
+
+**To write templates, read [`AGENTS.md`](AGENTS.md)**: how each feature is written, how to look at the result with `scripts/preview.sh`,
+and what goes wrong. It is for AI agents and for people.
 
 [`examples/`](examples/README.md) has eighteen documents that show all of this, with their PDFs, and a program that prints them.
 
@@ -31,11 +37,30 @@ The first call downloads the browser into the cache folder of rod, and checks it
 to use instead, `ZCHROMIUM_URL` another place for the archive. `PDF` waits for fonts, images and the stand-in for paged.js.
 `Supported(page)` tells whether the browser prints paged media. Where Linux does not let
 the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use `NoSandbox(true)` of rod
-for documents that you trust. Linux x86-64 only.
-**No archive is published yet**, so set
-one of the two.
+for documents that you trust. Linux x86-64 only. **No archive is published yet**, so set one of the two variables.
 
-### Resolution
+## Use from the command line
+
+```sh
+headless_shell --no-pdf-header-footer --print-to-pdf=out.pdf file:///path/page.html
+```
+
+The address can also be `https://`. The size of the paper and the margins come from `@page`.
+
+| Switch | What it does |
+|---|---|
+| `--no-pdf-header-footer` | Leaves out the date, title and address that Chromium prints in the margins |
+| `--generate-pdf-document-outline` | Adds the bookmarks |
+| `--virtual-time-budget=10000` | Waits for scripts that work after the page has loaded, up to 10 seconds of their time |
+| `--pdf-raster-dpi=150` | See "Resolution" below |
+| `--enable-unsafe-swiftshader` | WebGL without a graphics card, for documents that you trust |
+| `--no-sandbox` | Where Linux does not allow the sandbox, for documents that you trust |
+
+Each call starts a browser. For many documents, use Go or another DevTools driver, which keeps one open.
+
+It is not a browser to surf with: `headless_shell` has no window.
+
+## Resolution
 
 Text, lines and gradients have no resolution, and pictures keep their own pixels. Only blurred shadows and `blur()` become
 images, with 300 dots per inch. Change that before the launch:
