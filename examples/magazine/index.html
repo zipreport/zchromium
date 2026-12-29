@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Slow Water, issue 12: the estuary</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --deep: #12343b; --reed: #7c8b3a; --clay: #c4633f; --sand: #f3ecdf; --mist: #dce6e4; }
+/* The folio stands at the outer edge, the name of the section runs up the side. */
+@page { size: 210mm 270mm; margin: 24mm 16mm 20mm 20mm; font: 7.5pt Sans; color: #12343b; }
+@page :left { margin: 24mm 20mm 20mm 16mm;
+  @bottom-left { content: counter(page) "   Slow Water"; font-weight: bold; }
+  @left-top { content: string(section); writing-mode: vertical-rl; transform: rotate(180deg); line-height: 16mm; letter-spacing: 1pt; color: #c4633f; } }
+@page :right {
+  @bottom-right { content: "Issue 12   " counter(page); font-weight: bold; }
+  @right-top { content: string(section); writing-mode: vertical-rl; line-height: 16mm; letter-spacing: 1pt; color: #c4633f; } }
+/* Plates and covers fill the sheet, and have nothing in the margins. */
+@page plate { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } @left-top { content: none; } @right-top { content: none; } }
+@page plate:left { margin: 0; } @page plate:right { margin: 0; }
+@page dark { background: linear-gradient(200deg, #1d5058, #12343b 60%) 0 0 / cover; color: #dce6e4; }
+@page sand { background: #f3ecdf; }
+
+html { font: 9.6pt/1.45 Serif; color: #1d2b2d; } body { margin: 0; }
+p { margin: 0; text-align: justify; hyphens: auto; orphans: 2; widows: 2; } p + p { text-indent: 4mm; } a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; line-height: 1.05; text-align: left; break-after: avoid; }
+article, .page { break-before: page; } .label { string-set: section content(); font: bold 8pt Sans; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--clay); margin-bottom: 3mm; }
+.plate { page: plate; position: relative; height: 270mm; overflow: hidden; } .plate > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover { color: #fff; } .cover h1 { position: absolute; left: 14mm; right: 14mm; top: 12mm; font: bold 64pt/0.95 Serif; letter-spacing: -2pt; bookmark-level: none; }
+.cover .no { position: absolute; right: 16mm; top: 40mm; font: 9pt Sans; } .cover .lines { position: absolute; left: 16mm; bottom: 16mm; width: 92mm; font: 11pt/1.4 Sans; } .cover .lines b { display: block; font: bold 27pt/1.1 Serif; margin-bottom: 3mm; } .cover .lines p { text-align: left; text-indent: 0; }
+.contents { display: grid; grid-template-columns: 1fr 48mm; gap: 12mm; } .contents h2 { font-size: 40pt; grid-column: 1 / -1; }
+.contents a { display: grid; grid-template-columns: 18mm 1fr; border-top: 0.5pt solid var(--deep); padding: 5mm 0 13mm; } .contents a::before { content: target-counter(attr(href), page); font: bold 22pt/1 Serif; color: var(--clay); grid-row: 1 / 3; }
+.contents b { font-size: 13pt; } .contents span { font: 8.5pt/1.4 Sans; color: #5b6a6b; } .masthead { font: 7.5pt/1.5 Sans; color: #5b6a6b; } .masthead b { display: block; color: var(--deep); margin-top: 3mm; } .masthead p { text-align: left; }
+.editor { page: sand; } .editor h2 { font-size: 30pt; margin-bottom: 8mm; } .editor .text { font-size: 13.5pt; line-height: 1.55; width: 132mm; } .drop::first-letter { float: left; font-size: 58pt; line-height: 44pt; padding: 1.5mm 2mm 0 0; color: var(--clay); font-weight: bold; }
+.feature header { margin-bottom: 8mm; } .feature h2 { font-size: 46pt; letter-spacing: -1pt; } .feature .stand { font: 13pt/1.4 Sans; color: #45595b; margin: 5mm 0 3mm; width: 130mm; text-align: left; } .feature .by { font: 8pt Sans; text-indent: 0; }
+.cols { columns: 3; column-gap: 6mm; } .cols h3 { font: bold 10pt Sans; margin: 3mm 0 1mm; color: var(--deep); } .cols h3 + p { text-indent: 0; }
+.pull { column-span: all; border-block: 1.5pt solid var(--clay); padding: 6mm 0; margin: 6mm 0; font: 23pt/1.2 Serif; color: var(--deep); text-align: center; }
+.box { background: var(--mist); padding: 4mm; margin: 4mm 0; font: 8pt/1.45 Sans; break-inside: avoid; } .box b { display: block; font-size: 10pt; margin-bottom: 1.5mm; } .box p { text-align: left; }
+figure { margin: 0 0 6mm; break-inside: avoid; } figcaption { font: 7.5pt/1.4 Sans; color: #5b6a6b; margin-top: 1.5mm; } figure svg { display: block; width: 100%; }
+.fn { float: footnote; font: 7.5pt/1.35 Sans; text-align: left; text-indent: 0; } @page { @footnote { border-top: 0.4pt solid #12343b; padding-top: 1.5mm; margin-top: 4mm; } }
+.dark { page: dark; color: #fff; } .dark h2 { font-size: 34pt; margin-bottom: 4mm; } .dark .stand { font: 11pt/1.5 Sans; width: 120mm; text-align: left; color: #dce6e4; margin-bottom: 8mm; } .dark .label { color: #e9b872; }
+.talk h2 { font-size: 34pt; } .talk .q { font: bold 9.5pt/1.4 Sans; color: var(--clay); margin-top: 3.5mm; text-indent: 0; text-align: left; break-after: avoid; } .talk .q + p { text-indent: 0; } .talk .cols { columns: 2; column-gap: 9mm; font-size: 10.6pt; }
+.short { display: grid; grid-template-columns: 1fr 1fr; gap: 13mm 9mm; font-size: 11pt; } .short h2 { grid-column: 1 / -1; font-size: 34pt; } .short section { border-top: 0.5pt solid var(--deep); padding-top: 3mm; break-inside: avoid; } .short h3 { font-size: 14pt; margin-bottom: 2mm; } .short i { font: bold 7.5pt Sans; color: var(--clay); }
+.end { color: #fff; } .end div { position: absolute; left: 20mm; right: 20mm; top: 170mm; font: 12pt/1.5 Sans; } .end b { display: block; font: bold 34pt/1.1 Serif; margin-bottom: 4mm; }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#e8875a"/><stop offset=".35" stop-color="#f2c088"/><stop offset=".55" stop-color="#cfd9cf"/><stop offset="1" stop-color="#5e8f95"/></linearGradient>
+<linearGradient id="night" x2="0" y2="1"><stop stop-color="#12343b"/><stop offset=".6" stop-color="#2d6a72"/><stop offset="1" stop-color="#7fb0ae"/></linearGradient>
+<g id="heron"><path d="M0 0c-6-2-10 1-11 6-1 7 5 11 9 17 4 7 1 13-5 18-9 7-14 18-13 31l4 6c14 1 27-6 33-19 5-11 1-20-3-28C9 21 3 15 3 9L20 6z"/><path d="M-6 74l-3 44M4 73l2 45" stroke="currentColor" stroke-width="1.6" fill="none"/></g>
+<g id="reeds" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 0q-3-40 4-78M7 0q3-36-3-64M14 0q-2-50 6-92M22 0q4-30-2-58M29 0q-3-44 5-80M37 0q2-34-4-66"/><path d="M4-78l1-13M20-92l1-14M34-80l1-13" stroke-width="3.4" stroke-linecap="round"/></g>
+</defs></svg>
+<div class="plate cover"><svg viewBox="0 0 210 270" preserveAspectRatio="none"><path fill="url(#dawn)" d="M0 0h210v270H0z"/><circle cx="146" cy="112" r="17" fill="#fff3d6"/><path d="M0 132q30-9 62-4t70-3 78 2v14H0z" fill="#7e9a92"/><path d="M0 141h210v129H0z" fill="#8fb1af"/><path d="M120 146h52M112 153h66M126 161h40M116 170h58M134 180h24" stroke="#fff3d6" stroke-width="1.6" opacity=".8"/><path d="M0 205q50-16 104 0t106-4v69H0z" fill="#2d5a5c"/><path d="M0 232q60-16 120-2t90-6v46H0z" fill="#12343b"/><g transform="translate(166 122)" fill="#12343b" color="#12343b"><use href="#heron"/></g><g color="#12343b"><use href="#reeds" x="2" y="236"/><use href="#reeds" x="184" y="238"/></g></svg>
+<h1>Slow Water</h1><p class="no">Issue 12, autumn. Rivers and those who live by them</p><div class="lines"><b>Where the river forgets its name</b><p>Four days on foot through the mud of the Orrin estuary</p></div></div>
+
+<div class="page contents"><h2>In this issue</h2><div id="toc"></div>
+<div class="masthead"><p>Slow Water appears four times a year, when the rivers change.</p><b>Editor</b>Marta Ellingham<b>Pictures</b>Jon Askeby<b>Words</b>Ilse Tarrant, Piet Varga, Noor Haddon<b>Printing</b>Quayside Press<b>Letters</b><p>We read all of them, and print those that disagree with us.</p><b>This copy</b><p>The magazine, its people and its river are invented. The pages are real.</p></div></div>
+
+<div class="page editor"><p class="label">Letter</p><h2 id="letter" data-line="Why we printed an issue about mud">On getting stuck</h2><div class="text">
+<p class="drop">In the second week of September I lost a boot. It is still out there, somewhere under the Orrin flats, and the tide has been over it some sixty times since. I had stepped off the path to look at a feather.</p>
+<p>The ferryman who pulled me out did not laugh. He said that the estuary takes one from everybody, and that people are more careful with the second. Then he gave me tea, and for two hours we watched the water come back.</p>
+<p>That is how this issue began. We had planned one about bridges. But an estuary is a place where the river and the sea have not yet agreed, and it seemed a better subject for this year.</p>
+<p>Bring spare boots.</p><p style="margin-top:6mm; text-indent:0"><b>Marta Ellingham</b></p></div></div>
+
+<div class="plate" style="break-before: left"><svg viewBox="0 0 210 270" preserveAspectRatio="none"><path fill="url(#night)" d="M0 0h210v270H0z"/><g fill="#fff" opacity=".8"><circle cx="30" cy="30" r=".7"/><circle cx="80" cy="18" r=".5"/><circle cx="120" cy="44" r=".7"/><circle cx="172" cy="26" r=".6"/><circle cx="190" cy="66" r=".5"/><circle cx="56" cy="62" r=".5"/></g><path d="M0 150q40-8 90-3t120-4v20H0z" fill="#1c4a51"/><path d="M0 160h210v110H0z" fill="#5f979a"/><path d="M210 168c-60 6-20 20-80 26s-20 22-70 30-30 26-60 34v12h210z" fill="#33686d"/><path d="M210 186c-40 6-24 18-66 26s-14 20-60 30-30 18-50 28h176z" fill="#7fb0ae"/><path d="M0 246q70-14 130 0t80-4v28H0z" fill="#12343b"/><g transform="translate(64 150) scale(.8)" fill="#12343b" color="#12343b"><use href="#heron"/></g><g color="#0c262b"><use href="#reeds" x="148" y="256"/><use href="#reeds" x="172" y="260"/><use href="#reeds" x="8" y="258"/></g></svg></div>
+<article class="feature"><header><p class="label">The long walk</p><h2 id="walk" data-line="Four days on foot through the Orrin estuary">Where the river forgets its name</h2><p class="stand">At Low Marren the Orrin is a river. Eleven miles further on it is the sea. Nobody we met could say where the one ends.</p><p class="by">Words by Ilse Tarrant, pictures by Jon Askeby</p></header>
+<div class="cols">
+<p class="drop">The path begins behind the church, between two gravestones that lean towards each other like people sharing a joke. There is no sign. If you ask in the village they tell you to follow the smell, and after a hundred yards you understand.</p>
+<p>It is not a bad smell. Salt is in it, and rotten leaves, and something like the inside of an old cupboard. By the evening I had stopped noticing it. By the third day I missed it whenever the wind turned.</p>
+<p>Askeby walks ahead with the cameras in a bag made for fishing nets. He grew up on a coast of rock, and he does not trust ground that moves. Every few steps he stops to test it with a stick.</p>
+<h3>The first day: grass</h3>
+<p>Above Low Marren the banks are held by grass, and the grass is held by sheep. They are small and grey, and they know the tides better than any table. An hour before the water comes they walk to the high ground in a line, without hurry.<span class="fn">The oldest known table of the tides at Marren is from 1712. It is wrong on most days, but only by a quarter of an hour.</span></p>
+<p>The farmer, a woman named Orla Pike, counts them there twice a day. She has lost two in thirty years. &ldquo;Both of them were clever,&rdquo; she says. &ldquo;The stupid ones follow the others.&rdquo;</p>
+<p>We slept in her barn. In the night the water came up to the fence, turned, and went away again, and in the morning only a line of foam in the grass showed where it had been.</p>
+<h3>The second day: mud</h3>
+<p>There are, we learn, five kinds. The first carries you. The second carries you if you keep walking. The third has a skin, like boiled milk, and takes you to the knee. The fourth looks like the first. About the fifth people do not say much.</p>
+<p>Seen from above the flats are cut by hundreds of small channels, which divide and divide again like the veins of a leaf. Each tide moves them a little. A map lasts for about a year.</p>
+<div class="pull">&ldquo;The fourth kind of mud looks exactly like the first. That is all you need to know about it.&rdquo;</div>
+<p>The man who draws the map is Edda Quill's son, as people here say, though he is seventy himself. He goes out on wooden boards, with a compass and a notebook that he keeps in his hat. A satellite does the same work in a second, he admits. But it does not know which channels sing.</p>
+<p>They do sing. When the water runs out fast over the ribs of the sand, there is a sound like someone breathing across a bottle. We stood and listened until our feet were cold.</p>
+<h3>The third day: birds</h3>
+<p>They come in the hour before low water, thousands of them, and land all at once, as if a cloth had been thrown over the flats. Knots, dunlins, plovers. Each has a beak of a different length and so its own floor in the same house.</p>
+<div class="box"><b>If you go</b><p>Take the bus to Low Marren. Walk only with a guide, from two hours before low water. Orla Pike lets two rooms, and knows who is walking this week.</p></div>
+<p>A square yard of this mud feeds more life than the same piece of a forest: snails as small as grains of rice, worms, shrimps, and what lives on them. It does not look like much. That has been the trouble with it for two hundred years, whenever somebody had a plan for a harbour.</p>
+<p>Three times the flats were nearly drained. The last plan, in 1968, failed because the engineers' own car sank on the day of the visit. It is still there. At very low tides you can see the roof.</p>
+<h3>The fourth day: water</h3>
+<p>On the last morning there is no edge any more. What we walk on is wet, what we look at is wet, and the sky lies on all of it. The ferryman waits at a post that stands alone in the shine, with a bell on it.</p>
+<p>I ask him where the river ends. He thinks about it for a while. &ldquo;When I was a boy it ended at the post,&rdquo; he says. &ldquo;But they have moved the post.&rdquo;</p>
+<p>Then the tide came in, and we got into the boat, and within ten minutes everything we had walked on was gone.</p>
+</div>
+<figure style="margin-top:9mm"><svg viewBox="0 0 174 92" font-family="Sans" font-size="3.2"><path fill="#dce6e4" d="M0 0h174v92H0z"/><path fill="#f3ecdf" d="M0 0h174v14c-30 4-44 10-70 12S50 32 34 38 12 42 0 42zM0 48c14 0 24 2 38 6s34 12 58 14 50 8 78 10v14H0z"/><path fill="#cdb99a" d="M58 36c20-6 40-6 58-10s36-8 58-8v18c-30 2-40 6-60 8s-34 4-52 2zM70 56c18 0 30 4 52 4s34 2 52 4v10c-30-2-54-8-76-10s-26-6-28-8z" opacity=".75"/><path d="M92 34q10 6 24 4M120 28q4 6 14 6M100 62q10-4 22 2M140 66q6-4 16 0" stroke="#dce6e4" stroke-width="1.4" fill="none"/><path d="M0 45c20 0 34 2 52 3" stroke="#7fb0ae" stroke-width="5" fill="none" opacity=".6"/><path d="M20 36c14-2 26 2 40 4s28-8 46-8 26 14 42 16" stroke="#c4633f" stroke-width=".9" stroke-dasharray="2 1.4" fill="none"/><g fill="#c4633f"><circle cx="20" cy="36" r="1.6"/><circle cx="60" cy="40" r="1.6"/><circle cx="106" cy="32" r="1.6"/><circle cx="148" cy="48" r="1.6"/></g><g fill="#12343b"><text x="12" y="31" font-weight="bold">Low Marren</text><text x="54" y="46">Pike's barn</text><text x="98" y="27">The singing channels</text><text x="151" y="49" font-weight="bold">The post</text><text x="128" y="56" fill="#45595b">open sea</text><text x="8" y="70" fill="#5b6a6b">South bank</text><text x="8" y="10" fill="#5b6a6b">North bank</text></g><path d="M140 86h25M140 84.5v3M165 84.5v3" stroke="#12343b" stroke-width=".4"/><text x="152" y="83.5" text-anchor="middle" fill="#12343b">2 miles</text></svg><figcaption>The way in four days, at low water. By next year the channels will be somewhere else.</figcaption></figure></article>
+
+<article class="dark"><p class="label">In numbers</p><h2 id="numbers" data-line="What the water does while you have breakfast">One day of the Orrin</h2><p class="stand">Two tides in a day, but never the same two. This is the height of the water at the post, from midnight to midnight, on 21 September.</p>
+<svg id="tide" viewBox="0 0 174 92" font-family="Sans" font-size="3.4" style="display:block;width:100%"></svg><div id="facts" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:10mm;font:8.5pt/1.4 Sans"></div></article>
+
+<article class="talk"><p class="label">A conversation</p><h2 id="talk" data-line="The woman who listens to rivers for a living">&ldquo;A river is never quiet&rdquo;</h2><p class="stand" style="font:12pt/1.4 Sans; margin:4mm 0 7mm; text-align:left; color:#45595b">Agnes Thorley puts microphones into water. What she hears tells her more about a river than any sample in a bottle.</p>
+<figure><svg id="wave" viewBox="0 0 174 34"></svg><figcaption>Two minutes of the Orrin above Low Marren, recorded in May. The dense part in the middle is a train on the bridge.</figcaption></figure>
+<div class="cols">
+<p class="q">How does somebody start to listen to rivers?</p><p>By dropping a telephone into one. I was a student, it was recording, and it went on for four minutes before it died. A friend saved the file. I expected silence with some bubbles. It sounded like a kitchen before a wedding.</p>
+<p class="q">What makes all that noise?</p><p>Stones, first of all. They knock against each other, and you can hear how large they are. Then insects, which rub their legs together to impress other insects. Plants too. On a sunny day oxygen leaves them in tiny bubbles, and each one makes a tick.</p>
+<p class="q">And a sick river?</p><p>That is quiet. People think that a clean, silent stream is a healthy one. For me it is the worst sound there is. When we took the old weir at Harl out, the ticking came back after eleven days. I had to sit down.</p>
+<p class="q">Do you ever hear something that you cannot explain?</p><p>Every week. There is a low note in the Orrin, always in the same bend, always in the hour after midnight. I have been there with every instrument I own. I have decided that I like not knowing.</p>
+<p class="q">What can a reader do with this?</p><p>Lie down on a bridge and put your ear on the railing. It works surprisingly well. You will look odd, and somebody will ask you what you are doing, and then there are two of you.</p>
+<p class="q">Your favourite river?</p><p>The one I have not put a microphone in yet.</p></div></article>
+
+<div class="page short"><h2><span class="label" style="display:block">Small currents</span><span id="short" data-line="Eels, a bridge, soup, and a correction" data-name="Small currents">News from the banks</span></h2>
+<section><i>Harl</i><h3>The eels are back</h3><p>Two years after the weir was taken out, children counted 212 young eels in one night with torches and a bucket. The fishing club had guessed at twelve.</p></section>
+<section><i>Upper Wend</i><h3>A bridge for one cow</h3><p>The council has repaired a stone bridge that leads to a single meadow. It cost less than the fence that had been planned, and the cow is said to be satisfied.</p></section>
+<section><i>Kitchen</i><h3>Nettle soup, corrected</h3><p>In the last issue we wrote two handfuls of salt. It should have been two handfuls of nettles, and a little salt. We thank the eleven readers who told us, and are sorry about their dinner.</p></section>
+<section><i>Low Marren</i><h3>The bell rings again</h3><p>The post in the estuary has its bell back, after a winter with the smith. It rings by itself at half tide. Those who live near it say that they had slept badly without it.</p></section>
+<section><i>Books</i><h3>The Mud Reader</h3><p>Forty short texts about ground that does not hold, from a monk in 1190 to a tractor manual. The manual is the funniest.</p></section>
+<section><i>Next issue</i><h3>Ice</h3><p>In winter we follow the Wend up to where it stops moving. If you have skated on a river, and stayed dry, write to us.</p></section></div>
+
+<div class="plate end"><svg viewBox="0 0 210 270" preserveAspectRatio="none"><path d="M0 0h210v270H0z" fill="#c4633f"/><path d="M0 60q52-22 105 0t105 0v210H0z" fill="#a94f30"/><path d="M0 105q52-22 105 0t105 0v165H0z" fill="#7d3a27"/><path d="M0 150q52-22 105 0t105 0v120H0z" fill="#12343b"/></svg><div><b>Four issues, one river at a time.</b>Slow Water comes by post in spring, summer, autumn and winter. It is printed on paper that can get wet.</div></div>
+<script>
+const $ = id => document.getElementById(id);
+$('toc').innerHTML = [...document.querySelectorAll('[data-line]')].map(h => `<a href="#${h.id}"><b>${h.dataset.name || h.textContent}</b><span>${h.dataset.line}</span></a>`).join('');
+const h = t => 3.1 + 2.3 * Math.sin((t - 2.2) / 12.42 * 2 * Math.PI) + 0.35 * Math.sin((t - 5) / 24.8 * 2 * Math.PI), X = t => 8 + t * 6.7, Y = v => 80 - v * 12, line = Array.from({ length: 97 }, (_, i) => `${X(i / 4).toFixed(1)} ${Y(h(i / 4)).toFixed(1)}`).join('L');
+$('tide').innerHTML = `<path d="M${X(0)} 80L${line}L${X(24)} 80z" fill="#7fb0ae" opacity=".45"/><path d="M${line}" fill="none" stroke="#e9b872" stroke-width="1"/>` + [0, 2, 4, 6].map(v => `<path d="M8 ${Y(v)}h161" stroke="#fff" stroke-width=".15"/><text x="6" y="${Y(v) + 1}" text-anchor="end" fill="#dce6e4">${v} m</text>`).join('') + [0, 6, 12, 18, 24].map(t => `<text x="${X(t)}" y="87" text-anchor="middle" fill="#dce6e4">${t}:00</text>`).join('');
+$('facts').innerHTML = [['4.6 m', 'between low and high water, as much as a house with one floor'], ['31 km\u00b2', 'of mud appear at low water, and nobody owns them'], ['9 min', 'for the tide to cross the last kilometre: faster than you'], ['64,000', 'birds counted on one morning in October, by six people'], ['1712', 'the year of the first table of the tides, still on the church door'], ['1', 'car, a blue one, under the third channel']].map(([a, b]) => `<div style="border-top:0.6pt solid #e9b872;padding-top:2mm"><b style="display:block;font:bold 24pt/1.2 Serif;color:#e9b872">${a}</b>${b}</div>`).join('');
+$('wave').innerHTML = Array.from({ length: 170 }, (_, i) => { const a = 3 + 6 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.31)) + (i > 74 && i < 104 ? 7 * Math.abs(Math.sin(i * 2.3)) : 0); return `<path d="M${i + 2} ${17 - a}v${2 * a}" stroke="${i > 74 && i < 104 ? '#c4633f' : '#12343b'}" stroke-width=".55"/>`; }).join('');
+</script>
+</body></html>

@@ -17,7 +17,7 @@ everything it must do: all of paged.js, and what reports need beyond it.
 | `bookmark-level` and `bookmark-label`, with the print option `generateDocumentOutline` | |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
-`examples/` has ten documents that show all of this, and a program that prints them.
+[`examples/`](examples/README.md) has sixteen documents that show all of this, with their PDFs, and a program that prints them.
 
 ## Use from Go
 

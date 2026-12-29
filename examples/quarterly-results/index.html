@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Halden Instruments: results for the third quarter of 2026</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --ink: #15233b; --teal: #0f7c80; --pale: #e8f1f1; --grey: #66738a; --amber: #e09f3e; --line: #cbd5df; }
+@page {
+  size: A4; margin: 27mm 18mm 22mm; font: 7.5pt Sans; color: #66738a;
+  @top-left { content: "Halden Instruments"; font-weight: bold; color: #15233b; }
+  @top-right { content: string(part); }
+  @bottom-left { content: "Results for the third quarter of 2026"; }
+  @bottom-right { content: counter(page) " / " counter(pages); }
+  @footnote { border-top: 0.4pt solid #66738a; padding-top: 1.5mm; margin-top: 4mm; }
+}
+/* A gradient over the whole sheet, and a thin pattern on it. */
+@page cover {
+  margin: 0; background: radial-gradient(circle at 85% 20%, #1fa3a3 0, transparent 75mm), linear-gradient(160deg, #15233b 35%, #0f7c80);
+  @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; }
+}
+/* Statements have a tinted band at the left. The wide table lies on its side. */
+@page statement { background: linear-gradient(to right, #0f7c80 4mm, transparent 4mm) 0 0 / cover; }
+@page wide { size: A4 landscape; margin: 24mm 16mm 18mm; }
+
+html { font: 9.5pt/1.5 Sans; color: var(--ink); } body { margin: 0; counter-reset: note; }
+.cover { page: cover; height: 297mm; box-sizing: border-box; padding: 34mm 22mm 24mm; color: #fff; display: flex; flex-direction: column; }
+.cover .firm { font-weight: bold; font-size: 13pt; letter-spacing: 0.4pt; }
+.cover h1 { font-size: 44pt; line-height: 1.05; margin: auto 0 8mm; bookmark-level: none; }
+.cover .lead { font-size: 13pt; max-width: 120mm; margin: 0 0 24mm; }
+.cover dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 0.6pt solid #ffffff88; padding-top: 5mm; }
+.cover dt { font-size: 8pt; opacity: 0.8; } .cover dd { margin: 0; font-size: 19pt; font-weight: bold; }
+section { break-before: page; }
+h2 { string-set: part content(); font-size: 22pt; line-height: 1.15; margin: 0 0 6mm; }
+h3 { font-size: 11.5pt; color: var(--teal); margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 2.8mm; orphans: 3; widows: 3; }
+a { color: var(--teal); text-decoration: none; }
+.intro { font-size: 12.5pt; line-height: 1.45; color: var(--grey); margin-bottom: 7mm; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-bottom: 6mm; }
+.tile { border-top: 2pt solid var(--teal); background: var(--pale); padding: 3.5mm 4mm 3mm; }
+.tile b { display: block; font-size: 21pt; line-height: 1.2; } .tile span { font-size: 8pt; color: var(--grey); }
+.tile i { font-style: normal; font-size: 8.5pt; font-weight: bold; color: var(--teal); } .tile i.down { color: #b4452f; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; } figure { margin: 0; break-inside: avoid; }
+figcaption { font-weight: bold; font-size: 9pt; margin-bottom: 2mm; } figcaption span { font-weight: normal; color: var(--grey); }
+svg text { font-family: Sans; }
+.toc a { display: block; color: inherit; border-bottom: 0.4pt solid var(--line); padding: 1.6mm 0; } .toc a::after { content: leader(" ") target-counter(attr(href), page); font-weight: bold; color: var(--teal); }
+.letter { columns: 2; column-gap: 8mm; } .letter .sign { break-inside: avoid; margin-top: 4mm; }
+blockquote { column-span: all; margin: 4mm 0 5mm; padding: 5mm 0; border-block: 1pt solid var(--teal); font-size: 16pt; line-height: 1.3; color: var(--teal); }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; } th { text-align: left; font-weight: normal; color: var(--grey); border-bottom: 1pt solid var(--ink); }
+th, td { padding: 1.35mm 1.5mm; } td { border-bottom: 0.3pt solid var(--line); } tr { break-inside: avoid; }
+.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .now { background: var(--pale); font-weight: bold; }
+.sum td { font-weight: bold; border-top: 0.8pt solid var(--ink); border-bottom: 0.8pt solid var(--ink); } .head td { font-weight: bold; color: var(--teal); border: 0; padding-top: 3.5mm; }
+.ref::after { content: target-counter(attr(href), note); } .ref { font-weight: bold; }
+.statement { page: statement; } .wide { page: wide; }
+.notes h3 { counter-increment: note; } .notes h3::before { content: counter(note) "  "; color: var(--amber); }
+.notes .on::after { content: " (page " target-counter(attr(href), page) ")"; }
+.fn { float: footnote; font-size: 7.5pt; line-height: 1.35; } .fn::footnote-marker { content: counter(footnote) "  "; }
+.small { font-size: 7.5pt; color: var(--grey); columns: 2; column-gap: 8mm; }
+</style></head>
+<body>
+<div class="cover"><div class="firm">Halden Instruments</div>
+<h1>Third quarter<br>2026</h1>
+<p class="lead">Orders above sales for the fifth quarter running. The laboratory business carries the growth, and the new plant opens on time.</p>
+<dl><div><dt>Sales</dt><dd id="c-sales"></dd></div><div><dt>Operating margin</dt><dd id="c-margin"></dd></div><div><dt>Order book</dt><dd>&euro;312.6m</dd></div></dl></div>
+
+<section><h2 id="glance">The quarter at a glance</h2>
+<p class="intro">Sales rose in all three segments. Costs grew more slowly than sales, and we raise the forecast for the year.</p>
+<div class="tiles" id="tiles"></div>
+<div class="charts">
+<figure><figcaption>Sales <span>by quarter, millions of euros</span></figcaption><svg id="bars" viewBox="0 0 240 130" font-size="7"></svg></figure>
+<figure><figcaption>Sales by segment <span>this quarter</span></figcaption><svg id="donut" viewBox="0 0 240 130" font-size="7.5"></svg></figure>
+</div>
+<h3>In this report</h3><div class="toc" id="toc"></div>
+</section>
+
+<section><h2 id="letter">To our shareholders</h2>
+<div class="letter">
+<p>Three years ago we decided to build fewer instruments, and better ones. That meant leaving two markets in which we had sold for decades. Not everybody agreed, and for a while the figures did not agree either.</p>
+<p>This quarter they do. Orders came to 158 million euros, more than in any quarter before. Laboratories that bought their first spectrometer from us in 2024 are now buying their third, and most of them add a service contract without being asked.</p>
+<p>The plant in Aldermoor is ready. The first line moved in August, over one long weekend, and lost two days of production where we had planned for ten.<span class="fn">Moving the second line is planned for February 2027. Its cost is part of the forecast.</span> I want to thank the 140 people who gave up that weekend.</p>
+<blockquote>&ldquo;We used to sell a machine and hope to hear nothing. Now we hope that they call.&rdquo;</blockquote>
+<p>Not all of it is good news. Sensors remain scarce, and we pay about a tenth more for them than a year ago. We have a second supplier from January, which will help with delivery sooner than with price.</p>
+<p>The process segment grew by less than we hoped. Two large projects moved to the next year. Neither was lost, but a delay is a delay, and we do not count orders before they are signed.</p>
+<p>We raise the forecast for the year to sales between 595 and 605 million euros, with a margin of at least 16%. The board intends to propose a dividend that follows the profit, as in the past eleven years.</p>
+<p class="sign"><b>Ines Aldergate</b><br>Chief executive</p>
+</div>
+<figure style="margin-top:7mm"><figcaption>From last year's operating profit to this year's <span>third quarter, millions of euros</span></figcaption><svg id="bridge" viewBox="0 0 500 135" font-size="7.5"></svg></figure>
+</section>
+
+<section class="statement"><h2 id="income">Income statement</h2><table id="t-income"></table></section>
+<section class="statement"><h2 id="balance">Balance sheet</h2><table id="t-balance"></table></section>
+<section class="wide"><h2 id="quarters">Segments over eight quarters</h2><table id="t-wide"></table></section>
+
+<section class="notes"><h2 id="notes">Notes</h2>
+<h3 id="n-basis">Basis of preparation</h3>
+<p>The figures are for the three months to 30 September 2026. They follow the same policies as the last annual report, and they have not been audited. Amounts are in millions of euros, and totals are calculated before rounding.</p>
+<h3 id="n-sales">Sales</h3>
+<p>Sales of instruments count when the customer has accepted them. Service contracts are spread evenly over their term. Service made up 29% of sales, against 27% a year ago. <a class="on" href="#quarters">Segments over eight quarters</a> has the details.</p>
+<h3 id="n-staff">Research and development</h3>
+<p>We spent 13.9 million euros on development, of which 3.1 million were capitalised.<span class="fn">Development costs are capitalised once a product has passed its design review and has a buyer.</span> On average 1,912 people worked for the group.</p>
+<h3 id="n-assets">Property, plant and equipment</h3>
+<p>The increase is the plant in Aldermoor, with 46.0 million euros to date. No further large payments are due for it. It is written off over 33 years, and its machines over 10.</p>
+<h3 id="n-debt">Borrowings</h3>
+<p>The loan for the plant runs until 2033 at a fixed rate. The group has kept all conditions of its loans. A credit line of 60 million euros has not been used.</p>
+<h3 id="n-events">After the end of the quarter</h3>
+<p>On 14 October the group agreed to buy the remaining 40% of its distributor in Norrland for 8.2 million euros. The purchase needs the approval of the competition authority.</p>
+<h3>Dates</h3>
+<table><tr><td>Report for the year 2026</td><td class="n">25 February 2027</td></tr><tr><td>General meeting</td><td class="n">22 April 2027</td></tr><tr><td>Report for the first quarter</td><td class="n">6 May 2027</td></tr></table>
+<h3>About the future</h3>
+<div class="small"><p>This report contains expectations. They rest on what the board knew on 28 October 2026, and things may turn out differently: prices, exchange rates, the supply of parts and decisions of customers are outside our control. We correct a forecast when we have a better one, and not before.</p><p>Halden Instruments is an invented company. It has no shares, and this report is no advice to buy them.</p></div>
+</section>
+<script>
+const $ = id => document.getElementById(id), f = (v, d = 1) => (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
+const quarters = ['Q4 24', 'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26', 'Q2 26', 'Q3 26'];
+const seg = { Laboratory: [48.2, 49.0, 52.1, 53.4, 58.0, 59.1, 63.7, 67.9], Process: [38.8, 36.1, 38.0, 39.5, 41.2, 39.0, 40.3, 41.6], Service: [31.0, 32.2, 33.5, 35.1, 38.4, 39.6, 42.2, 44.8] };
+const profit = { Laboratory: [7.4, 7.3, 8.2, 8.6, 9.9, 10.1, 11.4, 12.6], Process: [4.1, 3.3, 3.8, 4.2, 4.4, 3.7, 4.0, 4.3], Service: [6.2, 6.5, 6.9, 7.3, 8.1, 8.4, 9.1, 9.9] };
+const add = o => quarters.map((_, i) => Object.values(o).reduce((s, v) => s + v[i], 0)), sales = add(seg), now = 7, ago = 3;
+// Income statement: this quarter, the same quarter a year ago. Costs are what is left between the lines.
+const inc = [['Sales', sales[now], sales[ago], 'n-sales'], ['Cost of sales', -77.4, -65.2]];
+const gross = inc.map(r => [r[1], r[2]]).reduce((a, b) => [a[0] + b[0], a[1] + b[1]]);
+const costs = [['Selling', -28.1, -23.9], ['Research and development', -13.9, -11.9, 'n-staff'], ['Administration', -9.4, -8.1]];
+const segProfit = add(profit), other = [segProfit[now], segProfit[ago]].map((v, i) => v - gross[i] - costs.reduce((s, r) => s + r[1 + i], 0));
+const op = [segProfit[now], segProfit[ago]], fin = [-1.6, -1.1], tax = op.map((v, i) => -(v + fin[i]) * 0.24), net = op.map((v, i) => v + fin[i] + tax[i]);
+const row = ([name, a, b, note], cls = '') => `<tr class="${cls}"><td>${name}</td><td>${note ? `<a class="ref" href="#${note}"></a>` : ''}</td><td class="n now">${f(a)}</td><td class="n">${f(b)}</td><td class="n">${f((a / b - 1) * 100)}%</td></tr>`;
+const head = (a, b) => `<thead><tr><th>Millions of euros</th><th>Note</th><th class="n">${a}</th><th class="n">${b}</th><th class="n">Change</th></tr></thead>`;
+$('t-income').innerHTML = head('Q3 2026', 'Q3 2025') + inc.map(r => row(r)).join('') + row(['Gross profit', ...gross], 'sum') + costs.map(r => row(r)).join('') + row(['Other income', ...other])
+  + row(['Operating profit', ...op], 'sum') + row(['Interest', ...fin, 'n-debt']) + row(['Tax', ...tax]) + row(['Profit for the period', ...net], 'sum')
+  + `<tr class="head"><td colspan="5">Per share, in euros</td></tr>` + `<tr><td>Earnings</td><td></td><td class="n now">${f(net[0] / 24, 2)}</td><td class="n">${f(net[1] / 24, 2)}</td><td class="n">${f((net[0] / net[1] - 1) * 100)}%</td></tr>`;
+const assets = [['Property, plant and equipment', 168.4, 131.0, 'n-assets'], ['Goodwill and development', 92.7, 90.1, 'n-staff'], ['Stock', 88.3, 84.9], ['Owed by customers', 104.6, 97.2], ['Cash', 57.9, 61.5]];
+const debts = [['Borrowings', 96.0, 71.5, 'n-debt'], ['Pensions', 21.8, 22.6], ['Owed to suppliers', 63.9, 60.7], ['Paid in advance by customers', 48.2, 41.0]];
+const total = l => [1, 2].map(i => l.reduce((s, r) => s + r[i], 0)), A = total(assets), D = total(debts);
+$('t-balance').innerHTML = head('30 Sep 2026', '31 Dec 2025') + '<tr class="head"><td colspan="5">What the group owns</td></tr>' + assets.map(r => row(r)).join('') + row(['Total', ...A], 'sum')
+  + '<tr class="head"><td colspan="5">What the group owes</td></tr>' + debts.map(r => row(r)).join('') + row(['Total', ...D], 'sum') + '<tr class="head"><td colspan="5">What belongs to the shareholders</td></tr>' + row(['Equity', A[0] - D[0], A[1] - D[1]], 'sum');
+const line = (name, v, cls = '', d = 1) => `<tr class="${cls}"><td>${name}</td>${v.map((x, i) => `<td class="n ${i === now ? 'now' : ''}">${f(x, d)}</td>`).join('')}</tr>`;
+$('t-wide').innerHTML = `<thead><tr><th>Millions of euros</th>${quarters.map(q => `<th class="n">${q}</th>`).join('')}</tr></thead>`
+  + '<tr class="head"><td colspan="9">Sales</td></tr>' + Object.entries(seg).map(([k, v]) => line(k, v)).join('') + line('Group', sales, 'sum')
+  + '<tr class="head"><td colspan="9">Operating profit</td></tr>' + Object.entries(profit).map(([k, v]) => line(k, v)).join('') + line('Group', segProfit, 'sum')
+  + '<tr class="head"><td colspan="9">Margin, per cent</td></tr>' + Object.keys(seg).map(k => line(k, seg[k].map((v, i) => profit[k][i] / v * 100))).join('') + line('Group', sales.map((v, i) => segProfit[i] / v * 100), 'sum');
+const up = (a, b) => `<i class="${a < b ? 'down' : ''}">${a < b ? '\u25bc' : '\u25b2'} ${f(Math.abs(a / b - 1) * 100)}%</i>`;
+$('c-sales').textContent = `\u20ac${f(sales[now])}m`; $('c-margin').textContent = `${f(op[0] / sales[now] * 100)}%`;
+$('tiles').innerHTML = [['Sales', sales[now], sales[ago]], ['Operating profit', ...op], ['Profit for the period', ...net], ['Orders', 158.0, 139.7], ['Order book', 312.6, 268.4], ['Free cash flow', 11.2, 14.9]]
+  .map(([k, a, b]) => `<div class="tile"><span>${k}</span><b>${f(a)}</b>${up(a, b)} <span>on Q3 2025</span></div>`).join('');
+$('bars').innerHTML = sales.map((v, i) => `<rect x="${i * 30 + 3}" y="${112 - v * 0.62}" width="22" height="${v * 0.62}" fill="${i === now ? '#0f7c80' : '#a9c9ca'}"/><text x="${i * 30 + 14}" y="${108 - v * 0.62}" text-anchor="middle" fill="#15233b">${f(v, 0)}</text><text x="${i * 30 + 14}" y="122" text-anchor="middle" fill="#66738a">${quarters[i]}</text>`).join('');
+let turn = 0; const col = ['#0f7c80', '#15233b', '#e09f3e'];
+$('donut').innerHTML = Object.entries(seg).map(([k, v], i) => { const s = v[now] / sales[now], c = 2 * Math.PI * 42, r = `<circle cx="62" cy="62" r="42" fill="none" stroke="${col[i]}" stroke-width="22" stroke-dasharray="${s * c - 1} ${c}" transform="rotate(${turn * 360 - 90} 62 62)"/><rect x="138" y="${34 + i * 22}" width="8" height="8" fill="${col[i]}"/><text x="151" y="${41 + i * 22}" fill="#15233b">${k}</text><text x="232" y="${41 + i * 22}" text-anchor="end" font-weight="bold" fill="#15233b">${f(s * 100, 0)}%</text>`; turn += s; return r; }).join('');
+const steps = [['Q3 2025', op[1], 1], ...Object.keys(profit).map(k => [k, profit[k][now] - profit[k][ago]]), ['Q3 2026', op[0], 1]]; let at = 0;
+$('bridge').innerHTML = steps.map(([k, v, whole], i) => { const y0 = whole ? 0 : at, y1 = y0 + v; at = y1; const y = z => 115 - z * 3.7, x = 20 + i * 98; return `<rect x="${x}" y="${y(y1)}" width="62" height="${(y1 - y0) * 3.7}" fill="${whole ? '#15233b' : '#e09f3e'}"/><path d="M${x + 62} ${y(y1)}h${i < 4 ? 36 : 0}" stroke="#66738a" stroke-width=".5" stroke-dasharray="2"/><text x="${x + 31}" y="${y(y1) - 4}" text-anchor="middle" font-weight="bold" fill="#15233b">${whole ? '' : '+'}${f(v)}</text><text x="${x + 31}" y="127" text-anchor="middle" fill="#66738a">${k}</text>`; }).join('');
+$('toc').innerHTML = [...document.querySelectorAll('h2[id]')].slice(1).map(h => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Internal audit: from order to payment</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --navy: #1d2f4f; --blue: #3d6fb4; --pale: #eef3fa; --grey: #5f6b7d; --line: #ccd5e2; --high: #b3261e; --medium: #d98e04; --low: #4b7f52; }
+@page {
+  size: A4; margin: 30mm 20mm 25mm 25mm; font: 7.5pt Sans; color: #5f6b7d;
+  @top-left { content: "Internal audit IA-2026-14"; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.5pt solid #1d2f4f; margin-bottom: 7mm; }
+  @top-center { content: ""; border-bottom: 0.5pt solid #1d2f4f; margin-bottom: 7mm; }
+  @top-right { content: string(part); vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.5pt solid #1d2f4f; margin-bottom: 7mm; }
+  @bottom-left { content: "For internal use only"; } @bottom-right { content: "Page " counter(page) " of " counter(pages); }
+  @footnote { border-top: 0.4pt solid #5f6b7d; padding-top: 1.5mm; margin-top: 4mm; }
+}
+/* The head names the findings that are on the page: from the first to the last. */
+@page findings { @top-right { content: "Findings " string(finding, first) " to " string(finding, last); } }
+@page tests { size: A4 landscape; margin: 28mm 20mm 20mm; @bottom-center { content: "Sample " string(sample, first) " to " string(sample, last); } }
+@page title { margin: 25mm; @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font: 9.5pt/1.5 Sans; color: #1f2733; } body { margin: 0; counter-reset: chapter finding; }
+h1 { font-size: 30pt; line-height: 1.1; color: var(--navy); margin: 45mm 0 5mm; bookmark-level: none; }
+h2 { counter-increment: chapter; string-set: part content(); font-size: 18pt; line-height: 1.2; color: var(--navy); margin: 0 0 5mm; } h2::before { content: counter(chapter) "  "; color: var(--blue); }
+h3 { font-size: 11pt; color: var(--blue); margin: 6mm 0 2mm; break-after: avoid; } p { margin: 0 0 3mm; orphans: 3; widows: 3; } a { color: inherit; text-decoration: none; }
+section { break-before: page; } .title { page: title; break-before: auto; } .title .what { font-size: 13pt; color: var(--grey); margin-bottom: 40mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; } th, td { text-align: left; vertical-align: top; padding: 1.7mm 2mm; border-bottom: 0.4pt solid var(--line); } thead th { background: var(--navy); color: #fff; } tr { break-inside: avoid; }
+.title th, .finding th { width: 34mm; color: var(--grey); font-weight: normal; } .n { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; min-width: 14mm; text-align: center; color: #fff; font: bold 7.5pt/1.7 Sans; border-radius: 1mm; padding: 0 1.5mm; } .High { background: var(--high); } .Medium { background: var(--medium); } .Low { background: var(--low); }
+.opinion { display: grid; grid-template-columns: 52mm 1fr; margin: 0 0 6mm; background: var(--pale); break-inside: avoid; } .opinion > div { padding: 5mm; } .opinion > div:first-child { background: var(--medium); color: #fff; } .opinion b { display: block; font-size: 16pt; line-height: 1.2; } .opinion p:last-child { margin: 0; }
+.toc a { display: block; padding: 0.9mm 0; } .toc a::before { content: target-counter(attr(href), chapter) "  "; color: var(--blue); font-weight: bold; } .toc a::after { content: leader(dotted) " " target-counter(attr(href), page); }
+.summary .id::before { content: target-counter(attr(href), finding); font-weight: bold; } .summary .at::after { content: target-counter(attr(href), page); }
+.findings { page: findings; }
+.finding { margin-bottom: 8mm; break-inside: avoid; } .finding:nth-child(2n+3) { break-before: page; } .finding h3 { counter-increment: finding; string-set: finding counter(finding); font-size: 12.5pt; color: var(--navy); border-top: 1.2pt solid var(--navy); padding-top: 3mm; margin: 0 0 3mm; display: flex; gap: 4mm; align-items: baseline; bookmark-label: "Finding " counter(finding) ": " attr(data-name); }
+.finding h3::before { content: counter(finding); color: var(--blue); } .finding h3 .pill { margin-left: auto; }
+.finding .answer { background: var(--pale); break-before: avoid; } .finding .answer :is(td, th) { border: 0; }
+.tests { page: tests; } .tests table { font-size: 7.5pt; } .tests th, .tests td { padding: 1.1mm 2mm; } .tests tr { string-set: sample attr(data-no); } .tests thead tr { string-set: none; } .bad { color: var(--high); font-weight: bold; }
+.fn { float: footnote; font-size: 7.5pt; line-height: 1.35; } .fn::footnote-marker { content: counter(footnote) "  "; }
+.see::after { content: "finding " target-counter(attr(href), finding) " on page " target-counter(attr(href), page); } .see { color: var(--blue); }
+.levels td:first-child { width: 22mm; }
+</style></head>
+<body>
+<div class="title"><h1>From order<br>to payment</h1><p class="what">Internal audit of purchasing<br>Report IA-2026-14</p>
+<table><tr><th>Audited</th><td>Purchasing and accounts payable, all sites</td></tr><tr><th>Period</th><td>1 July 2025 to 30 June 2026</td></tr><tr><th>Auditors</th><td>Judith Vance (lead), Emil Sarkis</td></tr><tr><th>For</th><td>Management board, audit committee</td></tr><tr><th>Version</th><td>1.0, final, 9 October 2026</td></tr><tr><th>Before</th><td>0.9, draft for comments, 18 September 2026</td></tr></table></div>
+
+<section><h2 id="summary">Summary</h2>
+<div class="opinion"><div>Overall opinion<b>Needs improvement</b></div><div><p>Orders are approved by the right people, and almost all invoices are paid on time. Changes to the bank details of suppliers are not checked well enough. This is where money could be lost, and it should be corrected first.</p></div></div>
+<p>We tested <span id="tested"></span> orders with a value of <span id="worth"></span> euros, talked to eleven people, and followed three orders from the first request to the payment. In <span id="wrong"></span> of the orders at least one step was missing or came too late.</p>
+<p>We found no sign of fraud. But we did find that it would not have been noticed quickly: a new account number can be entered and paid on the same day, by one person. The details are in <a class="see" href="#f-bank"></a>.</p>
+<h3>The findings</h3><table class="summary" id="list"></table>
+<h3>Contents</h3><div class="toc" id="toc"></div></section>
+
+<section><h2 id="scope">What we looked at</h2>
+<h3>Questions</h3><p>Is each purchase needed, and approved before it is ordered? Do we pay only for what has arrived, once, and to the right account? Can the figures in the ledger be trusted?</p>
+<h3>Method</h3><p>The sample was drawn at random from 4,318 orders, with a larger share of those above 25,000 euros.<span class="fn">Orders below 100 euros and purchases with a company card were left out. Cards were the subject of report IA-2025-09.</span> For each one we compared the request, the order, the delivery note, the invoice and the payment. The results are in the appendix, line by line.</p>
+<h3>What we did not look at</h3><p>Tenders above 200,000 euros are audited each year by an outside firm. The new purchasing system comes in spring 2027; we comment on it where a finding will solve itself, and nowhere else.</p>
+<h3>Levels</h3><table class="levels"><tr><td><span class="pill High">High</span></td><td>Could cause a large loss or break the law. To be corrected within 30 days.</td></tr><tr><td><span class="pill Medium">Medium</span></td><td>Weakens an important check. To be corrected within three months.</td></tr><tr><td><span class="pill Low">Low</span></td><td>Costs time or causes confusion. To be corrected when it fits.</td></tr></table>
+<h3>Thanks</h3><p>Everybody we asked gave us their time, and several people told us about problems that we would not have found. That says more about a department than most of our tests do.</p></section>
+
+<section class="findings"><h2 id="findings">Findings</h2><div id="all"></div></section>
+
+<section><h2 id="next">What happens next</h2><p>Management has accepted all findings. We ask for the state of each action at the end of every month, and we test the ones marked high ourselves before they are closed. The audit committee gets a list of everything that is late.</p>
+<table id="plan"></table></section>
+<section class="tests"><h2 id="tests">Appendix: tested orders</h2><table id="orders"></table></section>
+<script>
+const $ = id => document.getElementById(id), eur = v => v.toLocaleString('en-US');
+const findings = [
+ ['bank', 'High', 'New bank details are not confirmed with the supplier', 'Of 38 changes to account numbers in the period, 29 were made after an e-mail alone. In 11 cases the person who changed the account also released the next payment.', 'Changes are confirmed by a call to a number that we already have. Change and release are done by two people.', 'The rule is from 2019 and does not say who makes the call. The system does not stop one person from doing both.', 'A forged e-mail is enough to send a payment to a stranger. The largest single payment to a changed account was 86,400 euros.', 'Block the first payment to a new account until a second person has recorded the call.', 'Agreed. The block is active since 1 October. We are calling all 38 suppliers.', 'Head of accounts', '31 October 2026'],
+ ['late', 'Medium', 'Some orders are written after the invoice has come', 'In the sample, LATE orders have a later date than their invoice. Most are for repairs and for temporary staff.', 'Every purchase above 500 euros needs an order before the work begins.', 'Sites call the firm directly when something breaks, and do the paperwork later.', 'The approval has no effect, since the money is already spent. The budget looks better than it is until the invoice comes.', 'Agree on yearly contracts with fixed limits for repairs. Report late orders by site each month.', 'Agreed for repairs. For temporary staff we will use the new system from spring.', 'Head of purchasing', '15 January 2027'],
+ ['receipt', 'Medium', 'Deliveries are paid without proof that they arrived', 'For NOTE orders in the sample we found no delivery note and no signature. Two suppliers were asked by us, and both could show that they had delivered.', 'An invoice is paid when order, delivery and invoice agree.', 'Small sites have no goods desk. The invoice is released from memory.', 'We could pay for goods that never came, or that went back.', 'Let the person who ordered confirm the delivery with a photo of the note.', 'Agreed. The photo can be sent from the telephone from November on.', 'Head of purchasing', '30 November 2026'],
+ ['double', 'Medium', 'Suppliers exist twice in the system', 'We found 64 suppliers with two or more records, 17 of them with different payment terms. One invoice of 3,120 euros was paid twice, and the supplier sent the money back.', 'Each supplier has one record.', 'Search in the system finds exact names only. A missing dot makes a new supplier.', 'Payments can be made twice, and discounts for large volumes are missed.', 'Merge the records before the move to the new system. Search by tax number, not by name.', 'Agreed. We begin with the 17 that have different terms.', 'Head of accounts', '18 December 2026'],
+ ['rights', 'Low', 'Former staff still have access', 'Nine accounts belong to people who left or changed their department. None was used after that day.', 'Access ends on the last day of work.', 'The staff office tells the computer department, but not when somebody changes the department.', 'Low, as the network cannot be reached from outside without a second key.', 'Send all changes, not only departures. Compare the lists twice a year.', 'Agreed. The nine accounts are closed.', 'Head of computing', 'Done'],
+ ['limits', 'Low', 'The list of approval limits is out of date', 'The list on the intranet is from March 2024. Four of the 31 people on it have other positions now, and the limit for site managers is 10,000 euros there and 15,000 in the system.', 'The list and the system agree.', 'Nobody is named as its owner.', 'People follow the wrong limit, in good faith.', 'Name an owner. Show the list from the system and do not keep a copy.', 'Agreed.', 'Head of purchasing', '30 November 2026']];
+// 70 orders, always the same ones.
+let seed = 14; const rnd = n => { seed = seed + 0x6d2b79f5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) % n; };
+const firms = ['Alder & Finch', 'Brightwater Pumps', 'Cobalt Office', 'Delmar Transport', 'Eastgate Staffing', 'Foxley Electrics', 'Grange Print', 'Hollis Cleaning', 'Ivory Laboratories', 'Juniper Catering'], sites = ['Main site', 'North', 'Harbour', 'Depot'];
+const orders = Array.from({ length: 70 }, (_, i) => ({ no: String(i + 1).padStart(2, '0'), id: 'PO-' + (51200 + i * 58 + rnd(40)), firm: firms[rnd(10)], site: sites[rnd(4)], sum: 300 + rnd(400) * (i % 6 ? 23 : 171), ok: rnd(60) > 0, late: rnd(8) === 0, note: rnd(7) === 0, days: 12 + rnd(24) }));
+const late = orders.filter(o => o.late).length, note = orders.filter(o => o.note).length, wrong = orders.filter(o => o.late || o.note || !o.ok).length;
+$('tested').textContent = orders.length; $('worth').textContent = eur(orders.reduce((s, o) => s + o.sum, 0)); $('wrong').textContent = wrong;
+const yes = (b, t = 'yes') => b ? t : '<span class="bad">no</span>';
+$('orders').innerHTML = '<thead><tr><th>No.</th><th>Order</th><th>Supplier</th><th>Site</th><th class="n">Euros</th><th>Approved</th><th>Order before invoice</th><th>Delivery proved</th><th class="n">Paid after, days</th></tr></thead>' + orders.map(o => `<tr data-no="${o.no}"><td>${o.no}</td><td>${o.id}</td><td>${o.firm}</td><td>${o.site}</td><td class="n">${eur(o.sum)}</td><td>${yes(o.ok)}</td><td>${yes(!o.late)}</td><td>${yes(!o.note)}</td><td class="n ${o.days > 30 ? 'bad' : ''}">${o.days}</td></tr>`).join('');
+$('all').innerHTML = findings.map(([id, level, name, found, rule, cause, risk, advice, answer, who, due]) => `<div class="finding"><h3 id="f-${id}" data-name="${name}"><span>${name}</span><span class="pill ${level}">${level}</span></h3><table><tr><th>What we found</th><td>${found.replace('LATE', late).replace('NOTE', note)}</td></tr><tr><th>What should be</th><td>${rule}</td></tr><tr><th>Why it happens</th><td>${cause}</td></tr><tr><th>What it can cause</th><td>${risk}</td></tr><tr><th>What we advise</th><td><b>${advice}</b></td></tr><tr class="answer"><th>Management's answer</th><td>${answer}<br><b>${who}</b>, ${due}</td></tr></table></div>`).join('');
+$('list').innerHTML = '<thead><tr><th>No.</th><th>Finding</th><th>Level</th><th class="n">Page</th></tr></thead>' + findings.map(([id, level, name]) => `<tr><td><a class="id" href="#f-${id}"></a></td><td>${name}</td><td><span class="pill ${level}">${level}</span></td><td class="n"><a class="at" href="#f-${id}"></a></td></tr>`).join('');
+$('plan').className = 'summary'; $('plan').innerHTML = '<thead><tr><th>No.</th><th>Action</th><th>Who</th><th>Due</th></tr></thead>' + findings.map(f => `<tr><td><a class="id" href="#f-${f[0]}"></a></td><td>${f[7]}</td><td>${f[9]}</td><td style="white-space:nowrap">${f[10]}</td></tr>`).join('');
+$('toc').innerHTML = [...document.querySelectorAll('h2[id]')].map(h => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+</script>
+</body></html>

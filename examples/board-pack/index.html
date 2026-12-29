@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Larkfield Housing Trust: papers for the board, 12 November 2026</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root { --plum: #4a2545; --rose: #a8466b; --pale: #f6eff4; --grey: #6d6470; --line: #d9cfd8; --red: #c0392b; --amber: #e0a030; --green: #3f8f5b; }
+/* Two numbers at the foot: the page of the pack, and the page of the paper. */
+@page {
+  size: A4; margin: 30mm 20mm 24mm; font: 7.5pt Sans; color: #6d6470;
+  @top-left { content: element(mark); width: 70%; }
+  @top-right { content: "Confidential"; color: #c0392b; font-weight: bold; letter-spacing: 0.6pt; }
+  @bottom-left { content: "Board meeting, 12 November 2026"; }
+  @bottom-right { content: "Pack page " counter(page); }
+  @footnote { border-top: 0.4pt solid #6d6470; padding-top: 1.5mm; margin-top: 3mm; }
+}
+/* The sheets of each paper start at 1. Two names take turns, so that each paper is a group of pages with a first one. */
+@page odd { counter-increment: page sheet; @bottom-center { content: string(paper) ", sheet " counter(sheet); } }
+@page even { counter-increment: page sheet; @bottom-center { content: string(paper) ", sheet " counter(sheet); } }
+@page risks { size: A4 landscape; margin: 26mm 18mm 20mm; counter-increment: page sheet; @bottom-center { content: string(paper) ", sheet " counter(sheet); } }
+@page odd:first { counter-set: sheet 1; } @page even:first { counter-set: sheet 1; } @page risks:first { counter-set: sheet 1; }
+@page front { @top-left { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font: 10pt/1.5 Sans; color: #2a222b; } body { margin: 0; counter-reset: paper sheet; }
+.mark { position: running(mark); font: 7.5pt Sans; color: var(--grey); } .mark b { color: var(--plum); font-size: 9pt; }
+.copy { position: fixed; top: 105mm; left: 0; right: 0; text-align: center; transform: rotate(-52deg); font: bold 64pt Sans; color: #4a2545; opacity: 0.05; }
+.front { page: front; }
+.front h1 { font-size: 30pt; line-height: 1.1; color: var(--plum); margin: 38mm 0 4mm; bookmark-level: none; } .front .when { font-size: 13pt; color: var(--rose); margin: 0 0 12mm; }
+.front dl, .facts { display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 6mm; margin: 0; } dt { color: var(--grey); } dd { margin: 0; }
+h2 { font-size: 20pt; line-height: 1.2; color: var(--plum); margin: 0 0 5mm; }
+h3 { font-size: 11.5pt; color: var(--rose); margin: 6mm 0 2mm; break-after: avoid; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; } a { color: inherit; text-decoration: none; }
+.agenda { break-before: page; }
+.paper { page: odd; break-before: page; } .paper.even { page: even; }
+.paper > h2 { counter-increment: paper; string-set: paper "Paper " counter(paper); bookmark-label: "Paper " counter(paper) ": " content(); }
+.paper > h2::before { content: "Paper " counter(paper); display: block; font: bold 9pt Sans; color: var(--rose); margin-bottom: 1.5mm; }
+.facts { font-size: 9pt; background: var(--pale); padding: 4mm 5mm; margin-bottom: 6mm; border-left: 2.5pt solid var(--plum); }
+.ask { border: 1pt solid var(--plum); padding: 4mm 5mm; margin: 5mm 0; break-inside: avoid; } .ask b { color: var(--plum); } .ask ol { margin: 1.5mm 0 0; padding-left: 5mm; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 3mm 0 5mm; } th { text-align: left; color: #fff; background: var(--plum); } th, td { padding: 1.8mm 2.2mm; vertical-align: top; } td { border-bottom: 0.4pt solid var(--line); } tr { break-inside: avoid; }
+.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .total td { font-weight: bold; background: var(--pale); }
+.agenda .page::after { content: target-counter(attr(href), page); font-weight: bold; } .agenda .no::before { content: "Paper " target-counter(attr(href), paper); }
+.dot { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; vertical-align: -0.3mm; margin-right: 1.5mm; } .red { background: var(--red); } .amber { background: var(--amber); } .green { background: var(--green); }
+/* The paragraphs of the minutes have numbers, so that people can refer to them. */
+.minutes { counter-reset: item; } .minutes h3 { counter-increment: item; counter-reset: para; } .minutes h3::before { content: counter(item) "  "; }
+.minutes p { counter-increment: para; padding-left: 12mm; text-indent: -12mm; } .minutes p::before { content: counter(item) "." counter(para); display: inline-block; width: 12mm; text-indent: 0; color: var(--grey); }
+.minutes .done { color: var(--rose); font-weight: bold; }
+.paper.risks { page: risks; } .map { float: right; width: 92mm; margin: 0 0 4mm 8mm; } .risks table { font-size: 8.5pt; }
+.fn { float: footnote; font-size: 7.5pt; line-height: 1.35; } .fn::footnote-marker { content: counter(footnote) "  "; }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; margin-top: 16mm; break-inside: avoid; font-size: 8.5pt; color: var(--grey); } .sign div { border-top: 0.5pt solid #2a222b; padding-top: 1.5mm; }
+</style></head>
+<body>
+<div class="mark"><b>Larkfield Housing Trust</b></div>
+<div class="copy">COPY 07</div>
+<section class="front">
+<h1>Papers for<br>the board</h1><p class="when">Thursday 12 November 2026, 14:00 to 17:00</p>
+<dl><dt>Place</dt><dd>Room 2, Larkfield Hall. A link for those who join from elsewhere is in the invitation.</dd>
+<dt>Chair</dt><dd>Miriam Oduya</dd><dt>Members</dt><dd>Tomas Reiner, Priya Lindqvist, Owen Castellan, Hana Brook, Felix Amado</dd>
+<dt>In attendance</dt><dd>Ruth Senning, chief executive; Karl Imhof, finance; Lena Farrow, homes and repairs</dd>
+<dt>Copy</dt><dd>07, for Priya Lindqvist. Please bring it back: papers are shredded after the meeting.</dd></dl>
+</section>
+<section class="agenda"><h2>Agenda</h2><table id="agenda"></table>
+<h3>How to read the papers</h3><p>Each paper starts with what the board is asked to do. A paper for information needs no discussion unless a member asks for it before the meeting. Page numbers on this list are those of the pack, at the foot of each page on the right. In the middle is the sheet of the paper itself.</p></section>
+
+<section class="paper minutes" data-time="14:00" data-who="Chair" data-for="Approval"><h2 id="p-minutes">Minutes of 10 September</h2>
+<h3>Opening</h3>
+<p>The chair opened the meeting at 14:02. All members were present. Owen Castellan declared an interest in item 4, as his sister rents a home in Mill Lane, and took no part in it.</p>
+<h3>Rents</h3>
+<p>The board discussed the rents for 2027. The rule allows an increase of 3.9%. Members asked what it would mean for the 212 households that pay more than a third of their income.</p>
+<p>Karl Imhof explained that the hardship fund can cover them if it grows from 90,000 to 140,000. Hana Brook asked for the figures by estate.</p>
+<p class="done">Agreed: an increase of 3.1%, and a hardship fund of 140,000.</p>
+<h3>Repairs</h3>
+<p>Lena Farrow reported that 91% of urgent repairs were done within a day. The target is 95%. Two of the nine positions for electricians had been empty since May.</p>
+<p>The board asked for a plan, and for the numbers without the storm in July, which distorts them.</p>
+<p class="done">Agreed: a plan for the November meeting. See the paper on repairs.</p>
+<h3>Mill Lane</h3>
+<p>The tender for the roofs brought four offers. The lowest was 8% under the estimate, from a firm that has not worked for the trust before. The references were good.</p>
+<p class="done">Agreed: to accept the lowest offer, with a guarantee of ten years.</p>
+<h3>Other business</h3>
+<p>None. The chair closed the meeting at 16:35.</p>
+<div class="sign"><div>Chair</div><div>Date</div></div></section>
+
+<section class="paper even" data-time="14:10" data-who="Karl Imhof" data-for="Information"><h2 id="p-money">Finances to the end of October</h2>
+<dl class="facts"><dt>From</dt><dd>Karl Imhof, finance</dd><dt>In one sentence</dt><dd>We are 186,000 ahead of the budget, mostly because work at Mill Lane began late.</dd></dl>
+<table id="money"></table>
+<h3>What is behind the figures</h3>
+<p>Rent is a little above the plan, since homes stand empty for shorter: 19 days between tenants, against 26 last year.<span class="fn">Counted from the day the keys come back to the day the next contract starts. Homes under renovation are left out.</span> Every day less is worth about 11,000 a year.</p>
+<p>Repairs cost more than planned. The storm of 8 July alone cost 74,000, of which the insurance pays 50,000. That payment is expected in December, and it is not in the table.</p>
+<p>The large difference is planned maintenance. The roofs at Mill Lane started seven weeks late, and the bills come later too. Without this effect we would be 52,000 over the budget and not 186,000 under it.</p>
+<h3>Until the end of the year</h3>
+<p>We expect to end close to the budget. The reserve stays above four months of costs, which is the limit that the board has set. The loan for Orchard Close is fixed until 2034, so higher interest does not touch it.</p></section>
+
+<section class="paper" data-time="14:40" data-who="Lena Farrow" data-for="Decision"><h2 id="p-repairs">A plan for faster repairs</h2>
+<dl class="facts"><dt>From</dt><dd>Lena Farrow, homes and repairs</dd><dt>Cost</dt><dd>118,000 a year, from April 2027</dd><dt>Before</dt><dd>The board asked for this plan on 10 September, see page <a class="pg" href="#p-minutes"></a></dd></dl>
+<div class="ask"><b>The board is asked to</b><ol><li>create three permanent positions, two electricians and one planner;</li><li>end the contract with the evening call centre in March;</li><li>keep the target of 95% within a day, and look at it again in a year.</li></ol></div>
+<h3>Where the time goes</h3>
+<p>We followed 400 urgent repairs from the call to the signature. The work itself takes 70 minutes on average. Waiting takes nine hours: the message waits for the morning, the wrong trade is sent, or a part is missing from the van.</p>
+<table><thead><tr><th>Cause of delay</th><th class="n">Repairs</th><th class="n">Hours lost, average</th><th>What helps</th></tr></thead>
+<tr><td>Reported in the evening, planned in the morning</td><td class="n">131</td><td class="n">11.5</td><td>Own planner until 21:00</td></tr>
+<tr><td>Wrong trade sent first</td><td class="n">58</td><td class="n">9.0</td><td>Photos with the report</td></tr>
+<tr><td>No electrician free</td><td class="n">47</td><td class="n">22.4</td><td>Two more positions</td></tr>
+<tr><td>Part missing</td><td class="n">39</td><td class="n">16.2</td><td>The same stock in every van</td></tr>
+<tr class="total"><td>Any delay</td><td class="n">275</td><td class="n">13.5</td><td></td></tr></table>
+<h3>What we looked at and left</h3>
+<p>We could buy the work from a firm. Two gave us prices, and both were about 40% higher than our own costs. We could also lower the target to 90%, as two trusts in the region have done. Tenants would notice, and a leak does not wait because a target changed.</p>
+<h3>If the board says no</h3>
+<p>The two empty positions can be filled again in any case. We expect to reach 92 or 93% with them, and to depend on luck in winter.</p>
+<h3>Appendix: urgent repairs by estate</h3>
+<p>Reported from January to October 2026, and the share that was done within a day. The storm in July is included.</p>
+<table id="estates"></table></section>
+
+<section class="paper risks" data-time="15:20" data-who="Ruth Senning" data-for="Discussion"><h2 id="p-risks">Risks</h2>
+<svg class="map" id="map" viewBox="0 0 230 150" font-family="Sans" font-size="7"></svg>
+<p>The number of a risk is its place on the map. Two have moved since the summer: energy prices went down, and the shortage of staff went up. The board is asked whether it agrees with the order.</p>
+<table id="risks"></table></section>
+
+<section class="paper" data-time="16:10" data-who="Chair" data-for="Information"><h2 id="p-actions">Open actions</h2><table id="actions"></table>
+<h3>Dates in 2027</h3><p>14 January, 11 March, 13 May, 8 July, 9 September, 11 November. All meetings are on Thursdays at 14:00. The visit to Orchard Close is on 13 May, before the meeting.</p></section>
+<style>.pg::after { content: target-counter(attr(href), page); }</style>
+<script>
+const $ = id => document.getElementById(id), k = v => (v < 0 ? '\u2212' : '') + Math.abs(v).toLocaleString('en-US');
+$('agenda').innerHTML = '<thead><tr><th>Time</th><th>Item</th><th></th><th>Who</th><th>For</th><th class="n">Page</th></tr></thead>' + [...document.querySelectorAll('.paper')].map(p => { const h = p.querySelector('h2'); return `<tr><td>${p.dataset.time}</td><td><a href="#${h.id}">${h.textContent}</a></td><td><a class="no" href="#${h.id}"></a></td><td>${p.dataset.who}</td><td>${p.dataset.for}</td><td class="n"><a class="page" href="#${h.id}"></a></td></tr>`; }).join('') + '<tr><td>16:30</td><td>Other business, and the end at 17:00</td><td></td><td>Chair</td><td></td><td></td></tr>';
+const lines = [['Rent', 4210, 4186], ['Grants and other income', 385, 380], ['Staff', -1342, -1361], ['Urgent repairs', -688, -604], ['Planned maintenance', -912, -1150], ['Interest', -540, -540], ['Other costs', -377, -361]];
+const sum = i => lines.reduce((s, l) => s + l[i], 0);
+$('money').innerHTML = '<thead><tr><th>Thousands, January to October</th><th class="n">Actual</th><th class="n">Budget</th><th class="n">Difference</th></tr></thead>' + lines.map(([n, a, b]) => `<tr><td>${n}</td><td class="n">${k(a)}</td><td class="n">${k(b)}</td><td class="n">${k(a - b)}</td></tr>`).join('') + `<tr class="total"><td>Result</td><td class="n">${k(sum(1))}</td><td class="n">${k(sum(2))}</td><td class="n">${k(sum(1) - sum(2))}</td></tr>`;
+const names = ['Mill Lane', 'Orchard Close', 'Tower 1', 'Tower 2', 'Tower 3', 'Station Road', 'The Crescent', 'Weavers Yard', 'Canal Side', 'Park View', 'St Anne Street', 'Quarry Hill', 'Lower Green', 'Upper Green', 'Old Dairy', 'Ferry Lane', 'Chapel Row', 'Northfield', 'Southfield', 'Market Square'];
+const estates = names.map((n, i) => [n, 34 + i * 37 % 61, 38 + i * 53 % 83, 82 + i * 7 % 17]), all = i => estates.reduce((s, e) => s + e[i], 0);
+$('estates').innerHTML = '<thead><tr><th>Estate</th><th class="n">Homes</th><th class="n">Urgent repairs</th><th class="n">For each 100 homes</th><th class="n">Within a day</th></tr></thead>' + estates.map(([n, h, r, d]) => `<tr><td>${n}</td><td class="n">${h}</td><td class="n">${r}</td><td class="n">${Math.round(r / h * 100)}</td><td class="n"><span class="dot ${d >= 95 ? 'green' : d >= 88 ? 'amber' : 'red'}"></span>${d}%</td></tr>`).join('') + `<tr class="total"><td>All estates</td><td class="n">${k(all(1))}</td><td class="n">${k(all(2))}</td><td class="n">${Math.round(all(2) / all(1) * 100)}</td><td class="n">${Math.round(estates.reduce((s, e) => s + e[2] * e[3], 0) / all(2))}%</td></tr>`;
+const risks = [['Too few skilled staff', 4, 4, 'Repairs slow down, and people leave because of the load', 'Three positions, own apprentices from September', 'Lena Farrow'], ['Damp in the homes of the 1960s', 3, 5, 'Harm to health, claims, and loss of trust', 'All 340 homes inspected by March; the worst 60 first', 'Lena Farrow'], ['Attack on our computers', 3, 4, 'Rents cannot be collected, personal data in the wrong hands', 'Copies kept apart from the network, tested each quarter', 'Karl Imhof'], ['Energy prices', 2, 3, 'Tenants fall behind with the rent', 'Fixed contract until 2028; hardship fund', 'Karl Imhof'], ['Builder at Mill Lane fails', 2, 4, 'Roofs stay open in winter', 'Paid by finished section; guarantee from a bank', 'Lena Farrow'], ['New rules on rents', 3, 2, 'Less income from 2028', 'Two budgets, one with frozen rents', 'Ruth Senning'], ['Loss of the main office', 1, 3, 'A week without a counter for tenants', 'Desks at the town hall, agreed in writing', 'Ruth Senning']];
+const rate = (a, b) => a * b >= 12 ? 'red' : a * b >= 6 ? 'amber' : 'green', hue = { red: '#e9b7b0', amber: '#f5ddb0', green: '#c6e0cd' };
+let map = ''; for (let a = 1; a <= 5; a++) for (let b = 1; b <= 5; b++) map += `<rect x="${-10 + b * 40}" y="${130 - a * 25}" width="39" height="24" fill="${hue[rate(a, b)]}"/>`;
+const at = {}; risks.forEach(([n, a, b], i) => { const key = a + '/' + b, m = at[key] = (at[key] || 0) + 1; map += `<circle cx="${-10 + b * 40 + 10 + (m - 1) * 18}" cy="${142 - a * 25}" r="7" fill="#4a2545"/><text x="${-10 + b * 40 + 10 + (m - 1) * 18}" y="${144.5 - a * 25}" text-anchor="middle" fill="#fff" font-weight="bold">${i + 1}</text>`; });
+$('map').innerHTML = map + '<text x="130" y="142" text-anchor="middle" fill="#6d6470">Effect: small to severe</text><text transform="translate(20 68) rotate(-90)" text-anchor="middle" fill="#6d6470">Likely: rarely to surely</text>';
+$('risks').innerHTML = '<thead><tr><th>No.</th><th>Risk</th><th>What could happen</th><th>What we do about it</th><th>Owner</th></tr></thead>' + risks.map(([n, a, b, c, d, o], i) => `<tr><td style="white-space:nowrap"><span class="dot ${rate(a, b)}"></span>${i + 1}</td><td><b>${n}</b></td><td>${c}</td><td>${d}</td><td>${o}</td></tr>`).join('');
+$('actions').innerHTML = '<thead><tr><th>From</th><th>Action</th><th>Who</th><th>Due</th><th>State</th></tr></thead>' + [['May', 'Compare the prices of three insurers', 'Karl Imhof', '30 Sep', 'green', 'Done. Saves 9,000'], ['July', 'Letter to tenants about the storm', 'Ruth Senning', '31 Jul', 'green', 'Done'], ['July', 'Check the trees at Orchard Close', 'Lena Farrow', '31 Oct', 'amber', 'Report is late, due 20 Nov'], ['Sep', 'Hardship fund: figures by estate', 'Karl Imhof', '12 Nov', 'green', 'Sent on 2 Nov'], ['Sep', 'Plan for urgent repairs', 'Lena Farrow', '12 Nov', 'green', 'In this pack'], ['Sep', 'Fire doors in Tower 3', 'Lena Farrow', '1 Nov', 'red', '14 of 48 missing; supplier late']].map(([m, t, w, d, c, s]) => `<tr><td>${m}</td><td>${t}</td><td>${w}</td><td style="white-space:nowrap">${d}</td><td><span class="dot ${c}"></span>${s}</td></tr>`).join('');
+</script>
+</body></html>

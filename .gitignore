@@ -1,3 +1,4 @@
 out/
 *.pdf
+!examples/pdf/*.pdf
 __pycache__/
