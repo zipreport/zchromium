@@ -1,0 +1,11 @@
+{"note": "Limits of margin boxes that have no width or height. The page area is 170 x 257 mm, from 20 mm.", "assert": [
+ {"type": "found_word", "feature": "max-width without a width: the text wraps", "find": "ML-A", "regex": "^ENDA$", "mm": [20, 8, 50, 20]},
+ {"type": "found_word", "feature": "max-width without a width: the other box gets the rest", "find": "ML-A", "regex": "^OTHER$", "mm": [49, 5, 75, 15]},
+ {"type": "found_word", "feature": "min-width without a width", "find": "ML-B", "regex": "^NEXTB$", "mm": [119, 5, 140, 15]},
+ {"type": "found_word", "feature": "max-width of the centre box", "find": "ML-C", "regex": "^ENDC$", "mm": [90, 8, 120, 20]},
+ {"type": "found_word", "feature": "max-height without a height", "find": "ML-D", "regex": "^LT$", "mm": [0, 30, 20, 41]},
+ {"type": "found_word", "feature": "max-height without a height: the other box gets the rest", "find": "ML-D", "regex": "^LB$", "mm": [0, 39, 20, 50]},
+ {"type": "found_word", "feature": "min-height without a height", "find": "ML-E", "regex": "^MT$", "mm": [0, 158, 20, 171]},
+ {"type": "found_word", "feature": "min-height without a height: the other box gets the rest", "find": "ML-E", "regex": "^MB$", "mm": [0, 169, 20, 181]},
+ {"type": "found_word", "feature": "boxes without limits share the edge as before", "find": "ML-F", "regex": "^SAME$", "mm": [100, 5, 125, 15]}
+]}

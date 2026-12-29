@@ -151,7 +151,7 @@ Each step ends with its tests passing.
 
    *Done, 28 December 2026.* 279 of 289 feature checks pass; no web-platform-test or Blink test is lost.
    `tests/pages` has 15 documents: blank pages in up to 119 pages, page groups, captions, bleed and marks. Margin box
-   widths were right in Chromium already. `:nth(An+B of name)` is left out: paged.js reads only `An+B`.
+   widths were right in Chromium already. `:nth(An+B of name)` was left out then, and came with #2.
 7. **Stand-in for `paged.js`.** The script API that `FEATURES.md` lists, so existing templates print unchanged.
 
    *Done, 28 December 2026.* 280 of 289 feature checks pass; no web-platform-test or Blink test is lost. Of the 114

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>bookmarks</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+@page { size: A4; margin: 20mm; font: 9pt Body; }
+html { font: 11pt Body; } body { margin: 0; } p { margin: 0 0 2mm; }
+.p { break-before: page; }
+body { counter-reset: chapter; }
+.title { bookmark-level: 1; counter-increment: chapter; bookmark-label: "Chapter " counter(chapter) ": " content(); }
+h3 { bookmark-level: none; }
+.short { bookmark-label: attr(data-short); }
+span.key { bookmark-level: 3; }
+.pages { bookmark-label: "On " counter(page) " of " counter(pages); }
+</style></head>
+<body><h1>Plain heading</h1><p>BM-1</p><div class="title p">First title</div><p>BM-2 with <span class="key">a key</span> in it</p>
+<h2 class="short" data-short="Short">A very long heading of a section</h2><h3>Hidden heading</h3>
+<div class="title p"><p>Second title</p></div><h2 class="pages">Pages</h2><p>BM-3</p></body></html>

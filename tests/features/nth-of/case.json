@@ -1,0 +1,22 @@
+{"note": "Two chapters of three pages, on pages 2 to 4 and 5 to 7.", "assert": [
+ {"type": "found_text", "feature": ":nth(2 of name): second page of the first group", "find": "NG-3\\b", "regex": "SECOND"},
+ {"type": "found_text", "feature": ":nth(2 of name): second page of the next group", "find": "NG-6\\b", "regex": "SECOND"},
+ {"type": "found_text", "feature": ":nth(2 of name): not the first page of a group", "find": "NG-5\\b", "regex": "SECOND", "not": true},
+ {"type": "found_text", "feature": ":nth(2 of name): not page 2 of the document", "find": "NG-2\\b", "regex": "SECOND", "not": true},
+ {"type": "found_text", "feature": ":nth(odd of name)", "find": "NG-4\\b", "regex": "ODDPAGE"},
+ {"type": "found_text", "feature": ":nth(odd of name): counts from the start of the group", "find": "NG-6\\b", "regex": "ODDPAGE", "not": true},
+ {"type": "found_text", "feature": ":nth(2 of name):left", "find": "NG-6\\b", "regex": "LEFTTWO"},
+ {"type": "found_text", "feature": ":nth(2 of name):left: not on a right page", "find": "NG-3\\b", "regex": "LEFTTWO", "not": true},
+ {"type": "found_text", "feature": ":nth(3) counts the pages of the document", "find": "NG-3\\b", "regex": "DOCTHREE"},
+ {"type": "found_text", "feature": ":nth(3) is not page 3 of a group", "find": "NG-7\\b", "regex": "DOCTHREE", "not": true},
+ {"type": "found_text", "feature": ":nth(An+B of name): no page with another name", "find": "NG-8\\b", "regex": "ODDPAGE|SECOND", "not": true},
+ {"type": "found_text", "feature": ":nth(2 of name) of an unused name", "find": "NG-2\\b", "regex": "NEVER", "not": true},
+ {"type": "found_text", "feature": ":nth(even of name)", "find": "NG-3\\b", "regex": "EVENPG"},
+ {"type": "found_text", "feature": ":nth(even of name): not the first page", "find": "NG-5\\b", "regex": "EVENPG", "not": true},
+ {"type": "found_text", "feature": ":nth(2n+1 of name)", "find": "NG-7\\b", "regex": "STEPPG"},
+ {"type": "found_text", "feature": ":nth(2n+1 of name): not the second page", "find": "NG-6\\b", "regex": "STEPPG", "not": true},
+ {"type": "found_text", "feature": ":nth(1 of name):right", "find": "NG-5\\b", "regex": "ONERIGHT"},
+ {"type": "found_text", "feature": ":nth(1 of name):right: not on a left page", "find": "NG-2\\b", "regex": "ONERIGHT", "not": true},
+ {"type": "found_text", "feature": ":nth(An+B of name): a blank page counts", "find": "NG-11\\b", "regex": "THIRD"},
+ {"type": "text_on_page", "feature": ":nth(An+B of name): a blank page has no name", "page": 10, "regex": "^\\s*$"}
+]}

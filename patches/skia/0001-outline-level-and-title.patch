@@ -1,0 +1,79 @@
+diff --git a/include/docs/SkPDFDocument.h b/include/docs/SkPDFDocument.h
+index 0a18f78..30b90a4 100644
+--- a/include/docs/SkPDFDocument.h
++++ b/include/docs/SkPDFDocument.h
+@@ -71,6 +71,14 @@ struct StructureElementNode {
+     AttributeList fAttributes;
+     SkString fAlt;
+     SkString fLang;
++
++    /** The level of this node in an outline made of headers, from 1. With 0 it is the level
++        of the header, if this is one. With a negative value the node is not in the outline.
++    */
++    int fOutlineLevel = 0;
++    /** The title in the outline, if it is not the text of the node.
++    */
++    SkString fOutlineTitle;
+ };
+ 
+ struct DateTime {
+diff --git a/src/pdf/SkPDFTag.cpp b/src/pdf/SkPDFTag.cpp
+index 0186e82..ad11b8c 100644
+--- a/src/pdf/SkPDFTag.cpp
++++ b/src/pdf/SkPDFTag.cpp
+@@ -76,6 +76,8 @@ struct SkPDFStructElem {
+     bool fUsed = false;
+     bool fUsedInIDTree = false;
+     SkString fStructType;
++    int fOutlineLevel = 0;
++    SkString fOutlineTitle;
+     SkString fTitle;
+     SkString fAlt;
+     SkString fLang;
+@@ -267,6 +269,15 @@ SkPDFStructTree::SkPDFStructTree(SkPDF::StructureElementNode* node,
+ 
+ SkPDFStructTree::~SkPDFStructTree() = default;
+ 
++// The level in an outline made of headers, or 0 if the node is not in it.
++static int outline_level(int level, const SkString& type) {
++    if (level) {
++        return std::max(level, 0);
++    }
++    const bool isHeader = type.size() == 2 && type[0] == 'H' && '1' <= type[1] && type[1] <= '6';
++    return isHeader ? type[1] - '0' : 0;
++}
++
+ void SkPDFStructTree::move(SkPDF::StructureElementNode& node,
+                            SkPDFStructElem* structElem,
+                            bool wantTitle) {
+@@ -293,9 +304,10 @@ void SkPDFStructTree::move(SkPDF::StructureElementNode& node,
+     fStructElemForElemId.set(structElem->fElemId, structElem);
+ 
+     // Accumulate title text, need to be in sync with create_outline_from_headers
+-    const SkString& type = node.fTypeString;
+     wantTitle |= fOutline == SkPDF::Metadata::Outline::StructureElementHeaders &&
+-                 type.size() == 2 && type[0] == 'H' && '1' <= type[1] && type[1] <= '6';
++                 outline_level(node.fOutlineLevel, node.fTypeString);
++    structElem->fOutlineLevel = node.fOutlineLevel;
++    structElem->fOutlineTitle = std::move(node.fOutlineTitle);
+     structElem->fWantTitle = wantTitle;
+ 
+     static SkString nonStruct("NonStruct");
+@@ -818,13 +830,14 @@ Entry::Content create_header_content(SkPDFStructElem* const structElem) {
+ }
+ 
+ void make(SkPDFDocument* const doc, SkPDFStructElem* const structElem, STArray<7, Entry*>& stack) {
+-    const SkString& type = structElem->fStructType;
+-    if (type.size() == 2 && type[0] == 'H' && '1' <= type[1] && type[1] <= '6') {
+-        int level = type[1] - '0';
++    if (const int level = outline_level(structElem->fOutlineLevel, structElem->fStructType)) {
+         while (level <= stack.back()->fHeaderLevel) {
+             stack.pop_back();
+         }
+         Entry::Content content = create_header_content(structElem);
++        if (!structElem->fOutlineTitle.isEmpty()) {
++            content.fText = structElem->fOutlineTitle;
++        }
+         if (!content.fText.isEmpty()) {
+             Entry e{std::move(content), level, structElem->fRef};
+             stack.push_back(&stack.back()->fChildren.emplace_back(std::move(e)));

@@ -216,7 +216,7 @@ func printOne(b *rod.Browser, url, dst string, pp paper) error {
 	if err != nil {
 		return err
 	}
-	r, err := p.PDF(&proto.PagePrintToPDF{PreferCSSPageSize: true, PrintBackground: true, PaperWidth: &pp.w, PaperHeight: &pp.h,
+	r, err := p.PDF(&proto.PagePrintToPDF{PreferCSSPageSize: true, PrintBackground: true, GenerateDocumentOutline: true, PaperWidth: &pp.w, PaperHeight: &pp.h,
 		MarginTop: &pp.margin, MarginBottom: &pp.margin, MarginLeft: &pp.margin, MarginRight: &pp.margin})
 	if err != nil {
 		return err

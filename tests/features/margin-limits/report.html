@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>margin-limits</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+@page { size: A4; margin: 20mm; font: 9pt Body; }
+html { font: 11pt Body; } body { margin: 0; } p { margin: 0 0 2mm; }
+.p { break-before: page; } .b { page: b; } .c { page: c; } .d { page: d; } .e { page: e; } .f { page: f; }
+@page { @top-left { content: "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii ENDA"; max-width: 30mm; } @top-right { content: "OTHER"; text-align: left; } }
+@page b { @top-left { content: "S"; max-width: none; min-width: 100mm; } @top-right { content: "NEXTB"; text-align: left; } }
+@page c { @top-left { content: "SIDE"; max-width: none; } @top-right { content: none; } @top-center { content: "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii ENDC"; max-width: 30mm; } }
+@page d { @top-left { content: none; } @top-right { content: none; }
+  @left-top { content: "LT"; max-height: 20mm; vertical-align: bottom; } @left-bottom { content: "LB"; vertical-align: top; } }
+@page e { @top-left { content: none; } @top-right { content: none; }
+  @left-top { content: "MT"; min-height: 150mm; vertical-align: bottom; } @left-bottom { content: "MB"; vertical-align: top; } }
+@page f { @top-left { content: "FREE"; max-width: none; } @top-right { content: "SAME"; text-align: left; } }
+</style></head>
+<body><p>ML-A</p><p class="p b">ML-B</p><p class="p c">ML-C</p><p class="p d">ML-D</p><p class="p e">ML-E</p><p class="p f">ML-F</p></body></html>

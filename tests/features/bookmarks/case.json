@@ -1,0 +1,5 @@
+{"note": "Bookmarks as \"level text page\".", "assert": [
+ {"type": "outline", "feature": "bookmark-level and bookmark-label", "entries": ["1 Plain heading 1", "1 Chapter 1: First title 2", "2 a key 2", "2 Short 2", "1 Chapter 2: Second title 3", "2 On 3 of 3 3"]},
+ {"type": "tags", "feature": "a bookmark does not change the tag of a heading", "regex": "H3[^\\n]*\\n\\s*(NonStruct[^\\n]*\\n\\s*)?\"Hidden heading\""},
+ {"type": "tags", "feature": "an element with a bookmark does not become a heading", "regex": "H1[^\\n]*\\n\\s*(NonStruct[^\\n]*\\n\\s*)?\"First title\"", "not": true}
+]}

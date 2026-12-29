@@ -11,7 +11,7 @@ What prints in Chromium, in Chromium with the [paged.js](https://pagedjs.org) sc
 
 | | Chromium | + paged.js | zchromium |
 |---|---|---|---|
-| Our feature checks, of 290 | 181 | 246 | 289 |
+| Our feature checks, of 329 | 198 | 263 | 328 |
 | web-platform-tests, print, of 413 | 370 | not run | 379 |
 
 **yes**: it prints right. **no**: it does not. **partly**: see the note. **?**: not tested.
@@ -52,7 +52,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | `:first`, `:left`, `:right` | yes | yes | yes | |
 | `:first:right` | no | no | yes | |
 | `:nth(An+B)` | no | yes | yes | |
-| `:nth(An+B of name)` | no | no | no | |
+| `:nth(An+B of name)` | no | no | yes | paged.js: a style sheet with it prints on one page (20 of the failed checks). A blank page counts, but has no name |
 | `:blank` | no | yes | yes | |
 | `page: name` starts a new page | yes | yes | yes | |
 | `@page name:left`, `name:right` | yes | yes | yes | |
@@ -64,7 +64,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 |---|---|---|---|---|
 | All 16 boxes, text, `counter(page)`, `counter(pages)` | yes | yes | yes | |
 | Font, colour, `text-align`, `vertical-align`, `width` | yes | yes | yes | |
-| `max-width` | partly | yes | partly | Chromium and zchromium: only with a `width` |
+| `max-width` | partly | yes | yes | Chromium: only with a `width` |
 | Horizontal text in the left and right boxes | yes | yes | yes | |
 | `var()`, also with a fallback | yes | yes | yes | |
 | Inherit font and colour from `@page` | yes | yes | yes | |
@@ -168,7 +168,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Clickable links | yes | yes | yes | |
 | Tagged PDF, `alt` text | yes | yes | yes | |
 | Bookmarks from the headings | yes | ? | yes | with the print option `generateDocumentOutline` |
-| `bookmark-level`, `bookmark-label` | no | no | no | |
+| `bookmark-level`, `bookmark-label` | no | no | yes | with the same print option |
 | `device-cmyk()` | no | no | no | |
 | Hyphenation (`hyphens: auto`) | yes | yes | yes | |
 | Vertical writing: page counter and margin boxes | yes | no | yes | |
@@ -185,7 +185,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 ## How this was measured
 
 - Each check prints a document and reads the PDF: text and its place, page sizes, and colours.
-- `tests/features` has the 290 checks. `tests/compatibility/pagedjs.py` adds the script of paged.js to them, and moves
+- `tests/features` has the 329 checks. `tests/compatibility/pagedjs.py` adds the script of paged.js to them, and moves
   paged media properties from `style` attributes to a style sheet, because paged.js reads only style sheets.
 - `tests/compatibility/probe.py` has a small document for each feature that those checks leave open.
 - Where a check failed with paged.js, the text of the page was read before the row said **no**.

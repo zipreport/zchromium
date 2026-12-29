@@ -44,12 +44,32 @@ type document struct {
 	sizes [][2]float64 // page boxes in mm, from pdfinfo
 	words [][]word     // from pdftotext -bbox
 	image func(page int) (image.Image, error)
+	// The bookmarks as "level text page", and the tags as pdfinfo prints them.
+	outline []string
+	tags    string
 }
 
 const (
 	sizeToleranceMM = 2
 	headerLines     = 6 // a running header is among the first lines of a page
 )
+
+// parseOutline reads the <outline> elements of pdftohtml -xml.
+func parseOutline(out string) []string {
+	var list []string
+	level := 0
+	for _, m := range regexp.MustCompile(`(?s)<(/?)outline>|<item page="(\d+)">(.*?)</item>`).FindAllStringSubmatch(out, -1) {
+		switch {
+		case m[2] != "":
+			list = append(list, fmt.Sprintf("%d %s %s", level, html.UnescapeString(m[3]), m[2]))
+		case m[1] == "":
+			level++
+		default:
+			level--
+		}
+	}
+	return list
+}
 
 func parsePdftotext(out string) []string {
 	pages := strings.Split(out, "\f")
@@ -179,6 +199,10 @@ func check(a assertion, d document) (ok bool, detail string) {
 			return false, fmt.Sprintf("missing on %d pages, first %s", len(missing), missing[0])
 		}
 		return true, ""
+	case "outline":
+		return slices.Equal(d.outline, a.Entries), fmt.Sprintf("%q", d.outline)
+	case "tags":
+		return regexp.MustCompile(a.Regex).MatchString(d.tags) != a.Not, "the tags do not say so"
 	case "page_size":
 		if a.Page < 1 || a.Page > len(d.sizes) || len(a.MM) != 2 {
 			return false, fmt.Sprintf("no page %d", a.Page)

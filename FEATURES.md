@@ -11,8 +11,8 @@ features, and from the source of paged.js. [COMPATIBILITY.md](COMPATIBILITY.md) 
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-110 features: 58 in Chromium, 52 done, 0 to do, 0 prototype. A feature that both lack, such as
-`:nth(An+B of name)`, is not required. Rows from **CSS** are in the specification and in neither of the two.
+113 features: 58 in Chromium, 55 done, 0 to do, 0 prototype. A feature that both lack is not required.
+Rows from **CSS** are in the specification and in neither of the two.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
 
@@ -60,6 +60,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 |---|---|---|
 | `:first`, `:left`, `:right` for margin boxes | both | in Chromium |
 | `:nth(An+B)` | both | done |
+| `:nth(An+B of name)`: the place in its group of pages, as for `name:first` | CSS | done |
 | `:blank` | paged.js | done |
 | `page: name` starts a new page | both | in Chromium |
 | `@page name:left`, `name:right` | both | in Chromium |
@@ -85,6 +86,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `content: "text" / "alt"` | ZWebKitGTK | in Chromium |
 | `var(--x, fallback)` in `content` | ZWebKitGTK | in Chromium |
 | `min-width`, `max-width`, `min-height`, `max-height`, in a box with a `width` or `height` | ZWebKitGTK | in Chromium |
+| The same, in a box without: the other boxes get the space that is left | paged.js | done |
 | Long text wraps inside the box | ZWebKitGTK | in Chromium |
 
 ### Running headers
@@ -196,6 +198,7 @@ text.
 | Vertical writing: margin boxes and page counter | ZWebKitGTK | in Chromium |
 | Vertical writing: footnotes | ZWebKitGTK | done |
 | List of element ids with their page numbers, for the calling program | ZWebKitGTK | done |
+| `bookmark-level`: `auto`, `none` or a number, on any element; `bookmark-label`: strings, `content()`, `attr()`, counters. Needs the print option `generateDocumentOutline` | CSS | done |
 
 ## Dynamic indexes
 

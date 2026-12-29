@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>nth-of</title>
+<style>
+@font-face { font-family: Body; src: url("fonts/LiberationSans-Regular.ttf"); }
+@page { size: A4; margin: 20mm; font: 9pt Body; }
+html { font: 11pt Body; } body { margin: 0; } p { margin: 0 0 2mm; }
+.chapter { page: chapter; } .p { break-before: page; }
+@page chapter { @top-left { content: "BASE"; } }
+@page :nth(2 of chapter) { @top-left { content: "SECOND"; } }
+@page :nth(odd of chapter) { @top-right { content: "ODDPAGE"; } }
+@page :nth(2 of chapter):left { @bottom-left { content: "LEFTTWO"; } }
+@page :nth(3) { @top-center { content: "DOCTHREE"; } }
+@page :nth(2 of other) { @bottom-right { content: "NEVER"; } }
+@page :nth(even of chapter) { @right-top { content: "EVENPG"; } }
+@page :nth(2n+1 of chapter) { @right-middle { content: "STEPPG"; } }
+@page :nth(1 of chapter):right { @bottom-center { content: "ONERIGHT"; } }
+@page gap { @top-left { content: "GAP"; } }
+@page :nth(2 of gap):blank { @top-right { content: "BLANKTWO"; } }
+@page :nth(3 of gap) { @top-right { content: "THIRD"; } }
+.gap { page: gap; } .r { break-before: right; }
+</style></head>
+<body><p>NG-1</p><div class="chapter p"><p>NG-2</p><p class="p">NG-3</p><p class="p">NG-4</p></div><div class="chapter p"><p>NG-5</p><p class="p">NG-6</p><p class="p">NG-7</p></div><p class="p">NG-8</p><div class="gap p"><p>NG-9</p><p class="r">NG-11</p></div></body></html>

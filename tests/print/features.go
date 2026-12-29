@@ -125,6 +125,15 @@ func read(pdf string) (document, error) {
 		return d, err
 	}
 	d = document{pages: parsePdftotext(string(text)), raw: parsePdftotext(string(raw)), sizes: parsePdfinfo(string(info)), words: parseBBox(string(box))}
+	xml, err := exec.Command("pdftohtml", "-xml", "-i", "-stdout", pdf).Output()
+	if err != nil {
+		return d, err
+	}
+	tags, err := exec.Command("pdfinfo", "-struct-text", pdf).Output()
+	if err != nil {
+		return d, err
+	}
+	d.outline, d.tags = parseOutline(string(xml)), string(tags)
 	d.image = func(page int) (image.Image, error) {
 		n := fmt.Sprint(page + 1) // the first page is 0 here, and 1 for pdftoppm
 		b, err := exec.Command("pdftoppm", "-r", "96", "-png", "-f", n, "-l", n, pdf).Output()
