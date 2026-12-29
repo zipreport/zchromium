@@ -16,5 +16,6 @@ rm -rf "$tmp/$name/hyphen-data"; cp -r hyphen-data "$tmp/$name/"
 [ -f "$tmp/$name/icudtl.dat" ] || { echo "icudtl.dat is not in the list of files" >&2; exit 1; }
 cp "$src/LICENSE" "$tmp/$name/LICENSE.chromium"
 "$src/third_party/llvm-build/Release+Asserts/bin/llvm-strip" "$tmp/$name/headless_shell" 2>/dev/null || true
-tar -C "$tmp" -cJf "$dest/$name.tar.xz" "$name"
-cd "$dest"; sha256sum "$name.tar.xz" | tee "$name.tar.xz.sha256"
+# The Go package reads gzip without another library.
+tar -C "$tmp" -c "$name" | gzip -9n > "$dest/$name.tar.gz"
+cd "$dest"; sha256sum "$name.tar.gz" | tee "$name.tar.gz.sha256"

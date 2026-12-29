@@ -16,6 +16,21 @@ everything it must do: all of paged.js and all of ZWebKitGTK.
 | Templates made for paged.js, with `standin/paged.polyfill.js` in the place of its script | the number of pages before printing |
 | Indexes with page numbers, by the `pagelayout` event (see `FEATURES.md`) | |
 
+## Use from Go
+
+```go
+l, err := zchromium.NewLauncher(ctx) // a *launcher.Launcher of rod; all its options still work
+browser := rod.New().ControlURL(l.MustLaunch()).MustConnect()
+pdf, err := zchromium.PDF(browser.MustPage(url), nil)
+```
+
+The first call downloads the browser into the cache folder of rod, and checks its SHA-256. `ZCHROMIUM_BIN` names a browser
+to use instead, `ZCHROMIUM_URL` another place for the archive. `PDF` waits for fonts, images and the stand-in for paged.js.
+`Supported(page)` tells whether the browser prints paged media. Where Linux does not let
+the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use `NoSandbox(true)` of rod
+for documents that you trust. Linux x86-64 only. **No archive is published yet**, so set
+one of the two.
+
 ## Build
 
 Linux x86-64, with about 60 GB of disk. `WORK` holds the checkout.
@@ -31,6 +46,9 @@ docker run --rm --network none -v WORK:/work -v $PWD:/zchromium zchromium-build 
 8 GB of memory. Turn them on before a release.
 
 ## Tests
+
+`ZCHROMIUM_BIN=PATH go test .` tests the Go package. `tests/reports` prints the example reports of zipreport-go with
+paged.js and with zchromium.
 
 `tests/footnotes/gen.py DIR` writes HTML files; print each to a PDF of the same name in `DIR`, then
 `tests/footnotes/check.py DIR` reports notes on the wrong page, lost text and lines printed twice.
