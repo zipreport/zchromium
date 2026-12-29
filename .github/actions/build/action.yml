@@ -1,0 +1,44 @@
+name: Build for a while
+description: Goes on with the build for a part of the six hours that a job may take, and hands over what is done.
+inputs:
+  first: { description: "true when there is no earlier part", default: "false" }
+outputs:
+  done: { description: "true when the browser is built and packed", value: "${{ steps.build.outputs.done }}" }
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with: { name: source.tar.zst, path: "${{ runner.temp }}/in" }
+    - if: inputs.first != 'true'
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with: { name: out.tar.zst, path: "${{ runner.temp }}/in" }
+    - name: Unpack
+      shell: bash
+      run: |
+        sudo mkdir -p /work
+        cd "$RUNNER_TEMP/in"
+        sudo tar -C /work -I zstd -xf source.tar.zst && rm source.tar.zst
+        if [ -f out.tar.zst ]; then sudo rm -rf /work/src/out/release; sudo tar -C /work -I zstd -xf out.tar.zst; rm out.tar.zst; fi
+        df -h /; free -g
+        docker build -q -t zchromium-build "$GITHUB_WORKSPACE"
+    - name: Build
+      id: build
+      shell: bash
+      run: |
+        run() { docker run --rm --init --network none -e LIMIT -v /work:/work -v "$PWD:/zchromium" zchromium-build "$@"; }
+        code=0; LIMIT=16200 run /zchromium/scripts/build.sh /work/src || code=$?
+        case $code in
+          0) mkdir -p dist; run /zchromium/scripts/package.sh /work/src /zchromium/dist; echo "done=true" >> "$GITHUB_OUTPUT" ;;
+          124) echo "done=false" >> "$GITHUB_OUTPUT" ;;
+          *) exit "$code" ;;
+        esac
+    - name: Pack what is done
+      if: steps.build.outputs.done == 'false'
+      shell: bash
+      run: sudo tar -C /work --format=posix -I 'zstd -T0 -3' -cf "$RUNNER_TEMP/out.tar.zst" src/out/release && ls -lh "$RUNNER_TEMP/out.tar.zst"
+    - if: steps.build.outputs.done == 'false'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with: { path: "${{ runner.temp }}/out.tar.zst", archive: false, overwrite: true, retention-days: 2, if-no-files-found: error }
+    - if: steps.build.outputs.done == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with: { name: package, path: dist, retention-days: 30, if-no-files-found: error }

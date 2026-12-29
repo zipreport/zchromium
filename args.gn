@@ -10,7 +10,7 @@ ffmpeg_branding = "Chromium"
 use_remoteexec = false
 use_siso = false
 treat_warnings_as_errors = false
-# Off to build in 8 GB of memory. They cost speed and hardening: see README.
-use_thin_lto = false
-is_cfi = false
-chrome_pgo_phase = 0
+# As in the releases of Chromium: link-time optimisation, control-flow integrity, profile-guided optimisation.
+use_thin_lto = true
+is_cfi = true
+chrome_pgo_phase = 2

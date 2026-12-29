@@ -8,6 +8,6 @@ export PATH="$work/depot_tools:$PATH"
 if [ ! -d src/.git ]; then
   git clone --depth 1 --branch "$version" https://chromium.googlesource.com/chromium/src.git src
 fi
-[ -f .gclient ] || gclient config --unmanaged --name src https://chromium.googlesource.com/chromium/src.git
+[ -f .gclient ] || gclient config --unmanaged --name src --custom-var=checkout_pgo_profiles=True https://chromium.googlesource.com/chromium/src.git
 gclient sync --no-history --shallow --nohooks
 gclient runhooks

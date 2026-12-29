@@ -15,6 +15,7 @@ cp headless_command_resources.pak "$tmp/$name/"
 rm -rf "$tmp/$name/hyphen-data"; cp -r hyphen-data "$tmp/$name/"
 [ -f "$tmp/$name/icudtl.dat" ] || { echo "icudtl.dat is not in the list of files" >&2; exit 1; }
 cp "$src/LICENSE" "$tmp/$name/LICENSE.chromium"
+cp LICENSES.html "$tmp/$name/"
 "$src/third_party/llvm-build/Release+Asserts/bin/llvm-strip" "$tmp/$name/headless_shell" 2>/dev/null || true
 # The Go package reads gzip without another library.
 tar -C "$tmp" -c "$name" | gzip -9n > "$dest/$name.tar.gz"

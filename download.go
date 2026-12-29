@@ -20,9 +20,12 @@ import (
 // Version is the version of Chromium that the browser is made from.
 const Version = "159.0.8154.112"
 
+// release is the tag of the build: the version, and a number that grows with each build of it.
+const release = Version + "-1"
+
 const (
 	archive = "zchromium-" + Version + "-linux-x64"
-	source  = "https://github.com/zipreport/zchromium/releases/download/v" + Version + "/" + archive + ".tar.gz"
+	source  = "https://github.com/zipreport/zchromium/releases/download/" + release + "/" + archive + ".tar.gz"
 )
 
 // checksum is the SHA-256 of the archive.
