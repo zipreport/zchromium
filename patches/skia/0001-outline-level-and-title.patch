@@ -1,5 +1,5 @@
 diff --git a/include/docs/SkPDFDocument.h b/include/docs/SkPDFDocument.h
-index 0a18f78..30b90a4 100644
+index 50602bd..ebdb866 100644
 --- a/include/docs/SkPDFDocument.h
 +++ b/include/docs/SkPDFDocument.h
 @@ -71,6 +71,14 @@ struct StructureElementNode {
@@ -18,10 +18,10 @@ index 0a18f78..30b90a4 100644
  
  struct DateTime {
 diff --git a/src/pdf/SkPDFTag.cpp b/src/pdf/SkPDFTag.cpp
-index 0186e82..ad11b8c 100644
+index 65a4f2a..d0991fc 100644
 --- a/src/pdf/SkPDFTag.cpp
 +++ b/src/pdf/SkPDFTag.cpp
-@@ -76,6 +76,8 @@ struct SkPDFStructElem {
+@@ -77,6 +77,8 @@ struct SkPDFStructElem {
      bool fUsed = false;
      bool fUsedInIDTree = false;
      SkString fStructType;
@@ -30,7 +30,7 @@ index 0186e82..ad11b8c 100644
      SkString fTitle;
      SkString fAlt;
      SkString fLang;
-@@ -267,6 +269,15 @@ SkPDFStructTree::SkPDFStructTree(SkPDF::StructureElementNode* node,
+@@ -268,6 +270,15 @@ SkPDFStructTree::SkPDFStructTree(SkPDF::StructureElementNode* node,
  
  SkPDFStructTree::~SkPDFStructTree() = default;
  
@@ -46,7 +46,7 @@ index 0186e82..ad11b8c 100644
  void SkPDFStructTree::move(SkPDF::StructureElementNode& node,
                             SkPDFStructElem* structElem,
                             bool wantTitle) {
-@@ -293,9 +304,10 @@ void SkPDFStructTree::move(SkPDF::StructureElementNode& node,
+@@ -294,9 +305,10 @@ void SkPDFStructTree::move(SkPDF::StructureElementNode& node,
      fStructElemForElemId.set(structElem->fElemId, structElem);
  
      // Accumulate title text, need to be in sync with create_outline_from_headers
@@ -59,7 +59,7 @@ index 0186e82..ad11b8c 100644
      structElem->fWantTitle = wantTitle;
  
      static SkString nonStruct("NonStruct");
-@@ -818,13 +830,14 @@ Entry::Content create_header_content(SkPDFStructElem* const structElem) {
+@@ -819,13 +831,14 @@ Entry::Content create_header_content(SkPDFStructElem* const structElem) {
  }
  
  void make(SkPDFDocument* const doc, SkPDFStructElem* const structElem, STArray<7, Entry*>& stack) {

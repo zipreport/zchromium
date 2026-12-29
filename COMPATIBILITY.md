@@ -4,15 +4,15 @@ What prints in Chromium, in Chromium with the [paged.js](https://pagedjs.org) sc
 
 | | Version |
 |---|---|
-| Chromium | Chrome for Testing 156.0.8078.47, "print to PDF" with the CSS page size |
+| Chromium | Chrome for Testing 159.0.8154.112, "print to PDF" with the CSS page size |
 | + paged.js | paged.js 0.4.3 in the same Chrome |
-| zchromium | the patch series on 156.0.8078.47 |
+| zchromium | the patch series on 159.0.8154.112 |
 | Compared on | 29 December 2026 |
 
 | | Chromium | + paged.js | zchromium |
 |---|---|---|---|
 | Our feature checks, of 329 | 198 | 263 | 328 |
-| web-platform-tests, print, of 413 | 370 | not run | 379 |
+| web-platform-tests, print, of 429 | 386 | not run | 394 |
 
 **yes**: it prints right. **no**: it does not. **partly**: see the note. **?**: not tested.
 Where all three say no, the feature is in a specification only.

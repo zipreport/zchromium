@@ -177,7 +177,13 @@ Each step ends with its tests passing.
    | Book, 324 pages | 8.8 s | 2.6 s | 2.1 s |
    | Text, 359 pages | 8.9 s | 3.1 s | 2.2 s |
    | Table, 98 pages | 3.6 s | 3.0 s | 2.1 s |
-9. **Move to 157 and build it.** This gives the real cost of a version change, before anything is released.
+9. **Move to a new version and build it.** This gives the real cost of a version change, before anything is released.
+
+   *Done, 29 December 2026*, to 159.0.8154.112, the stable version (156 was three versions old). Of 79 changed files, 73
+   merged by themselves, 6 had small conflicts. Two files needed changes for a new parameter of `BlockNode::Layout()`. One
+   fault showed only in the tests: `OutOfFlowLayoutPart::Run()` now returns early for a page without positioned boxes, and
+   no footnote was printed. No test that passed on 156 is lost: 394 of 429 web-platform-tests (Chrome 159: 386), 50 of 75
+   Blink tests (50), 328 of 329 feature checks (198). The full build took almost four hours with 4 processors.
 
 Step 8 can start after step 1. The order of 3 to 6 follows the ZipReport templates, if they show another need. Rows marked
 **in Chromium** in `FEATURES.md` get their tests in step 2.

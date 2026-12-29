@@ -18,7 +18,7 @@ import (
 )
 
 // Version is the version of Chromium that the browser is made from.
-const Version = "156.0.8078.47"
+const Version = "159.0.8154.112"
 
 const (
 	archive = "zchromium-" + Version + "-linux-x64"
@@ -26,7 +26,7 @@ const (
 )
 
 // checksum is the SHA-256 of the archive.
-var checksum = "793f0c2835ef426662c21bcc93ddf0cd107bd36c159b7095e4bb1ffc7649c39a"
+var checksum = "a40e1495142e4b4fc0ec1eaaa243a675afad3db23ece9b0033c6ff68e96d8cf0"
 
 // Path returns the browser, and downloads it when it is not there yet.
 //
