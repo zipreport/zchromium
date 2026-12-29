@@ -32,7 +32,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Named page with its own size | yes | no | yes | |
 | `page-orientation` | yes | no | yes | |
 | `var()` in `@page` margins | yes | no | yes | |
-| `rem` in `@page` margins | partly | yes | partly | Chromium and zchromium: the font of `@page`, not that of `html` |
+| `rem` in `@page` margins | partly | yes | yes | Chromium: the font of `@page`, not that of `html` |
 | `@page` in `@media print`, `@supports` | yes | yes | yes | |
 | `@page` in `@layer` | yes | partly | yes | paged.js: the order of layers is wrong |
 | `@page` `width`, `height`, `margin: auto` | yes | ? | yes | |
@@ -44,7 +44,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Root background to the end of the page area | yes | yes | yes | |
 | Root background over the margins | no | yes | yes | zchromium: the background of `html`; that of `body` with the stand-in |
 | `bleed`, `marks` | no | yes | yes | |
-| Positioned box into the bleed, at every edge | no | partly | partly | paged.js: at the bottom only images. zchromium: at the top and bottom only on pages without margins |
+| Positioned box into the bleed, at every edge | no | partly | yes | paged.js: at the bottom only images |
 | Document without text gives a page | yes | yes | yes | |
 | A wide element does not make all text smaller | no | yes | yes | zchromium: with `html { overflow-x: clip }`, which the stand-in sets |
 | `page-margin-safety` | ? | ? | ? | for paper printers |
@@ -61,6 +61,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | `page: name` starts a new page | yes | yes | yes | |
 | `@page name:left`, `name:right` | yes | yes | yes | |
 | `@page name:first`: first page of the group | no | yes | yes | |
+| A list of selectors: `@page a, b:left` | no | no | yes | paged.js: only the last name of the list |
 
 ## Margin boxes
 
@@ -106,6 +107,7 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | `counter-reset: page` in the document | no | yes | yes | |
 | `counter-increment: page` in `@page` | yes | yes | yes | |
 | `counter-increment: page` in the document | no | no | yes | |
+| `counter-set: page N` in `@page name:first` | yes | ? | yes | starts again at N. `counter-reset` there is for that page only, as in the web-platform-tests |
 | `target-counter()`, also with styles and other counters | no | yes | yes | |
 | `target-counters()` | no | no | yes | |
 | `target-text()`: `content`, `before`, `first-letter` | no | yes | yes | |
@@ -167,7 +169,8 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Feature | Chromium | + paged.js | zchromium | Note |
 |---|---|---|---|---|
 | Text stays text, fonts are embedded | yes | yes | yes | |
-| Text with a CSS `filter` stays text | no | no | no | it becomes an image |
+| Text with a CSS `filter` that changes colours or opacity stays text | no | no | yes | |
+| Text with `blur()` or `drop-shadow()` stays text | no | no | no | it becomes an image; `text-shadow` keeps the text |
 | Ligatures read back as letters | yes | yes | yes | |
 | Clickable links | yes | yes | yes | |
 | Tagged PDF, `alt` text | yes | yes | yes | |

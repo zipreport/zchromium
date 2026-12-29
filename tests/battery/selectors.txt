@@ -143,7 +143,7 @@ covers: `@page name:first`: first page of the group
 4: 4
 
 # a list of names
-known: #8
+covers: A list of selectors: `@page a, b:left`
 <style>@page a, b { @bottom-center { content: "foot"; } }</style>
 <p>1</p><p class="a">2</p><p class="b">3</p>
 --
@@ -152,7 +152,6 @@ known: #8
 3: 3 foot
 
 # a list of pseudo-classes
-known: #8
 <style>@page :first, :left { @bottom-center { content: "foot"; } }</style>
 <p>1</p><p class="n">2</p><p class="n">3</p>
 --
@@ -161,7 +160,6 @@ known: #8
 3: 3
 
 # a list of names with pseudo-classes, over two lines
-known: #8
 <style>@page a:first,
   b:left { @bottom-center { content: "foot"; } }</style>
 <div class="a"><p>1</p><p class="n">2</p></div><div class="b"><p>3</p><p class="n">4</p></div>
@@ -170,6 +168,27 @@ known: #8
 2: 2
 3: 3
 4: 4 foot
+
+# each selector of a list has its own weight
+<style>@page a, :first { @top-left { content: "list"; } } @page a { @top-left { content: "name"; } } @page :first { @top-right { content: "first"; } } @page :left, :first { @top-right { content: "list"; } } @page :first { @top-center { content: "first"; } } @page :right, :left { @top-center { content: "list"; } }</style>
+<p>1</p><p class="a">2</p>
+--
+1: list first list 1
+2: name list list 2
+
+# a list with an error in it is dropped
+<style>@page a, :nonsense { @top-left { content: "WRONG"; } } @page a, { @top-left { content: "WRONG"; } } @page , a { @top-left { content: "WRONG"; } } @page a,,b { @top-left { content: "WRONG"; } } @page { @top-right { content: "right"; } }</style>
+<p class="a">1</p>
+--
+1: right 1
+
+# a list with :nth()
+<style>@page :nth(1), :nth(2 of a) { @top-left { content: "A"; } }</style>
+<p>1</p><div class="a"><p>2</p><p class="n">3</p></div>
+--
+1: A 1
+2: 2
+3: A 3
 
 # a name is stronger than :first, and :first than :left and :right
 <style>@page a { @top-left { content: "name"; } } @page :first { @top-left { content: "first"; } @top-right { content: "first"; } } @page :right { @top-left { content: "right"; } @top-right { content: "right"; } }</style>
@@ -187,9 +206,14 @@ known: #8
 2: left name 2
 
 # a space between a name and its pseudo-class is an error
-known: #13
 <style>@page a :first { @top-left { content: "WRONG"; } }</style>
 <p class="a">1</p>
+--
+1: 1
+
+# a space between two pseudo-classes is an error
+<style>@page :first :right { @top-left { content: "WRONG"; } }</style>
+<p>1</p>
 --
 1: 1
 

@@ -6,10 +6,31 @@ covers: Text stays text, fonts are embedded
 font: LiberationSans-Bold
 
 # text with a filter stays text
-known: #7
+covers: Text with a CSS `filter` that changes colours or opacity stays text
 <p style="filter: grayscale(1)">word</p>
 --
 1: word
+
+# text with other filters of colour stays text
+<p style="filter: brightness(0.5)">one</p><p style="filter: opacity(0.5)">two</p><p style="filter: contrast(2) sepia(1)">three</p><p style="filter: invert(1) opacity(0.5)">four</p><p style="filter: hue-rotate(90deg) saturate(2)">five</p>
+--
+1: one two three four five
+
+# a filter changes the colours, and once only
+<style>div { height: 10mm; }</style>
+<div style="filter: brightness(0.5)"><div style="background: #ff0000"></div></div><div style="filter: grayscale(1)"><div style="background: #ff0000"></div></div><div style="filter: invert(1)"><div style="background: linear-gradient(#ff0000, #ff0000)"></div></div>
+<div style="filter: brightness(0.5)"><div style="filter: brightness(0.5)"><div style="background: #ff0000"></div></div></div>
+--
+color 1: 50 25 800000
+color 1: 50 35 363636
+color 1: 50 45 00ffff
+color 1: 50 55 400000
+
+# the opacity of a filter is that of the group
+<style>div { height: 10mm; }</style>
+<div style="filter: opacity(0.5); background: #ff0000"><div style="background: #0000ff"></div></div>
+--
+color 1: 50 25 8080ff
 
 # transparent, turned and shadowed text stays text
 <p style="opacity: 0.5">one</p><p style="text-shadow: 1mm 1mm red">two</p><p style="transform: translateX(10mm)">three</p><p style="mix-blend-mode: multiply">four</p>

@@ -70,25 +70,34 @@ covers: `counter-increment: page` in the document
 4: d 2 of 4
 5: e 3 of 5
 
-# counter-reset of another counter in @page lasts
-known: #9
+# counter-reset in @page is for that page only, as in the web platform tests
 <style>@page { counter-increment: page s; @bottom-center { content: counter(s); } } @page a:first { counter-reset: s; } @page b:first { counter-reset: s; }</style>
 <div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p></div>
 --
 1: a 1
-2: b 2
+2: b 1
 3: c 1
 4: d 2
 
-# counter-reset of the page counter in @page lasts
-known: #9
+# the same for the page counter; counter-set restarts it
 <style>@page { @bottom-center { content: counter(page); } } @page b:first { counter-reset: page 1; }</style>
 <div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p></div>
 --
 1: a 1
 2: b 2
 3: c 1
-4: d 2
+4: d 3
+
+# counter-set starts the page numbers again
+covers: `counter-set: page N` in `@page name:first`
+<style>@page { @bottom-center { content: counter(page); } } @page a:first, b:first { counter-set: page 1; }</style>
+<p>x</p><div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p></div>
+--
+1: x 1
+2: a 1
+3: b 2
+4: c 1
+5: d 2
 
 # the page of a link, forwards and backwards
 covers: `target-counter()`, also with styles and other counters

@@ -1,0 +1,320 @@
+diff --git a/src/core/SkCanvas.cpp b/src/core/SkCanvas.cpp
+index 35228cf..06216a0 100644
+--- a/src/core/SkCanvas.cpp
++++ b/src/core/SkCanvas.cpp
+@@ -909,6 +909,12 @@ void SkCanvas::internalSaveLayer(const SaveLayerRec& rec,
+     if (filters.size() > kMaxFiltersPerLayer) {
+         filters = filters.first(kMaxFiltersPerLayer);
+     }
++    const bool filtersDraws = paintFilter && !rec.fBackdrop && !coverageOnly &&
++                              !(rec.fSaveLayerFlags & kInitWithPrevious_SaveLayerFlag) &&
++                              this->topDevice()->canFilterDraws(*rec.fPaint);
++    if (filtersDraws) {
++        filters = {};
++    }
+     const SkColorFilter* cf = restorePaint.getColorFilter();
+     const SkBlender* blender = restorePaint.getBlender();
+ 
+@@ -1035,7 +1041,8 @@ void SkCanvas::internalSaveLayer(const SaveLayerRec& rec,
+         SkPixelGeometry geo = rec.fSaveLayerFlags & kPreserveLCDText_SaveLayerFlag
+                                       ? fProps.pixelGeometry()
+                                       : kUnknown_SkPixelGeometry;
+-        const auto createInfo = SkDevice::CreateInfo(info, geo, fAllocator.get());
++        auto createInfo = SkDevice::CreateInfo(info, geo, fAllocator.get());
++        createInfo.fFiltersDraws = filtersDraws;
+         // Use the original paint as a hint so that it includes the image filter
+         newDevice = priorDevice->createDevice(createInfo, rec.fPaint);
+     }
+diff --git a/src/core/SkDevice.h b/src/core/SkDevice.h
+index d50a632..ca48b64 100644
+--- a/src/core/SkDevice.h
++++ b/src/core/SkDevice.h
+@@ -308,6 +308,8 @@ public:
+         const SkImageInfo        fInfo;
+         const SkPixelGeometry    fPixelGeometry;
+         SkRasterHandleAllocator* fAllocator = nullptr;
++        // The filter of the layer applies to what is drawn into it. See canFilterDraws().
++        bool                     fFiltersDraws = false;
+     };
+ 
+     /**
+@@ -323,6 +325,11 @@ public:
+      */
+     virtual sk_sp<SkDevice> createDevice(const CreateInfo&, const SkPaint*) { return nullptr; }
+ 
++    // Whether a layer with the image filter of this paint can be made by createDevice() with
++    // CreateInfo::fFiltersDraws, so that the filter applies to what is drawn into the layer and
++    // not to its pixels.
++    virtual bool canFilterDraws(const SkPaint&) const { return false; }
++
+     // -- Drawing routines (called after saveLayers and imagefilter operations are applied)
+ 
+     // Ensure that non-RSXForm runs are passed to onDrawGlyphRunList.
+diff --git a/src/pdf/SkPDFDevice.cpp b/src/pdf/SkPDFDevice.cpp
+index 52517f5..3080529 100644
+--- a/src/pdf/SkPDFDevice.cpp
++++ b/src/pdf/SkPDFDevice.cpp
+@@ -66,6 +66,8 @@
+ #include "src/core/SkStrikeSpec.h"
+ #include "src/core/SkTLazy.h"
+ #include "src/core/SkUTF.h"
++#include "src/effects/colorfilters/SkColorFilterBase.h"
++#include "src/effects/colorfilters/SkComposeColorFilter.h"
+ #include "src/pdf/SkBitmapKey.h"
+ #include "src/pdf/SkClusterator.h"
+ #include "src/pdf/SkKeyedImage.h"
+@@ -88,6 +90,7 @@
+ #include <algorithm>
+ #include <cstdint>
+ #include <cstring>
++#include <iterator>
+ #include <utility>
+ #include <vector>
+ 
+@@ -300,7 +303,80 @@ static bool calculate_inverse_path(const SkRect& bounds, const SkPath& invPath,
+     return false;
+ }
+ 
++// Splits a filter in one that changes colors only and an opacity. Such a color filter gives the
++// same result on each thing drawn as on all of them together.
++static bool split_filter(const SkColorFilter* filter, sk_sp<SkColorFilter>* color, float* alpha) {
++    const SkColorFilterBase* base = as_CFB(filter);
++    if (base->type() == SkColorFilterBase::Type::kCompose) {
++        const auto* compose = static_cast<const SkComposeColorFilter*>(base);
++        return split_filter(compose->inner().get(), color, alpha) &&
++               split_filter(compose->outer().get(), color, alpha);
++    }
++    float m[20];
++    if (base->type() != SkColorFilterBase::Type::kMatrix || !filter->asAColorMatrix(m) ||
++        m[3] != 0 || m[8] != 0 || m[13] != 0 || m[15] != 0 || m[16] != 0 || m[17] != 0 ||
++        m[19] != 0 || !(m[18] >= 0 && m[18] <= 1)) {
++        return false;
++    }
++    *alpha *= m[18];
++    m[18] = 1;
++    static constexpr float kIdentity[20] = {1, 0, 0, 0, 0, 0, 1, 0, 0, 0,
++                                            0, 0, 1, 0, 0, 0, 0, 0, 1, 0};
++    if (!std::equal(std::begin(m), std::end(m), std::begin(kIdentity))) {
++        sk_sp<SkColorFilter> matrix = SkColorFilters::Matrix(m);
++        *color = *color ? matrix->makeComposed(std::move(*color)) : std::move(matrix);
++    }
++    return true;
++}
++
++static bool split_layer_filter(const SkPaint& paint, sk_sp<SkColorFilter>* color, float* alpha) {
++    SkColorFilter* ptr = nullptr;
++    if (paint.getColorFilter() || !paint.getImageFilter() ||
++        !paint.getImageFilter()->asAColorFilter(&ptr)) {
++        return false;
++    }
++    sk_sp<SkColorFilter> filter(ptr);
++    return split_filter(filter.get(), color, alpha);
++}
++
++bool SkPDFDevice::canFilterDraws(const SkPaint& paint) const {
++    sk_sp<SkColorFilter> color;
++    float alpha = 1;
++    return split_layer_filter(paint, &color, &alpha);
++}
++
++// Adds the filter of the layer to a paint. What is drawn on the way does not get it again.
++class ScopedLayerFilter {
++    SK_ONLY_STACK_ALLOCATABLE;
++
++public:
++    ScopedLayerFilter(SkPDFDevice* device, const SkPaint& paint)
++            : fDevice(device), fFilter(std::move(device->fLayerFilter)), fPaint(paint) {
++        if (fFilter) {
++            fPaint.writable()->setColorFilter(fFilter->makeComposed(paint.refColorFilter()));
++        }
++    }
++    ~ScopedLayerFilter() { fDevice->fLayerFilter = std::move(fFilter); }
++
++    const SkPaint& paint() const { return *fPaint; }
++
++private:
++    SkPDFDevice* fDevice;
++    sk_sp<SkColorFilter> fFilter;
++    SkTCopyOnFirstWrite<SkPaint> fPaint;
++};
++
+ sk_sp<SkDevice> SkPDFDevice::createDevice(const CreateInfo& cinfo, const SkPaint* layerPaint) {
++    if (cinfo.fFiltersDraws) {
++        auto device = sk_make_sp<SkPDFDevice>(cinfo.fInfo.dimensions(), fDocument);
++        SkAssertResult(split_layer_filter(*layerPaint, &device->fLayerFilter,
++                                          &device->fLayerAlpha));
++        if (fLayerFilter) {
++            device->fLayerFilter = fLayerFilter->makeComposed(std::move(device->fLayerFilter));
++        }
++        return device;
++    }
++
+     // PDF does not support image filters, so render them on CPU.
+     // Note that this rendering is done at "screen" resolution (100dpi), not
+     // printer resolution.
+@@ -313,7 +389,9 @@ sk_sp<SkDevice> SkPDFDevice::createDevice(const CreateInfo& cinfo, const SkPaint
+         return SkBitmapDevice::Create(cinfo.fInfo,
+                                       SkSurfaceProps());
+     }
+-    return sk_make_sp<SkPDFDevice>(cinfo.fInfo.dimensions(), fDocument);
++    auto device = sk_make_sp<SkPDFDevice>(cinfo.fInfo.dimensions(), fDocument);
++    device->fLayerFilter = fLayerFilter;
++    return device;
+ }
+ 
+ // A helper class to automatically finish a ContentEntry at the end of a
+@@ -500,9 +578,8 @@ void SkPDFDevice::drawPoints(SkCanvas::PointMode mode,
+     if (points.size() == 0) {
+         return;
+     }
+-    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(srcPaint));
+-
+-
++    ScopedLayerFilter filtered(this, srcPaint);
++    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(filtered.paint()));
+ 
+     if (SkCanvas::kPoints_PointMode != mode) {
+         set_style(&paint, SkPaint::kStroke_Style);
+@@ -681,7 +758,8 @@ void SkPDFDevice::internalDrawPath(const SkClipStack& clipStack,
+     if (clipStack.isEmpty(this->bounds())) {
+         return;
+     }
+-    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(srcPaint));
++    ScopedLayerFilter filtered(this, srcPaint);
++    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(filtered.paint()));
+     SkPath modifiedPath = origPath;
+ 
+     if (paint->getMaskFilter()) {
+@@ -878,6 +956,51 @@ static bool contains(const SkRect& r, SkPoint p) {
+           r.top()  <= p.y() && p.y() <= r.bottom();
+ }
+ 
++static bool has_color_glyphs(const SkFont& font) {
++    const SkTypeface* typeface = font.getTypeface();
++    for (SkFontTableTag tag : {SkSetFourByteTag('C', 'O', 'L', 'R'),
++                               SkSetFourByteTag('C', 'B', 'D', 'T'),
++                               SkSetFourByteTag('s', 'b', 'i', 'x'),
++                               SkSetFourByteTag('S', 'V', 'G', ' ')}) {
++        if (typeface && typeface->getTableSize(tag) > 0) {
++            return true;
++        }
++    }
++    return false;
++}
++
++void SkPDFDevice::drawGlyphRunAsImage(
++        const sktext::GlyphRun& glyphRun, SkPoint offset, const SkPaint& runPaint) {
++    const SkFont& font = glyphRun.font();
++    SkRect bounds = SkRect::MakeEmpty();
++    for (size_t i = 0; i < glyphRun.glyphsIDs().size(); ++i) {
++        SkRect glyph = font.getBounds(glyphRun.glyphsIDs()[i], &runPaint);
++        glyph.offset(glyphRun.positions()[i] + offset);
++        bounds.join(glyph);
++    }
++    if (bounds.isEmpty()) {
++        return;
++    }
++    bounds.outset(1, 1);
++    // Enough pixels for print, within reason.
++    constexpr float kMaxSide = 4096;
++    const float scale = std::min({4 * this->localToDevice().mapRadius(1),
++                                  kMaxSide / bounds.width(), kMaxSide / bounds.height()});
++    auto surface = SkSurfaces::Raster(SkImageInfo::MakeN32Premul(
++            SkSize::Make(bounds.width() * scale, bounds.height() * scale).toCeil()));
++    if (!surface) {
++        return;
++    }
++    SkCanvas* canvas = surface->getCanvas();
++    canvas->clear(SK_ColorTRANSPARENT);
++    canvas->scale(surface->width() / bounds.width(), surface->height() / bounds.height());
++    canvas->translate(-bounds.left(), -bounds.top());
++    canvas->drawGlyphs(glyphRun.glyphsIDs(), glyphRun.positions(), offset, font, runPaint);
++    this->internalDrawImageRect(SkKeyedImage(surface->makeImageSnapshot()), nullptr, bounds,
++                                SkSamplingOptions(SkFilterMode::kLinear), SkPaint(),
++                                this->localToDevice());
++}
++
+ void SkPDFDevice::drawGlyphRunAsPath(
+         const sktext::GlyphRun& glyphRun, SkPoint offset, const SkPaint& runPaint) {
+     const SkFont& font = glyphRun.font();
+@@ -953,6 +1076,12 @@ void SkPDFDevice::internalDrawGlyphRun(
+         return;
+     }
+ 
++    // Fonts keep the colors of their glyphs, whatever the paint.
++    if (fLayerFilter && has_color_glyphs(glyphRunFont)) {
++        this->drawGlyphRunAsImage(glyphRun, offset, runPaint);
++        return;
++    }
++
+     sk_sp<SkPDFStrike> pdfStrike = SkPDFStrike::Make(fDocument, glyphRunFont, runPaint);
+     if (!pdfStrike) {
+         return;
+@@ -989,7 +1118,8 @@ void SkPDFDevice::internalDrawGlyphRun(
+     }
+     fillPaint.setPathEffect(nullptr);
+     fillPaint.setMaskFilter(nullptr);
+-    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(fillPaint));
++    ScopedLayerFilter filtered(this, fillPaint);
++    SkTCopyOnFirstWrite<SkPaint> paint(clean_paint(filtered.paint()));
+     ScopedContentEntry content(this, *paint, glyphRunFont.getScaleX());
+     if (!content) {
+         return;
+@@ -1657,7 +1787,8 @@ void SkPDFDevice::internalDrawImageRect(SkKeyedImage imageSubset,
+ 
+     // If the image is opaque and the paint's alpha is too, replace
+     // kSrc blendmode with kSrcOver.  http://crbug.com/473572
+-    SkTCopyOnFirstWrite<SkPaint> paint(srcPaint);
++    ScopedLayerFilter filtered(this, srcPaint);
++    SkTCopyOnFirstWrite<SkPaint> paint(filtered.paint());
+     if (!paint->isSrcOver() &&
+         imageSubset.image()->isOpaque() &&
+         SkBlendFastPath::kSrcOver == CheckFastPath(*paint, false))
+@@ -1894,7 +2025,9 @@ void SkPDFDevice::drawDevice(SkDevice* device, const SkSamplingOptions& sampling
+     }
+ 
+     SkMatrix matrix = device->getRelativeTransform(*this).asM33();
+-    ScopedContentEntry content(this, &this->cs(), matrix, paint);
++    SkPaint layerPaint(paint);
++    layerPaint.setAlphaf(paint.getAlphaf() * pdfDevice->fLayerAlpha);
++    ScopedContentEntry content(this, &this->cs(), matrix, layerPaint);
+     if (!content) {
+         return;
+     }
+diff --git a/src/pdf/SkPDFDevice.h b/src/pdf/SkPDFDevice.h
+index 7dbb2c3..715471f 100644
+--- a/src/pdf/SkPDFDevice.h
++++ b/src/pdf/SkPDFDevice.h
+@@ -107,6 +107,7 @@ public:
+ 
+     sk_sp<SkSurface> makeSurface(const SkImageInfo&, const SkSurfaceProps&) override;
+     sk_sp<SkDevice> createDevice(const CreateInfo&, const SkPaint*) override;
++    bool canFilterDraws(const SkPaint&) const override;
+ 
+     // PDF specific methods.
+     void drawSprite(const SkBitmap& bitmap, int x, int y,
+@@ -129,9 +130,15 @@ private:
+     // TODO(vandebo): push most of SkPDFDevice's state into a core object in
+     // order to get the right access levels without using friend.
+     friend class ScopedContentEntry;
++    friend class ScopedLayerFilter;
+ 
+     SkMatrix fInitialTransform;
+ 
++    // For a layer with a filter that only changes colors and opacity: the color filter of all that
++    // is drawn into it, and the opacity of the layer as a whole.
++    sk_sp<SkColorFilter> fLayerFilter;
++    float fLayerAlpha = 1;
++
+     skia_private::THashSet<SkPDFIndirectReference> fGraphicStateResources;
+     skia_private::THashSet<SkPDFIndirectReference> fXObjectResources;
+     skia_private::THashSet<SkPDFIndirectReference> fShaderResources;
+@@ -217,6 +224,8 @@ private:
+ 
+     void internalDrawGlyphRun(
+             const sktext::GlyphRun& glyphRun, SkPoint offset, const SkPaint& runPaint);
++    void drawGlyphRunAsImage(
++            const sktext::GlyphRun& glyphRun, SkPoint offset, const SkPaint& runPaint);
+     void drawGlyphRunAsPath(
+             const sktext::GlyphRun& glyphRun, SkPoint offset, const SkPaint& runPaint);
+ 

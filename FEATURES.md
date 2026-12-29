@@ -11,7 +11,7 @@ Taken from a comparison of Chromium 156 and paged.js of 26 December 2026, and fr
 - **to do**: has to be written.
 - **done**: written, and a test here checks the PDF.
 
-115 features: 58 in Chromium, 57 done, 0 to do, 0 prototype. Rows from **own** are what we need
+117 features: 57 in Chromium, 60 done, 0 to do, 0 prototype. Rows from **own** are what we need
 beyond paged.js, and rows from **CSS** are in the specification and not in paged.js.
 
 A state changes to **done** only when a test in this repository prints it and checks the PDF.
@@ -25,7 +25,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `@page` margins, one set for the document | paged.js | in Chromium |
 | Sizes in the PDF are the CSS sizes | paged.js | in Chromium |
 | Margins of `:first`, `:left`, `:right` and named pages | paged.js | in Chromium |
-| `rem` in `@page` margins | paged.js | in Chromium |
+| `rem` in `@page` margins | paged.js | done |
 | `@page` in `@media print` and `@supports` | paged.js | in Chromium |
 | `@page` in `@layer` | paged.js | in Chromium |
 | `@page` `width`, `height`, `margin: auto` | check paged.js first | in Chromium |
@@ -47,7 +47,7 @@ A state changes to **done** only when a test in this repository prints it and ch
   document print smaller. What a page prints outside its own sheet does not show on another page, except the rest of
   something that cannot be split, such as an image higher than the page.
 - Past the top and the bottom, only a positioned box can go into the bleed, and only when all of it ends there:
-  `position: absolute; inset: -3mm`. Everything else goes on on the next page, as without a bleed. Else an image that
+  `position: absolute; inset: -3mm`, or the margin and the bleed together on a page with margins. Everything else goes on on the next page, as without a bleed. Else an image that
   ends just past the page would lose its last millimetres to the knife. Lines of text never go past the bottom.
 - Without a `bleed`, Chromium makes the whole document smaller when something is wider than the page.
   `html { overflow-x: clip }` turns that off: the text keeps its size and what is too wide is cut. The stand-in for
@@ -70,6 +70,7 @@ A state changes to **done** only when a test in this repository prints it and ch
 | `page: name` starts a new page | paged.js | in Chromium |
 | `@page name:left`, `name:right` | paged.js | in Chromium |
 | `@page name:first`: first page of the group | paged.js | done |
+| A list of selectors: `@page a, b:left` | CSS | done |
 | `@page` cascade: a rule only overrides what it declares | own | in Chromium |
 
 ### Margin boxes
@@ -133,6 +134,9 @@ box. It inherits from its place in the document. In paged.js it inherits from th
 leaders on a line share the space, and a float beside the line makes it shorter. Limit: a leader in a margin box prints
 its text once.
 
+`@page name:first { counter-set: page 1 }` starts the numbers again. `counter-reset` in `@page` is for that page only:
+the page after it goes on as if it were not there, as the web-platform-tests ask.
+
 ### Page breaks
 
 | Feature | From | State |
@@ -195,6 +199,7 @@ text.
 | Feature | From | State |
 |---|---|---|
 | Text stays text, fonts are embedded | paged.js | in Chromium |
+| Text with a CSS `filter` that changes colours or opacity stays text. `blur()` and `drop-shadow()` make an image | own | done |
 | `html { overflow-x: clip }`: a wide element does not make the document smaller | paged.js | done |
 | Ligatures read back as the letters of the document | paged.js | in Chromium |
 | Clickable links | paged.js | in Chromium |
@@ -204,6 +209,9 @@ text.
 | Vertical writing: footnotes | own | done |
 | List of element ids with their page numbers, for the calling program | own | done |
 | `bookmark-level`: `auto`, `none` or a number, on any element; `bookmark-label`: strings, `content()`, `attr()`, counters. Needs the print option `generateDocumentOutline` | CSS | done |
+
+Filters are applied to each colour. Where one goes past the range of a colour, as `contrast(2)` or `saturate(3)` do,
+half-transparent parts look a little different from the screen.
 
 ## Dynamic indexes
 

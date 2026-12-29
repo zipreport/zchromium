@@ -166,6 +166,28 @@ index 1facef2d38..e1e8b69c0b 100644
      case CSSValueID::kNone:
        return EFloat::kNone;
      default:
+diff --git a/third_party/blink/renderer/core/css/css_page_rule.cc b/third_party/blink/renderer/core/css/css_page_rule.cc
+index 66cf6ce7dc..2a6438eb34 100644
+--- a/third_party/blink/renderer/core/css/css_page_rule.cc
++++ b/third_party/blink/renderer/core/css/css_page_rule.cc
+@@ -49,12 +49,12 @@ CSSStyleDeclaration* CSSPageRule::style() const {
+ 
+ String CSSPageRule::selectorText() const {
+   StringBuilder text;
+-  const CSSSelector* selector = page_rule_->Selector();
+-  if (selector) {
+-    String page_specification = selector->SelectorText();
+-    if (!page_specification.empty()) {
+-      text.Append(page_specification);
++  for (const CSSSelector* selector = page_rule_->Selector(); selector;
++       selector = CSSSelectorList::Next(*selector)) {
++    if (!text.empty()) {
++      text.Append(", ");
+     }
++    text.Append(selector->SelectorText());
+   }
+   return text.ReleaseString();
+ }
 diff --git a/third_party/blink/renderer/core/css/css_properties.json5 b/third_party/blink/renderer/core/css/css_properties.json5
 index d0bbf15320..6a2ee572a7 100644
 --- a/third_party/blink/renderer/core/css/css_properties.json5
@@ -551,7 +573,7 @@ index a15e8e1d66..44d517b1b9 100644
      kTotalMarginCount
    };
 diff --git a/third_party/blink/renderer/core/css/page_rule_collector.cc b/third_party/blink/renderer/core/css/page_rule_collector.cc
-index 9d2a1719ad..93054a6eea 100644
+index 9d2a1719ad..042506154d 100644
 --- a/third_party/blink/renderer/core/css/page_rule_collector.cc
 +++ b/third_party/blink/renderer/core/css/page_rule_collector.cc
 @@ -63,15 +63,20 @@ PageRuleCollector::PageRuleCollector(const ComputedStyle* root_element_style,
@@ -577,6 +599,25 @@ index 9d2a1719ad..93054a6eea 100644
  }
  
  void PageRuleCollector::MatchPageRules(RuleSet* rules,
+@@ -92,15 +97,15 @@ void PageRuleCollector::MatchPageRules(RuleSet* rules,
+   // TODO(crbug.com/463591206): We're only sorting within each RuleSet,
+   // which seems wrong.
+   std::stable_sort(matched_page_rules.begin(), matched_page_rules.end(),
+-                   [layer_map](const CascadeLayered<StyleRulePage>& r1,
++                   [this, layer_map](const CascadeLayered<StyleRulePage>& r1,
+                                const CascadeLayered<StyleRulePage>& r2) {
+                      std::weak_ordering ordering =
+                          CascadeLayerMap::CompareLayerOrder(layer_map, r1, r2);
+                      if (ordering != 0) {
+                        return ordering < 0;
+                      }
+-                     return r1.value->Selector()->Specificity() <
+-                            r2.value->Selector()->Specificity();
++                     return MatchingSpecificity(*r1.value) <
++                            MatchingSpecificity(*r2.value);
+                    });
+ 
+   if (origin == CascadeOrigin::kAuthor) {
 @@ -135,9 +140,25 @@ void PageRuleCollector::MatchPageRules(RuleSet* rules,
    }
  }
@@ -603,7 +644,7 @@ index 9d2a1719ad..93054a6eea 100644
                                          const AtomicString& page_name) {
    for (const CSSSelector* component = selector; component;
         component = component->NextSimpleSelector()) {
-@@ -147,12 +168,17 @@ static bool CheckPageSelectorComponents(const CSSSelector* selector,
+@@ -147,26 +168,46 @@ static bool CheckPageSelectorComponents(const CSSSelector* selector,
        if (local_name != page_name) {
          return false;
        }
@@ -622,25 +663,51 @@ index 9d2a1719ad..93054a6eea 100644
        return false;
      }
    }
-@@ -165,8 +191,11 @@ void PageRuleCollector::MatchPageRulesForList(
+   return true;
+ }
+ 
++std::optional<unsigned> PageRuleCollector::MatchingSpecificity(
++    const StyleRulePage& rule) const {
++  std::optional<unsigned> specificity;
++  for (const CSSSelector* selector = rule.Selector(); selector;
++       selector = CSSSelectorList::Next(*selector)) {
++    if (CheckPageSelectorComponents(selector, is_left_page_, is_first_page_,
++                                    is_blank_page_, page_in_group_, page_index_,
++                                    page_name_)) {
++      specificity =
++          std::max(specificity.value_or(0u), selector->Specificity());
++    }
++  }
++  return specificity;
++}
++
+ void PageRuleCollector::MatchPageRulesForList(
+     HeapVector<CascadeLayered<StyleRulePage>>& matched_rules,
+     const HeapVector<CascadeLayered<StyleRulePage>>& rules) {
    for (CascadeLayered<StyleRulePage> layered_rule : rules) {
      StyleRulePage* rule = layered_rule.value;
  
 -    if (!CheckPageSelectorComponents(rule->Selector(), is_left_page_,
 -                                     is_first_page_, page_name_)) {
 +    if (only_rule_ ? rule != only_rule_
-+                   : !CheckPageSelectorComponents(rule->Selector(), is_left_page_,
-+                                     is_first_page_, is_blank_page_,
-+                                     page_in_group_,
-+                                     page_index_, page_name_)) {
++                   : !MatchingSpecificity(*rule)) {
        continue;
      }
  
 diff --git a/third_party/blink/renderer/core/css/page_rule_collector.h b/third_party/blink/renderer/core/css/page_rule_collector.h
-index 34f889e791..4ac3d9c6b7 100644
+index 34f889e791..db13b83d59 100644
 --- a/third_party/blink/renderer/core/css/page_rule_collector.h
 +++ b/third_party/blink/renderer/core/css/page_rule_collector.h
-@@ -43,7 +43,9 @@ class CORE_EXPORT PageRuleCollector {
+@@ -23,6 +23,8 @@
+ #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_CSS_PAGE_RULE_COLLECTOR_H_
+ #define THIRD_PARTY_BLINK_RENDERER_CORE_CSS_PAGE_RULE_COLLECTOR_H_
+ 
++#include <optional>
++
+ #include "third_party/blink/renderer/core/core_export.h"
+ #include "third_party/blink/renderer/core/css/cascade_layered.h"
+ #include "third_party/blink/renderer/core/css/parser/css_at_rule_id.h"
+@@ -43,7 +45,9 @@ class CORE_EXPORT PageRuleCollector {
                      CSSAtRuleID at_rule_id,
                      uint32_t page_index,
                      const AtomicString& page_name,
@@ -651,7 +718,7 @@ index 34f889e791..4ac3d9c6b7 100644
  
    // TreeScope is required for CascadeOrigin::kAuthor,
    // and ignored for other origins.
-@@ -53,6 +55,9 @@ class CORE_EXPORT PageRuleCollector {
+@@ -53,6 +57,9 @@ class CORE_EXPORT PageRuleCollector {
                        const CascadeLayerMap* layer_map);
    const MatchResult& MatchedResult() { return result_; }
  
@@ -661,7 +728,16 @@ index 34f889e791..4ac3d9c6b7 100644
   private:
    bool IsLeftPage(const ComputedStyle* root_element_style,
                    uint32_t page_index) const;
-@@ -68,9 +73,14 @@ class CORE_EXPORT PageRuleCollector {
+@@ -62,15 +69,23 @@ class CORE_EXPORT PageRuleCollector {
+   }
+   bool IsFirstPage(uint32_t page_index) const;
+ 
++  // The highest specificity of the selectors of the rule that match the page.
++  std::optional<unsigned> MatchingSpecificity(const StyleRulePage&) const;
++
+   void MatchPageRulesForList(
+       HeapVector<CascadeLayered<StyleRulePage>>& matched_rules,
+       const HeapVector<CascadeLayered<StyleRulePage>>& rules);
  
    const bool is_left_page_;
    const bool is_first_page_;
@@ -754,89 +830,129 @@ index 1f7bdd720f..2c55fec898 100644
    }
    css_parsing_utils::WarnInvalidKeywordPropertyUsage(property_id, *context,
 diff --git a/third_party/blink/renderer/core/css/parser/css_parser_impl.cc b/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
-index 41f796e9c3..33a0204c7f 100644
+index 41f796e9c3..14677b52dc 100644
 --- a/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
-@@ -561,15 +561,6 @@ CSSSelectorList* CSSParserImpl::ParsePageSelector(
-     type_selector = stream.Consume().Value().ToAtomicString();
-   }
- 
+@@ -556,44 +556,85 @@ CSSSelectorList* CSSParserImpl::ParsePageSelector(
+     const CSSParserContext& context) {
+   // We only support a small subset of the css-page spec.
+   stream.ConsumeWhitespace();
+-  AtomicString type_selector;
+-  if (stream.Peek().GetType() == kIdentToken) {
+-    type_selector = stream.Consume().Value().ToAtomicString();
+-  }
+-
 -  AtomicString pseudo;
 -  if (stream.Peek().GetType() == kColonToken) {
 -    stream.Consume();
 -    if (stream.Peek().GetType() != kIdentToken) {
 -      return nullptr;
--    }
++  HeapVector<CSSSelector> selectors;
++  while (true) {
++    const wtf_size_t start = selectors.size();
++    AtomicString type_selector;
++    if (stream.Peek().GetType() == kIdentToken) {
++      type_selector = stream.Consume().Value().ToAtomicString();
++    }
++
++    // There is no white space inside a page selector.
++    if (!type_selector.IsNull()) {
++      selectors.push_back(
++          CSSSelector(QualifiedName(g_null_atom, type_selector, g_star_atom)));
++    }
++    while (stream.Peek().GetType() == kColonToken) {
++      stream.Consume();
++      CSSSelector selector;
++      selector.SetMatch(CSSSelector::kPagePseudoClass);
++      if (stream.Peek().GetType() == kFunctionToken &&
++          EqualIgnoringAsciiCase(stream.Peek().Value(), "nth")) {
++        CSSParserTokenStream::BlockGuard guard(stream);
++        stream.ConsumeWhitespace();
++        std::pair<int, int> ab;
++        if (!CSSSelectorParser::ConsumeANPlusB(stream, ab)) {
++          return nullptr;
++        }
++        stream.ConsumeWhitespace();
++        CSSSelectorList* group = nullptr;
++        if (stream.Peek().GetType() == kIdentToken &&
++            EqualIgnoringAsciiCase(stream.Peek().Value(), "of")) {
++          stream.ConsumeIncludingWhitespace();
++          if (stream.Peek().GetType() != kIdentToken) {
++            return nullptr;
++          }
++          HeapVector<CSSSelector> name;
++          name.push_back(CSSSelector(QualifiedName(
++              g_null_atom,
++              stream.ConsumeIncludingWhitespace().Value().ToAtomicString(),
++              g_star_atom)));
++          name.back().SetLastInComplexSelector(true);
++          group = CSSSelectorList::AdoptSelectorVector(
++              base::span<CSSSelector>(name));
++        }
++        if (!stream.AtEnd()) {
++          return nullptr;
++        }
++        selector.UpdatePseudoPage(AtomicString("nth"), context.GetDocument());
++        selector.SetNth(ab.first, ab.second, group);
++      } else if (stream.Peek().GetType() == kIdentToken) {
++        selector.UpdatePseudoPage(
++            stream.Consume().Value().ToAtomicString().ToAsciiLower(),
++            context.GetDocument());
++        if (selector.GetPseudoType() == CSSSelector::kPseudoUnknown) {
++          return nullptr;
++        }
++      } else {
++        return nullptr;
++      }
++      if (selectors.size() > start) {
++        selectors.back().SetLastInComplexSelector(false);
++      }
++      selectors.push_back(selector);
+     }
 -    pseudo = stream.Consume().Value().ToAtomicString();
 -  }
 -
-   stream.ConsumeWhitespace();
+-  stream.ConsumeWhitespace();
++    stream.ConsumeWhitespace();
  
-   HeapVector<CSSSelector> selectors;
-@@ -577,18 +568,57 @@ CSSSelectorList* CSSParserImpl::ParsePageSelector(
-     selectors.push_back(
-         CSSSelector(QualifiedName(g_null_atom, type_selector, g_star_atom)));
-   }
+-  HeapVector<CSSSelector> selectors;
+-  if (!type_selector.IsNull()) {
+-    selectors.push_back(
+-        CSSSelector(QualifiedName(g_null_atom, type_selector, g_star_atom)));
+-  }
 -  if (!pseudo.IsNull()) {
-+  while (stream.Peek().GetType() == kColonToken) {
-+    stream.Consume();
-     CSSSelector selector;
-     selector.SetMatch(CSSSelector::kPagePseudoClass);
+-    CSSSelector selector;
+-    selector.SetMatch(CSSSelector::kPagePseudoClass);
 -    selector.UpdatePseudoPage(pseudo.ToAsciiLower(), context.GetDocument());
 -    if (selector.GetPseudoType() == CSSSelector::kPseudoUnknown) {
-+    if (stream.Peek().GetType() == kFunctionToken &&
-+        EqualIgnoringAsciiCase(stream.Peek().Value(), "nth")) {
-+      CSSParserTokenStream::BlockGuard guard(stream);
-+      stream.ConsumeWhitespace();
-+      std::pair<int, int> ab;
-+      if (!CSSSelectorParser::ConsumeANPlusB(stream, ab)) {
+-      return nullptr;
++    const bool has_more = stream.Peek().GetType() == kCommaToken;
++    if (selectors.size() == start) {
++      if (start || has_more) {
++        // Only a lone selector may be empty.
 +        return nullptr;
 +      }
-+      stream.ConsumeWhitespace();
-+      CSSSelectorList* group = nullptr;
-+      if (stream.Peek().GetType() == kIdentToken &&
-+          EqualIgnoringAsciiCase(stream.Peek().Value(), "of")) {
-+        stream.ConsumeIncludingWhitespace();
-+        if (stream.Peek().GetType() != kIdentToken) {
-+          return nullptr;
-+        }
-+        HeapVector<CSSSelector> name;
-+        name.push_back(CSSSelector(QualifiedName(
-+            g_null_atom,
-+            stream.ConsumeIncludingWhitespace().Value().ToAtomicString(),
-+            g_star_atom)));
-+        name.back().SetLastInComplexSelector(true);
-+        group = CSSSelectorList::AdoptSelectorVector(
-+            base::span<CSSSelector>(name));
-+      }
-+      if (!stream.AtEnd()) {
-+        return nullptr;
-+      }
-+      selector.UpdatePseudoPage(AtomicString("nth"), context.GetDocument());
-+      selector.SetNth(ab.first, ab.second, group);
-+    } else if (stream.Peek().GetType() == kIdentToken) {
-+      selector.UpdatePseudoPage(
-+          stream.Consume().Value().ToAtomicString().ToAsciiLower(),
-+          context.GetDocument());
-+      if (selector.GetPseudoType() == CSSSelector::kPseudoUnknown) {
-+        return nullptr;
-+      }
-+    } else {
-       return nullptr;
++      selectors.push_back(CSSSelector());
      }
 -    if (selectors.size() != 0) {
 -      selectors[0].SetLastInComplexSelector(false);
-+    if (!selectors.empty()) {
-+      selectors.back().SetLastInComplexSelector(false);
++    selectors[start].SetForPage();
++    selectors.back().SetLastInComplexSelector(true);
++    if (!has_more) {
++      break;
      }
-     selectors.push_back(selector);
+-    selectors.push_back(selector);
+-  }
+-  if (selectors.empty()) {
+-    selectors.push_back(CSSSelector());
++    stream.ConsumeIncludingWhitespace();
    }
-+  stream.ConsumeWhitespace();
-+
-   if (selectors.empty()) {
-     selectors.push_back(CSSSelector());
-   }
-@@ -981,6 +1011,7 @@ StyleRuleBase* CSSParserImpl::ConsumeAtRuleContents(
+-  selectors[0].SetForPage();
+-  selectors.back().SetLastInComplexSelector(true);
+   return CSSSelectorList::AdoptSelectorVector(
+       base::span<CSSSelector>(selectors));
+ }
+@@ -981,6 +1022,7 @@ StyleRuleBase* CSSParserImpl::ConsumeAtRuleContents(
      case CSSAtRuleID::kCSSAtRuleRightTop:
      case CSSAtRuleID::kCSSAtRuleRightMiddle:
      case CSSAtRuleID::kCSSAtRuleRightBottom:
@@ -1585,7 +1701,7 @@ index 9861722a26..9652f98c5f 100644
    const ComputedStyle& layout_parent_style = *state.LayoutParentStyle();
    const auto* svg_element = DynamicTo<SVGElement>(element);
 diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver.cc b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
-index b049ae608e..47033d29e0 100644
+index b049ae608e..3acb6c4e41 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_resolver.cc
 +++ b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
 @@ -94,6 +94,7 @@
@@ -1734,7 +1850,15 @@ index b049ae608e..47033d29e0 100644
  const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
                                                   const AtomicString& page_name,
                                                   float page_fitting_scale,
-@@ -2461,7 +2572,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2447,6 +2558,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+   StyleResolverState state(GetDocument(), *root_element,
+                            nullptr /* StyleRecalcContext */,
+                            StyleRequest(parent_style));
++  state.SetPageRootElementStyle(parent_style);
+   state.CreateNewStyle(InitialStyleForElement(), *parent_style);
+ 
+   auto& builder = state.StyleBuilder();
+@@ -2461,7 +2573,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
  
    PageRuleCollector collector(parent_style, CSSAtRuleID::kCSSAtRulePage,
                                page_index, page_name,
@@ -1746,7 +1870,7 @@ index b049ae608e..47033d29e0 100644
  
    collector.MatchPageRules(CSSDefaultStyleSheets::Instance().DefaultHtmlStyle(),
                             CascadeOrigin::kUserAgent, nullptr /* tree_scope */,
-@@ -2505,6 +2619,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2505,6 +2620,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    if (!ignore_author_style) {
      if (ScopedStyleResolver* scoped_resolver =
              GetDocument().GetScopedStyleResolver()) {
@@ -1754,7 +1878,7 @@ index b049ae608e..47033d29e0 100644
        scoped_resolver->MatchPageRules(collector);
      }
    }
-@@ -2514,7 +2629,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2514,7 +2630,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    state.LoadPendingResources();
  
    // Now return the style.
@@ -1766,7 +1890,7 @@ index b049ae608e..47033d29e0 100644
  }
  
  void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
-@@ -2548,7 +2666,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2548,7 +2667,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
        {PageMarginsStyle::BottomRightCorner,
         CSSAtRuleID::kCSSAtRuleBottomRightCorner},
        {PageMarginsStyle::BottomLeftCorner,
@@ -1776,7 +1900,12 @@ index b049ae608e..47033d29e0 100644
  
    // Temporarily set the viewport size to the size of the default page box
    // specified in the print parameters.
-@@ -2561,18 +2680,34 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2558,21 +2678,39 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+     StyleResolverState margin_state(GetDocument(), *root_element,
+                                     /*StyleRecalcContext=*/nullptr,
+                                     StyleRequest(&page_style));
++    margin_state.SetPageRootElementStyle(
++        ComputedStyle::NullifyEnsured(root_element->GetComputedStyle()));
      margin_state.CreateNewStyle(InitialStyleForElement(), page_style);
      margin_state.StyleBuilder().SetDisplay(EDisplay::kBlock);
      margin_state.StyleBuilder().SetIsPageMarginBox(true);
@@ -1812,7 +1941,7 @@ index b049ae608e..47033d29e0 100644
        scoped_resolver->MatchPageRules(margin_rule_collector);
      }
  
-@@ -2586,15 +2721,65 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2586,15 +2724,65 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
  
  void StyleResolver::LoadPaginationResources() {
    // Compute style for pages and page margins (LoadPendingResources()), to
@@ -1887,7 +2016,7 @@ index b049ae608e..47033d29e0 100644
  }
  
  const ComputedStyle& StyleResolver::InitialStyle() const {
-@@ -3597,6 +3782,7 @@ void StyleResolver::UpdateMediaType() {
+@@ -3597,6 +3785,7 @@ void StyleResolver::UpdateMediaType() {
  void StyleResolver::Trace(Visitor* visitor) const {
    visitor->Trace(matched_properties_cache_);
    visitor->Trace(initial_style_);
@@ -1917,6 +2046,33 @@ index e4423ca72c..f6b20c1566 100644
    SelectorFilter selector_filter_;
  
    // Micro 1-element cache.
+diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver_state.h b/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
+index b7e5d5738e..ae949338bb 100644
+--- a/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
++++ b/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
+@@ -87,7 +87,13 @@ class CORE_EXPORT StyleResolverState {
+     return element_context_.ParentElement();
+   }
+   const ComputedStyle* RootElementStyle() const {
+-    return element_context_.RootElementStyle();
++    return page_root_element_style_ ? page_root_element_style_
++                                    : element_context_.RootElementStyle();
++  }
++  // Pages and their margin boxes are styled as if they were the root element,
++  // but `rem` is the font size of the real one.
++  void SetPageRootElementStyle(const ComputedStyle* style) {
++    page_root_element_style_ = style;
+   }
+   EInsideLink ElementLinkState() const {
+     return element_context_.ElementLinkState();
+@@ -325,6 +331,7 @@ class CORE_EXPORT StyleResolverState {
+   Element* ContainerUnitContext() const;
+ 
+   ElementResolveContext element_context_;
++  const ComputedStyle* page_root_element_style_ = nullptr;
+   const StyleRecalcContext* style_recalc_context_ = nullptr;
+   Document* document_;
+ 
 diff --git a/third_party/blink/renderer/core/css/rule_set.cc b/third_party/blink/renderer/core/css/rule_set.cc
 index e0b4a65b38..cf9c476004 100644
 --- a/third_party/blink/renderer/core/css/rule_set.cc
@@ -4523,10 +4679,10 @@ index 9c560e8fbf..a61229c0d2 100644
    bool needs_total_page_count_ = false;
 diff --git a/third_party/blink/renderer/core/layout/page_references.cc b/third_party/blink/renderer/core/layout/page_references.cc
 new file mode 100644
-index 0000000000..624d6dedbe
+index 0000000000..92e7ac802c
 --- /dev/null
 +++ b/third_party/blink/renderer/core/layout/page_references.cc
-@@ -0,0 +1,687 @@
+@@ -0,0 +1,706 @@
 +// Copyright 2026 The zchromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -4540,6 +4696,7 @@ index 0000000000..624d6dedbe
 +#include "third_party/blink/renderer/core/dom/element_traversal.h"
 +#include "third_party/blink/renderer/core/dom/layout_tree_builder_traversal.h"
 +#include "third_party/blink/renderer/core/dom/pseudo_element.h"
++#include "third_party/blink/renderer/core/dom/text.h"
 +#include "third_party/blink/renderer/core/frame/local_frame_view.h"
 +#include "third_party/blink/renderer/core/frame/pagination_state.h"
 +#include "third_party/blink/renderer/core/keywords.h"
@@ -4646,6 +4803,24 @@ index 0000000000..624d6dedbe
 +    }
 +  }
 +  return std::nullopt;
++}
++
++// The text of an element, without that of the footnotes called from it.
++String TextOf(const Element& element) {
++  StringBuilder builder;
++  for (const Node* node = NodeTraversal::FirstChild(element); node;) {
++    if (const auto* child = DynamicTo<Element>(node)) {
++      const ComputedStyle* style = child->GetComputedStyle();
++      if (style && style->IsFootnote()) {
++        node = NodeTraversal::NextSkippingChildren(*node, &element);
++        continue;
++      }
++    } else if (const auto* text = DynamicTo<Text>(node)) {
++      builder.Append(text->data());
++    }
++    node = NodeTraversal::Next(*node, &element);
++  }
++  return builder.ToString().SimplifyWhiteSpace();
 +}
 +
 +const Element* TargetOf(const Document& document, const AtomicString& link) {
@@ -5008,7 +5183,7 @@ index 0000000000..624d6dedbe
 +        } else if (which == "after") {
 +          text = GeneratedText(*target, kPseudoIdAfter);
 +        } else {
-+          text = target->textContent().SimplifyWhiteSpace();
++          text = TextOf(*target);
 +          if (which == "first-letter" && !text.empty()) {
 +            text = text.substr(
 +                0, U16_IS_LEAD(text[0]) && text.length() > 1 ? 2 : 1);
@@ -5177,7 +5352,7 @@ index 0000000000..624d6dedbe
 +      } else if (which == "after") {
 +        builder.Append(GeneratedText(element, kPseudoIdAfter));
 +      } else {
-+        const String text = element.textContent().SimplifyWhiteSpace();
++        const String text = TextOf(element);
 +        if (which == "first-letter" && !text.empty()) {
 +          builder.Append(text.substr(
 +              0, U16_IS_LEAD(text[0]) && text.length() > 1 ? 2 : 1));
@@ -5744,7 +5919,7 @@ index 611884e1ef..03d3370e83 100644
    for (const LogicalFragmentLink& container : page_containers) {
      const auto& page_container = To<PhysicalBoxFragment>(*container.fragment);
 diff --git a/third_party/blink/renderer/core/layout/pagination_utils.cc b/third_party/blink/renderer/core/layout/pagination_utils.cc
-index 65b33c9f2e..430973e379 100644
+index 65b33c9f2e..6ade0e0fef 100644
 --- a/third_party/blink/renderer/core/layout/pagination_utils.cc
 +++ b/third_party/blink/renderer/core/layout/pagination_utils.cc
 @@ -121,9 +121,29 @@ LogicalSize DesiredPageContainingBlockSize(const Document& document,
@@ -5794,10 +5969,10 @@ index 65b33c9f2e..430973e379 100644
 +  const auto& border_box = To<PhysicalBoxFragment>(*link);
 +  const PhysicalBoxStrut inner = border_box.Borders() + border_box.Padding();
 +  auto Side = [scale](LayoutUnit inset, LayoutUnit side, LayoutUnit inside) {
++    // Through the margin, which has the bleed in it, to the edge of the sheet.
 +    // The margin of the page is rounded, and so is the page area.
-+    return side && !inside && inset < side + 1
-+               ? LayoutUnit((side + 1).ToFloat() / scale)
-+               : LayoutUnit();
++    return side ? LayoutUnit((inset + 1).ToFloat() / scale) + inside
++                : LayoutUnit();
 +  };
 +  return PhysicalBoxStrut(Side(insets.top, bleed.top, inner.top),
 +                          Side(insets.right, bleed.right, inner.right),

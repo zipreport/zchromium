@@ -105,11 +105,17 @@ covers: Text beside `string()` in `content`
 2: One x
 
 # a footnote is not a part of the heading's text
-known: #11
 <style>i { float: footnote; font-style: normal; } h1 { string-set: t content(); } @page { @top-left { content: string(t); } }</style>
 <h1>Title<i>note</i></h1>
 --
 1: Title Title1 1. note
+
+# nor of its first letter, of a bookmark or of the text of a link's target
+<style>i { float: footnote; font-style: normal; } h1 { string-set: t content(first-letter); bookmark-label: content(); bookmark-level: 1; } a::after { content: target-text(attr(href)); } @page { @top-left { content: string(t); } }</style>
+<h1 id="x"><i>note</i>Title</h1><p><a href="#x">to </a></p>
+--
+1~ ^T 1 ?Title to Title 1\. note$
+outline: 1 Title 1
 
 # spaces and line ends in the source become one space
 <style>h1 { string-set: t content(); } @page { @top-left { content: "[" string(t) "]"; } }</style>
