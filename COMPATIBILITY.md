@@ -32,19 +32,19 @@ feature works and its limits, see [FEATURES.md](FEATURES.md).
 | Named page with its own size | yes | no | yes | |
 | `page-orientation` | yes | no | yes | |
 | `var()` in `@page` margins | yes | no | yes | |
-| `rem` in `@page` margins | yes | yes | yes | |
+| `rem` in `@page` margins | partly | yes | partly | Chromium and zchromium: the font of `@page`, not that of `html` |
 | `@page` in `@media print`, `@supports` | yes | yes | yes | |
 | `@page` in `@layer` | yes | partly | yes | paged.js: the order of layers is wrong |
 | `@page` `width`, `height`, `margin: auto` | yes | ? | yes | |
 | `100vw`, `100vh`: the page area | yes | partly | yes | |
-| `@media (orientation)`: the page | yes | no | yes | |
+| `@media (orientation)`: the paper of the print options | yes | no | yes | as in the specification, `size` in `@page` does not change it |
 | Background colour, border, padding on `@page` | yes | yes | yes | |
 | Background image on `@page` | partly | yes | yes | Chromium: not always loaded, and in the margins it fails |
 | Gradient as the background of `@page` | no | yes | yes | paged.js: placed from the edge of the sheet, not of the margins |
 | Root background to the end of the page area | yes | yes | yes | |
 | Root background over the margins | no | yes | yes | zchromium: the background of `html`; that of `body` with the stand-in |
 | `bleed`, `marks` | no | yes | yes | |
-| Positioned box into the bleed, at every edge | no | partly | yes | paged.js: at the bottom only images |
+| Positioned box into the bleed, at every edge | no | partly | partly | paged.js: at the bottom only images. zchromium: at the top and bottom only on pages without margins |
 | Document without text gives a page | yes | yes | yes | |
 | A wide element does not make all text smaller | no | yes | yes | zchromium: with `html { overflow-x: clip }`, which the stand-in sets |
 | `page-margin-safety` | ? | ? | ? | for paper printers |

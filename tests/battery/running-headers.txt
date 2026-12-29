@@ -1,0 +1,178 @@
+# the text of a heading, until the next one
+covers: `string-set: name content()`, `string(name)`
+<style>h1 { string-set: t content(); } @page { @top-left { content: string(t); } }</style>
+<p>zero</p><h1 class="n">One</h1><p class="n">more</p><p class="n">more</p><h1 class="n">Two</h1>
+--
+1: zero
+2: One One
+3: One more
+4: One more
+5: Two Two
+
+# first, last and start
+covers: `string(name, first)`, `last`, `start`
+<style>h1 { string-set: t content(); } @page { @top-left { content: string(t, first); } @top-right { content: string(t, last); } @bottom-left { content: string(t, start); } }</style>
+<h1>A</h1><p>x</p><h1>B</h1><p class="n">y</p><h1>C</h1><h1>D</h1><h1 class="n">E</h1><h1>F</h1><p class="n">z</p>
+--
+1: A B A x B A
+2: C D y C D B
+3: E F E F E
+4: F F z F
+
+# first-except leaves the page of the heading empty
+covers: `string(name, first-except)`
+<style>h1 { string-set: t content(); } @page { @top-left { content: string(t, first-except); } }</style>
+<h1>A</h1><p class="n">x</p><h1 class="n">B</h1><p class="n">y</p>
+--
+1: A
+2: A x
+3: B
+4: B y
+
+# content(text) is the same as content()
+covers: `string-set` with `content(text)`
+<style>h1 { string-set: t content(text); } h1::before { content: "No. "; } @page { @top-left { content: string(t); } }</style>
+<h1>One <b>bold</b></h1>
+--
+1: One bold No. One bold
+
+# an attribute
+covers: `string-set` with `attr()`
+<style>p { string-set: t attr(data-t) "!"; } @page { @top-left { content: string(t); } }</style>
+<p data-t="one">x</p><p class="n" data-t="two">y</p>
+--
+1: one! x
+2: two! y
+
+# two names
+covers: `string-set` with two names
+<style>h1 { string-set: a content(), b "<" content() ">"; } @page { @top-left { content: string(a); } @top-right { content: string(b); } }</style>
+<h1>One</h1><p class="n">x</p>
+--
+1: One <One> One
+2: One <One> x
+
+# the text before the heading, and its first letter
+covers: `string-set` with a string, `content(before)`, `content(first-letter)`
+<style>h1::before { content: "Part "; } h1 { string-set: a content(before), b content(first-letter); } h1::after { content: " end"; } h2 { string-set: c content(after); } h2::after { content: "!"; } @page { @top-left { content: string(a); } @top-right { content: string(b); } @bottom-left { content: string(c); } }</style>
+<h1>Zeta</h1><h2>x</h2>
+--
+1: Part Z Part Zeta end x! !
+
+# counters
+covers: `string-set` with `counter()`
+<style>h1 { counter-increment: c; string-set: t counter(c, upper-roman) ". " content(); } @page { @top-left { content: string(t); } }</style>
+<h1>One</h1><h1 class="n">Two</h1><p class="n">x</p>
+--
+1: I. One One
+2: II. Two Two
+3: II. Two x
+
+# nested counters
+<style>ol { counter-reset: i; list-style: none; padding: 0; margin: 0; } li { counter-increment: i; string-set: t counters(i, "."); } @page { @top-left { content: string(t, last); } }</style>
+<ol><li>a</li><li>b<ol><li>c</li><li>d</li></ol></li></ol>
+--
+1: 2.2 a b c d
+
+# text on both sides
+covers: Text beside `string()` in `content`
+<style>h1 { string-set: t content(); } @page { @top-left { content: "[" string(t) "] " counter(page); } }</style>
+<h1>One</h1><p class="n">x</p>
+--
+1: [One] 1 One
+2: [One] 2 x
+
+# a string on inline text and in table rows
+<style>b { string-set: t content(); } tr { string-set: r attr(id); } @page { @top-left { content: string(t); } @bottom-left { content: string(r, first) "-" string(r, last); } }</style>
+<p>an <b>inline</b> text</p><table><tr id="r1"><td>a</td></tr><tr id="r2"><td>b</td></tr></table><p class="n">x</p>
+--
+1: inline an inline text a b r1-r2
+2: inline x r2-r2
+
+# a string can be emptied
+<style>h1 { string-set: t content(); } h2 { string-set: t ""; } @page { @top-left { content: "[" string(t) "]"; } }</style>
+<h1>One</h1><h2 class="n">two</h2><p class="n">x</p>
+--
+1: [One] One
+2: [] two
+3: [] x
+
+# a heading that is not shown sets nothing
+<style>h1 { string-set: t content(); } @page { @top-left { content: string(t); } }</style>
+<h1>One</h1><h1 class="n" style="display: none">Two</h1><p class="n">x</p>
+--
+1: One One
+2: One x
+
+# a footnote is not a part of the heading's text
+known: #11
+<style>i { float: footnote; font-style: normal; } h1 { string-set: t content(); } @page { @top-left { content: string(t); } }</style>
+<h1>Title<i>note</i></h1>
+--
+1: Title Title1 1. note
+
+# spaces and line ends in the source become one space
+<style>h1 { string-set: t content(); } @page { @top-left { content: "[" string(t) "]"; } }</style>
+<h1>
+  One
+  two
+</h1>
+--
+1: [One two] One two
+
+# the string of a blank page is that of the page before
+<style>h1 { string-set: t content(); } @page { @top-left { content: string(t); } }</style>
+<h1>One</h1><h1 style="break-before: right">Two</h1>
+--
+1: One One
+2: One
+3: Two Two
+
+# a running element
+covers: `position: running()`, `element(name)`
+<style>.h { position: running(head); } @page { @top-left { content: element(head); } }</style>
+<p class="h">Head <b>bold</b></p><p>one</p><p class="n">two</p>
+--
+1: Head bold one
+2: Head bold two
+at 1: one 20 20.5
+
+# the next one takes its place
+<style>.h { position: running(head); } @page { @top-left { content: element(head); } }</style>
+<p class="h">H1</p><p>one</p><section class="n"><p class="h">H2</p><p>two</p></section><p class="n">three</p>
+--
+1: H1 one
+2: H2 two
+3: H2 three
+
+# the last one of the page
+covers: `element(name, last)`
+<style>.h { position: running(head); } @page { @top-left { content: element(head, first); } @top-right { content: element(head, last); } }</style>
+<p class="h">H1</p><p>one</p><p class="h">H2</p><p>two</p><p class="n">three</p>
+--
+1: H1 H2 one two
+2: H2 H2 three
+
+# text and an element
+covers: Text and `element()` in one box
+<style>.h { position: running(head); } @page { @top-left { content: "[" element(head) "] " counter(page); } }</style>
+<span class="h">Head</span><p>one</p><p class="n">two</p>
+--
+1: [Head] 1 one
+2: [Head] 2 two
+
+# page numbers inside a running element
+<style>.h { position: running(foot); } .h::after { content: counter(page) "/" counter(pages); } @page { @bottom-center { content: element(foot); } }</style>
+<p class="h">Page </p><p>one</p><p class="n">two</p>
+--
+1: one Page 1/2
+2: two Page 2/2
+
+# a running element with blocks, a border and an image
+<style>.h { position: running(head); border-bottom: 1mm solid #ff0000; } .h i { display: block; width: 5mm; height: 5mm; background: #0000ff; } @page { @top-left { content: element(head); width: 100%; } }</style>
+<div class="h"><i></i><p>Head</p></div><p>one</p><p class="n">two</p>
+--
+1: Head one
+2: Head two
+color 2: 22 7 0000ff
+color 2: 70 15 ff0000

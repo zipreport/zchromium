@@ -1,0 +1,237 @@
+# break-before and break-after
+covers: `break-before`, `break-after`: `page`
+<p>one</p><p style="break-before: page">two</p><p style="break-after: page">three</p><p>four</p>
+--
+1: one
+2: two three
+3: four
+
+# the old names
+<p>one</p><p style="page-break-before: always">two</p><p style="page-break-after: always">three</p><p>four</p>
+--
+1: one
+2: two three
+3: four
+
+# two breaks at one place are one
+<p style="break-after: page">one</p><p style="break-before: page">two</p>
+--
+1: one
+2: two
+
+# a break at the start and at the end adds no page
+<div><p style="break-before: page">one</p><p style="break-after: page">two</p></div>
+--
+1: one two
+
+# a break on the first child of a block
+<p>one</p><div style="background: #ff0000"><div><p style="break-before: page">two</p></div></div>
+--
+1: one
+2: two
+color 1: 50 27 ffffff
+
+# to a left or a right page
+covers: `left`, `right`, `recto`, `verso`
+<p>one</p><p style="break-before: right">three</p><p style="break-before: left">four</p><p style="break-before: left">six</p>
+--
+1: one
+2:
+3: three
+4: four
+5:
+6: six
+
+# recto and verso
+<p>one</p><p style="break-before: recto">three</p><p style="break-before: verso">four</p><p style="break-after: verso">five or six</p><p>next</p>
+--
+1: one
+2:
+3: three
+4: four five or six
+5:
+6: next
+
+# after an element: left and right
+<p style="break-after: right">one</p><p style="break-after: left">three</p><p>four</p>
+--
+1: one
+2:
+3: three
+4: four
+
+# always
+covers: `break-after: always`
+<p style="break-after: always">one</p><p>two</p><p style="break-before: always">three</p>
+--
+1: one
+2: two
+3: three
+
+# a block that stays together
+covers: `break-inside: avoid`, also on grid and flex items, `tbody`
+<div style="height: 50mm">one</div><div style="break-inside: avoid"><p>a</p><p>b</p><p>c</p></div>
+--
+1: one
+2: a b c
+
+# without it the block splits
+<div style="height: 50mm">one</div><div><p>a</p><p>b</p><p>c</p></div>
+--
+1: one a b
+2: c
+
+# grid items, flex items and a tbody that stay together
+<style>.k { break-inside: avoid; } .f { height: 50mm; }</style>
+<div style="display: grid"><div class="f">one</div><div class="k"><p>a</p><p>b</p><p>c</p></div></div>
+<div class="n" style="display: flex; flex-direction: column"><div class="f">two</div><div class="k"><p>d</p><p>e</p><p>f</p></div></div>
+<div class="n f">three</div><table><tbody class="k"><tr><td>g</td></tr><tr><td>h</td></tr><tr><td>i</td></tr></tbody></table>
+--
+1: one
+2: a b c
+3: two
+4: d e f
+5: three
+6: g h i
+
+# avoid-page
+covers: `break-inside: avoid-page`
+<div style="height: 50mm">one</div><div style="break-inside: avoid-page"><p>a</p><p>b</p><p>c</p></div>
+--
+1: one
+2: a b c
+
+# nothing breaks before an element
+covers: `break-before: avoid`
+<div style="height: 50mm">one</div><p>a</p><p>b</p><p style="break-before: avoid">c</p>
+--
+1: one a
+2: b c
+
+# a heading goes with its text
+covers: `break-after: avoid`
+<div style="height: 55mm">one</div><h1 style="break-after: avoid">Head</h1><p>text</p>
+--
+1: one
+2: Head text
+
+# three headings go with their text
+<style>h1, h2, h3 { break-after: avoid; }</style>
+<div style="height: 45mm">one</div><h1>A</h1><h2>B</h2><h3>C</h3><p>text</p>
+--
+1: one
+2: A B C text
+
+# lines at the end and at the start of a page
+covers: `orphans`, `widows`
+<div style="height: 50mm">one</div><p style="orphans: 3; widows: 1">a<br>b<br>c<br>d</p><div class="n" style="height: 45mm">two</div><p style="orphans: 1; widows: 3">e<br>f<br>g<br>h<br>i</p>
+--
+1: one
+2: a b c d
+3: two e f
+4: g h i
+
+# a break on a grid item, a flex item and a row, and in a float
+covers: Forced break on a grid item, a flex item, a `tr`, in a float
+<div style="display: grid"><p>a</p><p class="n">b</p></div><div class="n" style="display: flex; flex-direction: column"><p>c</p><p class="n">d</p></div>
+<table class="n"><tr><td>e</td></tr><tr class="n"><td>f</td></tr></table><div class="n"><div style="float: left"><p>g</p><p class="n">h</p></div></div>
+--
+1: a
+2: b
+3: c
+4: d
+5: e
+6: f
+7: g
+8: h
+
+# a break in a positioned box
+<div style="position: absolute"><p>a</p><p class="n">b</p></div>
+--
+1: a
+2: b
+
+# the margin after a forced break stays
+<p>one</p><p class="n" style="margin-top: 10mm">two</p>
+--
+at 2: two 20 30.5
+
+# the margin after a break that just happens goes
+<div style="height: 60mm">one</div><p style="margin-top: 10mm">two</p>
+--
+at 2: two 20 20.5
+
+# an image higher than the page goes on
+covers: Image higher than a page goes on on the next page
+<img alt="" style="display: block; width: 20mm; height: 90mm" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='90'><rect width='20' height='90' fill='red'/></svg>"><p>text</p>
+--
+1:
+2: text
+color 1: 25 79 ff0000
+color 2: 25 21 ff0000
+color 2: 25 49 ff0000
+at 2: text 20 50.5
+
+# an image that does not fit goes to the next page
+<div style="height: 50mm">one</div><img alt="" style="display: block; width: 20mm; height: 20mm" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' fill='red'/></svg>">
+--
+1: one
+2:
+color 1: 25 75 ffffff
+color 2: 25 39 ff0000
+
+# a float that does not fit goes to the next page
+covers: Float that does not fit moves to the next page
+<div style="height: 50mm">one</div><div style="float: right; break-inside: avoid; width: 20mm"><p>a</p><p>b</p><p>c</p></div><p>two</p>
+--
+1: one two
+2: a b c
+
+# each part of a box gets its own border
+covers: `box-decoration-break: clone`
+<style>div { border: 2mm solid #ff0000; padding: 3mm; }</style>
+<div style="box-decoration-break: clone"><p>a</p><p style="break-before: page">b</p></div><div class="n"><p>c</p><p style="break-before: page">d</p></div>
+--
+1: a
+2: b
+3: c
+4: d
+color 1: 50 79 ff0000
+color 2: 50 21 ff0000
+at 2: b 25 25.5
+color 4: 50 20.5 ffffff
+
+# on every page
+covers: `position: fixed` on every page
+<style>i { position: fixed; bottom: 0; right: 0; font-style: normal; }</style>
+<i>fix</i><p>one</p><p class="n">two</p><p class="n">three</p>
+--
+1: one fix
+2: two fix
+3: three fix
+right 3: fix 80 75.5
+
+# columns fill the page and go on
+covers: Columns, `break-before: column`, `column-span`
+<style>div { columns: 2; column-gap: 0; column-fill: auto; } p { height: 30mm; }</style>
+<div><p>a</p><p>b</p><p>c</p><p>d</p><p>e</p></div>
+--
+1: a c b d
+2: e
+at 1: c 50 20.5
+
+# a break to the next column, and a heading over both
+<style>div { columns: 2; column-gap: 0; } h1 { column-span: all; }</style>
+<div><p>a</p><p style="break-before: column">b</p><h1>wide</h1><p>c</p><p>d</p></div>
+--
+1: a b wide c d
+at 1: b 50 20.5
+at 1: wide 20 25.5
+at 1: d 50 30.5
+
+# columns that are balanced
+<div style="columns: 2; column-gap: 0"><p>a</p><p>b</p><p>c</p><p>d</p></div><p>end</p>
+--
+1: a c b d end
+at 1: c 50 20.5
+at 1: end 20 30.5

@@ -1,0 +1,72 @@
+# text stays text, in its font
+covers: Text stays text, fonts are embedded
+<p>word <b>bold</b></p>
+--
+1: word bold
+font: LiberationSans-Bold
+
+# text with a filter stays text
+known: #7
+<p style="filter: grayscale(1)">word</p>
+--
+1: word
+
+# transparent, turned and shadowed text stays text
+<p style="opacity: 0.5">one</p><p style="text-shadow: 1mm 1mm red">two</p><p style="transform: translateX(10mm)">three</p><p style="mix-blend-mode: multiply">four</p>
+--
+1~ ^one two (two )?three four$
+
+# joined letters are read as letters
+covers: Ligatures read back as letters
+<style>@font-face { font-family: Lig; src: url("/tests/features/fonts/LiberationSerif-Regular.ttf"); } p { font-family: Lig; font-variant-ligatures: common-ligatures; }</style>
+<p>office fluffy</p>
+--
+1: office fluffy
+
+# links to a page and to an address
+covers: Clickable links
+<p><a href="#x">inside</a></p><p><a href="https://example.com/a">outside</a></p><p class="n">two</p><p class="n" id="x">three</p>
+--
+link 1: inside 3
+link 1: outside https://example.com/a
+
+# links in a contents list with numbers
+<style>a::after { content: leader(dotted) target-counter(attr(href), page); }</style>
+<p><a href="#x">One</a></p><p class="n" id="x">x</p>
+--
+link 1: One 2
+
+# tags, and the text of an image
+covers: Tagged PDF, `alt` text
+<h1>Head</h1><p>text</p><img alt="a red box" width="20" height="20" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' fill='red'/></svg>"><table><tr><th>h</th></tr><tr><td>d</td></tr></table>
+--
+tags: H1.*Head.*P.*text.*Figure.*Table.*TH.*TD
+
+# bookmarks from the headings
+covers: Bookmarks from the headings
+<h1>One</h1><h2 class="n">Two</h2><h1 class="n">Three</h1>
+--
+outline: 1 One 1 | 2 Two 2 | 1 Three 3
+
+# bookmarks by hand
+covers: `bookmark-level`, `bookmark-label`
+<style>h1 { counter-increment: c; bookmark-label: counter(c) ". " content(); } h2 { bookmark-level: none; } p { bookmark-level: 2; bookmark-label: attr(title); }</style>
+<h1>One</h1><h2>hidden</h2><p title="Text">x</p><h1 class="n">Two</h1>
+--
+outline: 1 1. One 1 | 2 Text 1 | 1 2. Two 2
+
+# words that are divided
+covers: Hyphenation (`hyphens: auto`)
+<p style="width: 12mm; hyphens: auto">international</p><p style="width: 12mm; hyphens: manual">inter&shy;national</p>
+--
+1~ ^in\pL*[-\x{2010}\x{ad}]+ \pL.* inter[-\x{2010}\x{ad}]+ national$
+
+# vertical text, with a number at the foot
+covers: Vertical writing: page counter and margin boxes
+<style>html { writing-mode: vertical-rl; } @page { @bottom-center { content: counter(page) "/" counter(pages); } @top-left { content: "head"; writing-mode: horizontal-tb; } }</style>
+<p>one</p><p class="n">two</p>
+--
+1: one 1/2 head
+2: two 2/2 head
+ink 1: 74 20 6 10
+at 2: head 20 8

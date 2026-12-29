@@ -1,0 +1,46 @@
+# beforeParsed changes the document
+covers: `Paged.Handler`, `registerHandlers`, `PagedConfig`, `Previewer`
+covers: `beforeParsed`, `filter`, `afterParsed`, `beforePreview`
+<script src="/standin/paged.polyfill.js"></script>
+<p>one</p>
+<script>class H extends Paged.Handler {
+  beforeParsed(c) { window.log = ['before']; c.querySelector('p').textContent = 'changed'; }
+  filter() { log.push('filter'); }
+  afterParsed(c) { log.push('parsed'); const p = document.createElement('p'); p.textContent = log.join(' '); c.append(p); }
+} Paged.registerHandlers(H);</script>
+--
+1: changed before filter parsed
+
+# beforePreview, for a hook on the previewer itself
+<script src="/standin/paged.js"></script>
+<p>one</p>
+<script>const v = new Paged.Previewer(); v.hooks.beforePreview.register(() => { document.body.append('before'); }); v.preview().then(() => { window.pagedDone = true; });</script>
+--
+1: one before
+
+# afterPreview is the end
+covers: `afterPreview(pages)`, `afterRendered(pages)`
+<script src="/standin/paged.polyfill.js"></script>
+<p id="p">one</p>
+<script>class H extends Paged.Handler {
+  afterRendered() { document.body.append(' rendered'); }
+  afterPreview() { document.body.append(' done'); }
+} Paged.registerHandlers(H);</script>
+--
+1~ ^one( rendered done| done rendered)$
+
+# a template that starts it itself
+<script src="/standin/paged.js"></script>
+<p>one</p><p class="n">two</p>
+<script>new Paged.Previewer().preview().then(() => { document.body.append('ready'); window.pagedDone = true; });</script>
+--
+1: one
+2: two ready
+
+# the background of body on the whole sheet
+<script src="/standin/paged.polyfill.js"></script>
+<style>body { background: #00ff00; }</style>
+<p>one</p>
+--
+1: one
+color 1: 5 5 00ff00

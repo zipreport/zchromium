@@ -50,6 +50,12 @@ docker run --rm --network none -v WORK:/work -v $PWD:/zchromium zchromium-build 
 
 ## Tests
 
+`tests/battery` has a small example for every feature, with what each of its pages must show. Run it after each change:
+
+```sh
+cd tests/print && ZCHROMIUM_BIN=PATH go test .
+```
+
 `ZCHROMIUM_BIN=PATH go test .` tests the Go package. `tests/reports` prints the example reports of zipreport-go with
 paged.js and with zchromium.
 

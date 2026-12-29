@@ -1,0 +1,50 @@
+# the head and the foot on each page
+covers: `thead` and `tfoot` repeated
+<style>tr { break-inside: avoid; } td, th { height: 20mm; vertical-align: top; } th, tfoot td { height: 5mm; }</style>
+<table><thead><tr><th>Head</th></tr></thead><tfoot><tr><td>Foot</td></tr></tfoot><tbody><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr><tr><td>d</td></tr><tr><td>e</td></tr></tbody></table>
+--
+1: Head a b Foot
+2: Head c d Foot
+3: Head e Foot
+
+# a head of two rows, and a table that follows it
+<style>td { height: 25mm; vertical-align: top; }</style>
+<table><thead><tr><th>H1</th></tr><tr><th>H2</th></tr></thead><tbody><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></tbody></table><p>end</p>
+--
+1: H1 H2 a b
+2: H1 H2 c end
+
+# a repeated head is one box: it keeps the page number of the first page
+<style>tr { break-inside: avoid; } td { height: 40mm; vertical-align: top; } th::after { content: " p" counter(page); }</style>
+<table><thead><tr><th>Head</th></tr></thead><tbody><tr><td>a</td></tr><tr><td>b</td></tr></tbody></table>
+--
+1: Head p1 a
+2: Head p1 b
+
+# a row stays together
+covers: Rows not split, also with `rowspan`
+<style>tr { break-inside: avoid; }</style>
+<table><tr><td style="height: 50mm; vertical-align: top">a</td></tr><tr><td>b<br>c<br>d</td></tr></table>
+--
+1: a
+2: b c d
+
+# rows under one cell stay together
+<style>tbody { break-inside: avoid; } td { padding-right: 10mm; }</style>
+<div style="height: 50mm">x</div><table><tbody><tr><td rowspan="3">span</td><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></tbody></table>
+--
+1: x
+2~ ^(span a|a span) b c$|^a span b c$|^a b span c$
+
+# a caption goes with its table
+covers: Caption stays with its table
+<div style="height: 55mm">x</div><table><caption>Caption</caption><tr><td>a</td></tr><tr><td>b</td></tr></table>
+--
+1: x
+2: Caption a b
+
+# a caption below
+<div style="height: 45mm">x</div><table><caption style="caption-side: bottom">Caption</caption><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></table>
+--
+1~ ^x a b
+2~ Caption$

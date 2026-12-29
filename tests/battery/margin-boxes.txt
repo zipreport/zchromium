@@ -1,0 +1,221 @@
+# all sixteen
+covers: All 16 boxes, text, `counter(page)`, `counter(pages)`
+<style>@page { font: 6pt Body; @top-left-corner { content: "TLC"; } @top-left { content: "TL"; } @top-center { content: "TC"; } @top-right { content: "TR"; } @top-right-corner { content: "TRC"; }
+@left-top { content: "LT"; } @left-middle { content: "LM"; } @left-bottom { content: "LB"; } @right-top { content: "RT"; } @right-middle { content: "RM"; } @right-bottom { content: "RB"; }
+@bottom-left-corner { content: "BLC"; } @bottom-left { content: "BL"; } @bottom-center { content: "BC"; } @bottom-right { content: "BR"; } @bottom-right-corner { content: "BRC"; } }</style>
+<p style="padding-top: 10mm">text</p>
+--
+1~ ^TLC ?TL TC TR ?TRC LT RT text LM RM LB RB BLC ?BL BC BR ?BRC$
+at 1: TC 48.8 8.8
+at 1: BC 48.8 88.8
+at 1: LT 8.8 20
+at 1: LM 8.5 48.8
+at 1: RM 88.5 48.8
+at 1: RB 88.5 77.6
+
+# the number of the page and of all pages
+<style>@page { @bottom-center { content: counter(page) " of " counter(pages); } }</style>
+<p>a</p><p class="n">b</p><p class="n">c</p>
+--
+1: a 1 of 3
+2: b 2 of 3
+3: c 3 of 3
+
+# font, colour, width and place of the text
+covers: Font, colour, `text-align`, `vertical-align`, `width`
+<style>@page { @top-left { content: "right"; width: 30mm; text-align: right; vertical-align: top; background: #ff0000; color: #ffffff; } @bottom-left { content: "low"; vertical-align: bottom; } }</style>
+<p>text</p>
+--
+1: right text low
+right 1: right 50 0
+at 1: low 20 96
+color 1: 25 10 ff0000
+color 1: 49 18 ff0000
+color 1: 52 10 ffffff
+
+# height of a box at the side
+<style>@page { @right-top { content: ""; height: 10mm; background: #ff0000; } @right-bottom { content: ""; height: 25%; background: #0000ff; } }</style>
+<p>text</p>
+--
+color 1: 90 29 ff0000
+color 1: 90 31 ffffff
+color 1: 90 64 ffffff
+color 1: 90 66 0000ff
+
+# the largest and the least width, in boxes without a width
+covers: `max-width`
+<style>@page { @top-left { content: "x"; min-width: 30mm; background: #ff0000; } @bottom-left { content: "aaaa bbbb cccc dddd eeee ffff"; max-width: 15mm; background: #0000ff; } }</style>
+<p>text</p>
+--
+color 1: 49 18 ff0000
+color 1: 34 99 0000ff
+color 1: 36 99 ffffff
+
+# the same, in boxes with a width
+<style>@page { @top-left { content: ""; width: 50mm; max-width: 20mm; background: #ff0000; } @bottom-left { content: ""; width: 5mm; min-width: 20mm; background: #0000ff; } }</style>
+<p>text</p>
+--
+color 1: 39 10 ff0000
+color 1: 41 10 ffffff
+color 1: 39 90 0000ff
+color 1: 41 90 ffffff
+
+# text at the sides stands upright
+covers: Horizontal text in the left and right boxes
+<style>@page { @left-middle { content: "one two"; } @right-middle { content: "three"; } }</style>
+<p>text</p>
+--
+1: text one two three
+
+# vertical text at the side
+<style>@page { @right-middle { content: "sideways"; writing-mode: vertical-rl; background: #ffff00; } }</style>
+<p>text</p>
+--
+1~ sideways
+color 1: 90 50 ffff00
+ink 1: 82 40 16 20
+
+# var(), with and without a fallback
+covers: `var()`, also with a fallback
+<style>:root { --title: "from root"; --c: #ff0000; } @page { @top-left { content: var(--title); } @bottom-left { content: var(--none, "fallback"); } @bottom-right { content: ""; background: var(--c); width: 10mm; } }</style>
+<p>text</p>
+--
+1: from root text fallback
+color 1: 75 90 ff0000
+
+# font and colour come from the page
+covers: Inherit font and colour from `@page`
+<style>@page { font: 20pt Body; color: #ff0000; @top-left { content: "BIG"; } @bottom-left { content: "small"; font-size: 5pt; } }</style>
+<p>text</p>
+--
+1: BIG text small
+at 1: BIG 20 6
+at 1: small 20 89
+
+# background, border, padding and margin
+covers: Background, border, padding, margin, images
+<style>@page { @top-left { content: ""; width: 20mm; margin: 2mm; border: 1mm solid #0000ff; padding: 1mm; background: #ff0000; } }</style>
+<p>text</p>
+--
+color 1: 21 10 ffffff
+color 1: 22.5 10 0000ff
+color 1: 24 10 ff0000
+color 1: 44.5 10 ff0000
+color 1: 45.5 10 0000ff
+color 1: 47 10 ffffff
+
+# an image as the content, and one behind it
+<style>@page { @top-left { content: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10mm' height='10mm'><rect width='100%' height='100%' fill='red'/></svg>") " logo"; } @bottom-left { content: ""; width: 10mm; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10' fill='blue'/></svg>"); } }</style>
+<p>one</p><p class="n">two</p>
+--
+1: logo one
+2: logo two
+color 1: 25 10 ff0000
+color 1: 25 90 0000ff
+color 2: 25 10 ff0000
+color 2: 25 90 0000ff
+
+# capital letters, spaced letters and a line
+covers: `text-transform`, `letter-spacing`, `text-decoration`
+<style>@page { @top-left { content: "small"; text-transform: uppercase; } @bottom-left { content: "ab"; letter-spacing: 10mm; } @bottom-right { content: "     "; white-space: pre; text-decoration: underline; } }</style>
+<p>text</p>
+--
+1: SMALL text a b
+ink 1: 72 88 8 6
+
+# half transparent
+covers: `opacity`
+<style>@page { @top-left { content: ""; width: 20mm; background: #000000; opacity: 0.5; } }</style>
+<p>text</p>
+--
+color 1: 30 10 808080
+
+# a line break, and quotes
+covers: `\A` line break, quotes
+<style>@page { quotes: "<" ">"; @top-left { content: "one\A two"; white-space: pre; } @bottom-left { content: open-quote "said" close-quote; } }</style>
+<p>text</p>
+--
+1: one two text <said>
+at 1: one 20 6
+at 1: two 20 10
+
+# counter styles
+covers: Counter styles
+<style>@counter-style stars { system: symbolic; symbols: "*"; suffix: ""; } @page { @top-left { content: counter(page, upper-roman); } @top-center { content: counter(page, decimal-leading-zero); } @top-right { content: counter(pages, lower-alpha); } @bottom-left { content: counter(page, stars); } }</style>
+<p>a</p><p class="n">b</p>
+--
+1: I 01 b a *
+2: II 02 b b **
+
+# a counter of the document
+covers: Counters of the document
+<style>h1 { counter-increment: ch; } @page { @top-left { content: "Chapter " counter(ch); } }</style>
+<h1>one</h1><p class="n">more</p><h1 class="n">two</h1>
+--
+1: Chapter 1 one
+2: Chapter 1 more
+3: Chapter 2 two
+
+# another text for readers that speak
+covers: `content: "text" / "alt"`
+<style>@page { @top-left { content: "shown" / "spoken"; } }</style>
+<p>text</p>
+--
+1: shown text
+
+# a font that only a margin box uses
+covers: A web font that only the margin boxes use
+<style>@font-face { font-family: Only; src: url("/tests/features/fonts/LiberationSerif-Regular.ttf"); } @page { @top-left { content: "head"; font-family: Only; } }</style>
+<p>text</p>
+--
+1: head text
+font: LiberationSerif
+
+# none takes a box away
+<style>@page { @top-left { content: "all"; background: #ff0000; } } @page a { @top-left { content: none; } } @page b { @top-left { content: normal; } }</style>
+<p>1</p><p class="a">2</p><p class="b">3</p>
+--
+1: all 1
+2: 2
+3: 3
+color 2: 21 10 ffffff
+
+# a later rule changes only what it says
+<style>@page { @top-left { content: "text"; background: #ff0000; width: 20mm; } } @page a { @top-left { background: #0000ff; } }</style>
+<p>1</p><p class="a">2</p>
+--
+1: text 1
+2: text 2
+color 1: 38 10 ff0000
+color 2: 38 10 0000ff
+
+# the same box twice in a rule
+<style>@page { @top-left { content: "one"; } @top-left { content: "two"; } }</style>
+<p>text</p>
+--
+1: two text
+
+# long text wraps inside its box
+<style>@page { @top-left { content: "aaaaa bbbbb ccccc"; width: 12mm; } }</style>
+<p>text</p>
+--
+1: aaaaa bbbbb ccccc text
+at 1: aaaaa 20 4
+at 1: ccccc 20 12
+
+# the box in the middle stays in the middle
+<style>@page { @top-left { content: "a long text"; } @top-center { content: ""; width: 10mm; background: #ff0000; } @top-right { content: "x"; } }</style>
+<p>text</p>
+--
+color 1: 46 10 ff0000
+color 1: 54 10 ff0000
+color 1: 44 18 ffffff
+color 1: 56 10 ffffff
+
+# two boxes share the width as their texts need it
+<style>@page { @top-left { content: "aaaaaaaaaaaaaaa"; background: #ff0000; } @top-right { content: "bbbbb"; background: #0000ff; } }</style>
+<p>text</p>
+--
+1: aaaaaaaaaaaaaaa bbbbb text
+color 1: 62 18 ff0000
+color 1: 68 18 0000ff

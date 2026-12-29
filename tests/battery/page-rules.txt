@@ -1,0 +1,518 @@
+# two lengths, one margin
+covers: `@page` `size`, margins
+<style>@page { size: 80mm 120mm; margin: 15mm; }</style>
+<p>text</p>
+--
+1: text
+size 1: 80 120
+at 1: text 15 15.5
+
+# one length is a square
+<style>@page { size: 90mm; }</style>
+<p>text</p>
+--
+1: text
+size 1: 90 90
+
+# other units
+<style>@page { size: 4in 300pt; margin: 2pc 1in 1cm 48px; }</style>
+<p>text</p>
+--
+size 1: 101.6 105.8
+at 1: text 12.7 9
+
+# four margins
+<style>@page { margin: 10mm 20mm 30mm 40mm; }</style>
+<p>text</p>
+--
+1: text
+at 1: text 40 10.5
+
+# a size that is not valid leaves the one before
+<style>@page { size: A5 100mm; } @page { size: nonsense; }</style>
+<p>text</p>
+--
+size 1: 100 100
+
+# the later rule wins, and only for what it says
+<style>@page { size: 120mm 120mm; margin: 30mm; } @page { margin-left: 10mm; }</style>
+<p>text</p>
+--
+size 1: 120 120
+at 1: text 10 30.5
+
+# important wins over the later rule
+<style>@page { margin-left: 30mm !important; } @page { margin-left: 10mm; }</style>
+<p>text</p>
+--
+at 1: text 30 20.5
+
+# landscape alone turns the paper of the print options
+<style>@page { size: landscape; }</style>
+<p>text</p>
+--
+size 1: 297 210
+
+# a name and a direction, in both orders
+<style>@page a { size: A6 landscape; } @page b { size: portrait A6; } .c { page: c; } @page c { size: landscape A6; }</style>
+<p class="a">one</p><p class="b">two</p><p class="c">three</p>
+--
+1: one
+size 1: 148 105
+2: two
+size 2: 105 148
+3: three
+size 3: 148 105
+
+# the sizes A0 to A10
+covers: `size: A6` and the other A sizes from A0 to A10
+<style>
+@page p0 { size: A0; margin: 0; } .p0 { page: p0; }
+@page p1 { size: A1; margin: 0; } .p1 { page: p1; }
+@page p2 { size: A2; margin: 0; } .p2 { page: p2; }
+@page p3 { size: A3; margin: 0; } .p3 { page: p3; }
+@page p4 { size: A4; margin: 0; } .p4 { page: p4; }
+@page p5 { size: A5; margin: 0; } .p5 { page: p5; }
+@page p6 { size: A6; margin: 0; } .p6 { page: p6; }
+@page p7 { size: A7; margin: 0; } .p7 { page: p7; }
+@page p8 { size: A8; margin: 0; } .p8 { page: p8; }
+@page p9 { size: A9; margin: 0; } .p9 { page: p9; }
+@page p10 { size: A10; margin: 0; } .p10 { page: p10; }
+</style>
+<p class="p0">A0</p><p class="p1">A1</p><p class="p2">A2</p><p class="p3">A3</p><p class="p4">A4</p><p class="p5">A5</p><p class="p6">A6</p><p class="p7">A7</p><p class="p8">A8</p><p class="p9">A9</p><p class="p10">A10</p>
+--
+1: A0
+size 1: 841 1189
+2: A1
+size 2: 594 841
+3: A2
+size 3: 420 594
+4: A3
+size 4: 297 420
+5: A4
+size 5: 210 297
+6: A5
+size 6: 148 210
+7: A6
+size 7: 105 148
+8: A7
+size 8: 74 105
+9: A8
+size 9: 52 74
+10: A9
+size 10: 37 52
+11: A10
+size 11: 26 37
+
+# A sizes in landscape
+<style>
+@page p0 { size: A4 landscape; margin: 0; } .p0 { page: p0; }
+@page p1 { size: A5 landscape; margin: 0; } .p1 { page: p1; }
+@page p2 { size: A6 landscape; margin: 0; } .p2 { page: p2; }
+@page p3 { size: A7 landscape; margin: 0; } .p3 { page: p3; }
+@page p4 { size: A8 landscape; margin: 0; } .p4 { page: p4; }
+</style>
+<p class="p0">A4</p><p class="p1">A5</p><p class="p2">A6</p><p class="p3">A7</p><p class="p4">A8</p>
+--
+1: A4
+size 1: 297 210
+2: A5
+size 2: 210 148
+3: A6
+size 3: 148 105
+4: A7
+size 4: 105 74
+5: A8
+size 5: 74 52
+
+# envelopes
+covers: `size`: envelopes DL, C4, C5, C6
+<style>
+@page p0 { size: DL; margin: 0; } .p0 { page: p0; }
+@page p1 { size: C4; margin: 0; } .p1 { page: p1; }
+@page p2 { size: C5; margin: 0; } .p2 { page: p2; }
+@page p3 { size: C6; margin: 0; } .p3 { page: p3; }
+</style>
+<p class="p0">DL</p><p class="p1">C4</p><p class="p2">C5</p><p class="p3">C6</p>
+--
+1: DL
+size 1: 110 220
+2: C4
+size 2: 229 324
+3: C5
+size 3: 162 229
+4: C6
+size 4: 114 162
+
+# envelopes in landscape
+<style>
+@page p0 { size: DL landscape; margin: 0; } .p0 { page: p0; }
+@page p1 { size: C4 landscape; margin: 0; } .p1 { page: p1; }
+@page p2 { size: C5 landscape; margin: 0; } .p2 { page: p2; }
+@page p3 { size: C6 landscape; margin: 0; } .p3 { page: p3; }
+</style>
+<p class="p0">DL</p><p class="p1">C4</p><p class="p2">C5</p><p class="p3">C6</p>
+--
+1: DL
+size 1: 220 110
+2: C4
+size 2: 324 229
+3: C5
+size 3: 229 162
+4: C6
+size 4: 162 114
+
+# B sizes and American sizes
+<style>
+@page p0 { size: B4; margin: 0; } .p0 { page: p0; }
+@page p1 { size: B5; margin: 0; } .p1 { page: p1; }
+@page p2 { size: JIS-B4; margin: 0; } .p2 { page: p2; }
+@page p3 { size: JIS-B5; margin: 0; } .p3 { page: p3; }
+@page p4 { size: letter; margin: 0; } .p4 { page: p4; }
+@page p5 { size: legal; margin: 0; } .p5 { page: p5; }
+@page p6 { size: ledger; margin: 0; } .p6 { page: p6; }
+</style>
+<p class="p0">B4</p><p class="p1">B5</p><p class="p2">JIS-B4</p><p class="p3">JIS-B5</p><p class="p4">letter</p><p class="p5">legal</p><p class="p6">ledger</p>
+--
+1: B4
+size 1: 250 353
+2: B5
+size 2: 176 250
+3: JIS-B4
+size 3: 257 364
+4: JIS-B5
+size 4: 182 257
+5: letter
+size 5: 215.9 279.4
+6: legal
+size 6: 215.9 355.6
+7: ledger
+size 7: 279.4 431.8
+
+# the names of sizes in small and capital letters
+<style>@page a { size: a5; } @page b { size: Letter; } .c { page: c; } @page c { size: dl; }</style>
+<p class="a">one</p><p class="b">two</p><p class="c">three</p>
+--
+size 1: 148 210
+size 2: 215.9 279.4
+size 3: 110 220
+
+# margins of the first, left and right pages
+covers: Margins of `:first`, `:left`, `:right` and named pages
+<style>@page :left { margin-left: 30mm; } @page :right { margin-left: 10mm; } @page :first { margin-top: 40mm; }</style>
+<p>one</p><p class="n">two</p><p class="n">three</p>
+--
+1: one
+2: two
+3: three
+at 1: one 10 40.5
+at 2: two 30 20.5
+at 3: three 10 20.5
+
+# margins of a named page
+<style>@page a { margin: 35mm; }</style>
+<p>one</p><p class="a">two</p><p class="b">three</p>
+--
+1: one
+2: two
+3: three
+at 1: one 20 20.5
+at 2: two 35 35.5
+at 3: three 20 20.5
+
+# a landscape page among others
+covers: Landscape page among portrait ones
+<style>@page { size: A5; } @page a { size: A5 landscape; }</style>
+<p>one</p><p class="a">two</p><p class="b">three</p>
+--
+1: one
+2: two
+3: three
+size 1: 148 210
+size 2: 210 148
+size 3: 148 210
+
+# lines break at the width of their own page
+covers: Named page with its own size
+<style>@page a { size: 60mm 100mm; } span { display: inline-block; width: 15mm; }</style>
+<p><span>a1</span><span>a2</span><span>a3</span></p><p class="a"><span>b1</span><span>b2</span><span>b3</span></p>
+--
+1: a1 a2 a3
+2: b1 b2 b3
+at 1: a3 50 20.5
+at 2: b1 20 20.5
+at 2: b2 20 25.5
+at 2: b3 20 30.5
+size 2: 60 100
+
+# a paragraph that goes on on a wider page
+<style>@page :first { size: 60mm 50mm; } span { display: inline-block; width: 20mm; }</style>
+<p><span>a1</span><span>a2</span><span>a3</span><span>a4</span><span>a5</span></p>
+--
+size 1: 60 50
+size 2: 100 100
+at 1: a1 20 20.5
+at 1: a2 20 25.5
+
+# a page turned to the left and to the right
+covers: `page-orientation`
+<style>@page { size: 80mm 120mm; } @page a { page-orientation: rotate-left; } @page b { page-orientation: rotate-right; }</style>
+<p>one</p><p class="a">two</p><p class="b">three</p>
+--
+size 1: 80 120
+size 2: 120 80
+size 3: 120 80
+
+# var() in margins and size
+covers: `var()` in `@page` margins
+<style>:root { --m: 25mm; --w: 110mm; } @page { margin: var(--m) var(--none, 12mm); }</style>
+<p>text</p>
+--
+1: text
+at 1: text 12 25.5
+
+# calc() in margins and size
+<style>@page { size: calc(100mm + 1cm) 100mm; margin: calc(10mm * 2 + 5mm); }</style>
+<p>text</p>
+--
+size 1: 110 100
+at 1: text 25 25.5
+
+# rem in margins is the font of html
+known: #12
+covers: `rem` in `@page` margins
+<style>html { font-size: 10mm; } p { font-size: 10pt; } @page { margin: 3rem; }</style>
+<p>text</p>
+--
+1: text
+at 1: text 30 30.5
+
+# em in margins is the font of the page
+<style>@page { font-size: 20pt; margin: 3em; }</style>
+<p>text</p>
+--
+at 1: text 21.2 21.7
+
+# percentages are of the page: the width at the sides, the height above and below
+<style>@page { size: 100mm 200mm; margin: 10%; }</style>
+<p>text</p>
+--
+at 1: text 10 20.5
+
+# @page in @media and @supports
+covers: `@page` in `@media print`, `@supports`
+<style>@media print { @page { margin-left: 30mm; } } @media screen { @page { margin-left: 5mm; margin-top: 5mm; } }
+@supports (float: footnote) { @page { margin-top: 40mm; } } @supports (nonsense: 1) { @page { margin-top: 5mm; } }</style>
+<p>text</p>
+--
+1: text
+at 1: text 30 40.5
+
+# a style sheet for print, and one for the screen
+<style media="print">@page { margin-left: 30mm; }</style><style media="screen">@page { margin-left: 5mm; }</style>
+<p>text</p>
+--
+at 1: text 30 20.5
+
+# @page in layers: the later layer wins, and what is in no layer wins over both
+covers: `@page` in `@layer`
+<style>@layer one, two; @layer two { @page x { margin: 30mm; } } @layer one { @page x { margin: 10mm; } }
+@layer two { @page y { margin: 30mm; } } @page y { margin-left: 15mm; }</style>
+<p style="page: x">one</p><p style="page: y">two</p>
+--
+1: one
+2: two
+at 1: one 30 30.5
+at 2: two 15 30.5
+
+# a page area in the middle
+covers: `@page` `width`, `height`, `margin: auto`
+<style>@page { width: 50mm; height: 40mm; margin: auto; }</style>
+<p>text</p>
+--
+1: text
+at 1: text 25 30.5
+
+# 100vw and 100vh are the page area
+covers: `100vw`, `100vh`: the page area
+<style>div { width: 100vw; height: 100vh; background: #00ff00; }</style>
+<div>one</div><p>two</p>
+--
+1: one
+2: two
+color 1: 79 79 00ff00
+color 1: 81 50 ffffff
+color 1: 50 81 ffffff
+
+# media queries see the paper of the print options, here A4, and not the size in @page
+covers: `@media (orientation)`: the paper of the print options
+<style>@page { size: 120mm 80mm; } p::after { content: " none"; } @media (orientation: landscape) { p::after { content: " landscape"; } } @media (orientation: portrait) { p::after { content: " portrait"; } }</style>
+<p>text</p>
+--
+1: text portrait
+size 1: 120 80
+
+# colour, border and padding of a page
+covers: Background colour, border, padding on `@page`
+<style>@page { background: #ffff00; border: 2mm solid #0000ff; padding: 5mm; }</style>
+<p>one</p><p class="n">two</p>
+--
+1: one
+2: two
+at 1: one 27 27.5
+at 2: two 27 27.5
+color 1: 5 5 ffff00
+color 1: 21 50 0000ff
+color 1: 24 50 ffff00
+color 2: 95 95 ffff00
+color 2: 50 79 0000ff
+
+# the colour of a named page only
+<style>@page a { background: #ffff00; }</style>
+<p>one</p><p class="a">two</p><p class="b">three</p>
+--
+color 1: 5 5 ffffff
+color 2: 5 5 ffff00
+color 2: 50 50 ffff00
+color 3: 5 5 ffffff
+
+# an image behind a page, and another behind a named page
+covers: Background image on `@page`
+<style>@page { background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10' fill='red'/></svg>") 0 0 / cover; }
+@page a { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10' fill='blue'/></svg>"); }</style>
+<p>one</p><p class="a">two</p><p class="b">three</p>
+--
+1: one
+2: two
+3: three
+color 1: 5 5 ff0000
+color 1: 95 95 ff0000
+color 2: 5 5 0000ff
+color 2: 95 95 0000ff
+color 3: 95 5 ff0000
+
+# a gradient behind a page
+covers: Gradient as the background of `@page`
+<style>@page { background: linear-gradient(to right, #ff0000 50%, #0000ff 50%) 0 0 / cover; }</style>
+<p>one</p><p class="n">two</p>
+--
+1: one
+2: two
+color 1: 5 5 ff0000
+color 1: 95 95 0000ff
+color 2: 45 50 ff0000
+color 2: 55 50 0000ff
+
+# the background of html on the whole sheet
+covers: Root background over the margins
+covers: Root background to the end of the page area
+<style>html { background: #00ff00; }</style>
+<p>one</p><p class="n">two</p>
+--
+1: one
+2: two
+color 1: 5 5 00ff00
+color 1: 50 78 00ff00
+color 2: 95 95 00ff00
+
+# the background of body stays in the page area
+<style>body { background: #00ff00; }</style>
+<p>one</p><p class="n">two</p>
+--
+color 1: 5 5 ffffff
+color 1: 50 78 00ff00
+color 2: 50 78 00ff00
+
+# bleed makes the sheet larger on every side
+covers: `bleed`, `marks`
+<style>@page { bleed: 5mm; }</style>
+<p>text</p>
+--
+1: text
+size 1: 110 110
+at 1: text 25 25.5
+blank 1: 0 0 110 20
+
+# crop marks and crosses
+<style>@page { bleed: 10mm; } @page a { marks: crop; } @page b { marks: cross; } .c { page: c; } @page c { marks: crop cross; }</style>
+<p>none</p><p class="a">crop</p><p class="b">cross</p><p class="c">both</p>
+--
+size 1: 120 120
+blank 1: 0 0 120 25
+ink 2: 0 8 9 4
+ink 2: 8 0 4 9
+blank 2: 50 0 20 9
+ink 3: 50 0 20 9
+blank 3: 0 8 9 4
+ink 4: 0 8 9 4
+ink 4: 50 0 20 9
+
+# marks without a bleed make room for themselves
+<style>@page { marks: crop; }</style>
+<p>text</p>
+--
+size 1: 104.2 104.2
+
+# a box into the bleed at every edge, on a page without margins
+<style>@page { bleed: 5mm; margin: 0; } div { position: absolute; inset: -5mm; background: #ff0000; }</style>
+<div></div><p>text</p>
+--
+1~
+size 1: 110 110
+color 1: 1 1 ff0000
+color 1: 109 109 ff0000
+color 1: 1 109 ff0000
+color 1: 109 1 ff0000
+
+# the same on a later page
+<style>@page { bleed: 5mm; margin: 0; } section { position: relative; height: 100mm; } div { position: absolute; inset: -5mm; background: #ff0000; }</style>
+<p>one</p><section class="n"><div></div></section>
+--
+1: one
+2:
+color 1: 50 108 ffffff
+color 2: 1 1 ff0000
+color 2: 109 109 ff0000
+
+# a box into the bleed at every edge
+known: #10
+covers: Positioned box into the bleed, at every edge
+<style>@page { bleed: 5mm; } div { position: absolute; inset: -25mm; background: #ff0000; }</style>
+<div></div><p>text</p>
+--
+1~
+size 1: 110 110
+color 1: 1 1 ff0000
+color 1: 109 109 ff0000
+color 1: 1 109 ff0000
+color 1: 109 1 ff0000
+
+# a box into the bleed on a later page
+known: #10
+<style>@page { bleed: 5mm; } section { position: relative; height: 60mm; } div { position: absolute; inset: -25mm; background: #ff0000; }</style>
+<p>one</p><section class="n"><div></div></section>
+--
+1: one
+2:
+color 1: 50 80 ffffff
+color 2: 1 1 ff0000
+color 2: 109 109 ff0000
+
+# a document without text
+covers: Document without text gives a page
+<body></body>
+--
+1:
+size 1: 100 100
+
+# a box that is too wide does not make the text smaller
+covers: A wide element does not make all text smaller
+<style>html { overflow-x: clip; } span { display: inline-block; width: 30mm; }</style>
+<p><span>one</span>two</p><div style="width: 300mm; height: 5mm; background: #ff0000"></div><p class="n"><span>three</span>four</p>
+--
+1: one two
+2: three four
+at 1: two 50 20.5
+at 2: four 50 20.5
+color 1: 79 27 ff0000
+color 1: 81 27 ffffff

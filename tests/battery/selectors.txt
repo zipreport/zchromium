@@ -1,0 +1,213 @@
+# first, left and right
+covers: `:first`, `:left`, `:right`
+<style>@page :first { @top-left { content: "F"; } } @page :left { @top-center { content: "L"; } } @page :right { @top-right { content: "R"; } }</style>
+<p>1</p><p class="n">2</p><p class="n">3</p>
+--
+1: F R 1
+2: L 2
+3: R 3
+
+# first and right together
+covers: `:first:right`
+<style>@page :first:right { @top-left { content: "FR"; } } @page :first:left { @top-center { content: "FL"; } }</style>
+<p>1</p><p class="n">2</p><p class="n">3</p>
+--
+1: FR 1
+2: 2
+3: 3
+
+# nth of the document
+covers: `:nth(An+B)`
+<style>@page :nth(2) { @top-left { content: "two"; } } @page :nth(odd) { @top-right { content: "odd"; } } @page :nth(n+4) { @bottom-left { content: "from4"; } } @page :nth(-n+2) { @bottom-right { content: "to2"; } } @page :nth(3n) { @bottom-center { content: "third"; } }</style>
+<p>1</p><p class="n">2</p><p class="n">3</p><p class="n">4</p><p class="n">5</p><p class="n">6</p>
+--
+1: odd 1 to2
+2: two 2 to2
+3: odd 3 third
+4: 4 from4
+5: odd 5 from4
+6: 6 from4 third
+
+# nth counts sheets, not the page numbers
+<style>@page { @bottom-center { content: counter(page); } } @page :nth(3) { @top-left { content: "third"; } }</style>
+<p>a</p><p class="n" style="counter-reset: page 7">b</p><p class="n">c</p>
+--
+1: a 1
+2~ ^b [78]$
+3~ ^third c [89]$
+
+# nth of a name
+covers: `:nth(An+B of name)`
+<style>.g { break-before: page; } @page :nth(2 of a) { @top-left { content: "second"; } } @page :nth(odd of a) { @top-right { content: "odd"; } }</style>
+<p>1</p><div class="a"><p>2</p><p class="n">3</p><p class="n">4</p></div><div class="b">5</div><div class="a"><p>6</p><p class="n">7</p></div>
+--
+1: 1
+2: odd 2
+3: second 3
+4: odd 4
+5: 5
+6: odd 6
+7: second 7
+
+# blank
+covers: `:blank`
+<style>@page { @top-left { content: "all"; } } @page :blank { @top-left { content: none; } @top-center { content: "empty"; } }</style>
+<p>1</p><p style="break-before: right">3</p>
+--
+1: all 1
+2: empty
+3: all 3
+
+# blank and left, blank and right
+<style>@page :blank:left { @top-left { content: "BL"; } } @page :blank:right { @top-left { content: "BR"; } }</style>
+<p>1</p><p style="break-before: right">3</p><p style="break-before: right">5</p>
+--
+1: 1
+2: BL
+3: 3
+4: BL
+5: 5
+
+# a name starts a new page
+covers: `page: name` starts a new page
+<style>@page a { @top-left { content: "A"; } } @page b { @top-left { content: "B"; } }</style>
+<p>1</p><p class="a">2</p><p class="b">3</p><p>4</p>
+--
+1: 1
+2: A 2
+3: B 3
+4: 4
+
+# the same name again does not
+<style>@page a { @top-left { content: "A"; } }</style>
+<p class="a">one</p><p class="a">two</p><div class="a"><p class="a">three</p></div>
+--
+1: A one two three
+
+# a name inside another
+<style>@page a { @top-left { content: "A"; } } @page b { @top-left { content: "B"; } }</style>
+<div class="a"><p>1</p><p class="b">2</p><p>3</p></div>
+--
+1: A 1
+2: B 2
+3: A 3
+
+# page: auto is the name of the parent
+<style>@page a { @top-left { content: "A"; } }</style>
+<div class="a"><p>1</p><p style="page: auto">still</p></div>
+--
+1: A 1 still
+
+# names in small and capital letters are not the same
+<style>@page Chapter { @top-left { content: "BIG"; } } @page chapter { @top-left { content: "SMALL"; } }</style>
+<p style="page: Chapter">1</p><p style="page: chapter">2</p>
+--
+1: BIG 1
+2: SMALL 2
+
+# pseudo-classes in capital letters
+<style>@page :FIRST { @top-left { content: "F"; } } @page a:LEFT { @top-left { content: "L"; } }</style>
+<p>1</p><p class="a">2</p>
+--
+1: F 1
+2: L 2
+
+# a name with left and right
+covers: `@page name:left`, `name:right`
+<style>@page a:left { @top-left { content: "AL"; } } @page a:right { @top-right { content: "AR"; } }</style>
+<p>1</p><div class="a"><p>2</p><p class="n">3</p></div><p class="b">4</p>
+--
+1: 1
+2: AL 2
+3: AR 3
+4: 4
+
+# the first page of each group
+covers: `@page name:first`: first page of the group
+<style>@page a:first { @top-left { content: "FIRST"; } } @page a { @top-right { content: "A"; } }</style>
+<div class="a"><p>1</p><p class="n">2</p></div><p class="b">3</p><div class="a"><p>4</p><p class="n">5</p></div>
+--
+1: FIRST A 1
+2: A 2
+3: 3
+4: FIRST A 4
+5: A 5
+
+# two chapters with one name, and a break between them
+<style>@page a:first { @top-left { content: "FIRST"; } } .a { break-before: page; }</style>
+<div class="a"><p>1</p><p class="n">2</p></div><div class="a"><p>3</p><p class="n">4</p></div>
+--
+1: FIRST 1
+2: 2
+3: FIRST 3
+4: 4
+
+# a list of names
+known: #8
+<style>@page a, b { @bottom-center { content: "foot"; } }</style>
+<p>1</p><p class="a">2</p><p class="b">3</p>
+--
+1: 1
+2: 2 foot
+3: 3 foot
+
+# a list of pseudo-classes
+known: #8
+<style>@page :first, :left { @bottom-center { content: "foot"; } }</style>
+<p>1</p><p class="n">2</p><p class="n">3</p>
+--
+1: 1 foot
+2: 2 foot
+3: 3
+
+# a list of names with pseudo-classes, over two lines
+known: #8
+<style>@page a:first,
+  b:left { @bottom-center { content: "foot"; } }</style>
+<div class="a"><p>1</p><p class="n">2</p></div><div class="b"><p>3</p><p class="n">4</p></div>
+--
+1: 1 foot
+2: 2
+3: 3
+4: 4 foot
+
+# a name is stronger than :first, and :first than :left and :right
+<style>@page a { @top-left { content: "name"; } } @page :first { @top-left { content: "first"; } @top-right { content: "first"; } } @page :right { @top-left { content: "right"; } @top-right { content: "right"; } }</style>
+<p class="a">1</p><p class="b">2</p><p class="n b">3</p>
+--
+1: name first 1
+2: 2
+3: right right 3
+
+# a name with a pseudo-class is stronger than the name
+<style>@page a:left { @top-left { content: "left"; } } @page a { @top-left { content: "name"; } @top-right { content: "name"; } }</style>
+<div class="a"><p>1</p><p class="n">2</p></div>
+--
+1: name name 1
+2: left name 2
+
+# a space between a name and its pseudo-class is an error
+known: #13
+<style>@page a :first { @top-left { content: "WRONG"; } }</style>
+<p class="a">1</p>
+--
+1: 1
+
+# a selector that does not exist leaves the other rules
+<style>@page :nonsense { @top-left { content: "WRONG"; } } @page { @top-right { content: "right"; } }</style>
+<p>1</p>
+--
+1: right 1
+
+# comments in the selector
+<style>@page/* one */a/* two */{ @top-left { content: "A"; } }</style>
+<p class="a">1</p>
+--
+1: A 1
+
+# names on flex items, grid items and table parts are not lost
+<style>@page a { @top-left { content: "A"; } }</style>
+<div style="display: flex; flex-direction: column"><p>1</p><p class="a">2</p></div>
+--
+1: 1
+2: A 2

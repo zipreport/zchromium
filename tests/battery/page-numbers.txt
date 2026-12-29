@@ -1,0 +1,198 @@
+# the page and the number of pages in the text
+covers: `counter(page)`, `counter(pages)` in the text
+<style>.p::after { content: counter(page) "/" counter(pages); }</style>
+<p class="p">a </p><p class="n p">b </p><p class="p">c </p>
+--
+1: a 1/2
+2: b 2/2 c 2/2
+
+# start again at a place in the document
+covers: `counter-reset: page` in the document
+<style>@page { @bottom-center { content: counter(page) "/" counter(pages); } }</style>
+<p>a</p><p class="n">b</p><section class="n" style="counter-reset: page 1"><p>c</p><p class="n">d</p></section><p class="n">e</p>
+--
+1: a 1/5
+2: b 2/5
+3: c 1/5
+4: d 2/5
+5: e 3/5
+
+# start again at another number
+<style>@page { @bottom-center { content: counter(page); } }</style>
+<p>a</p><p class="n" style="counter-reset: page 10">b</p><p class="n">c</p>
+--
+1: a 1
+2: b 10
+3: c 11
+
+# roman numbers in front, then from 1
+<style>@page a { @bottom-center { content: counter(page, lower-roman); } } @page b { @bottom-center { content: counter(page); } }</style>
+<div class="a"><p>a</p><p class="n">b</p></div><div class="b" style="counter-reset: page 1"><p>c</p><p class="n">d</p></div>
+--
+1: a i
+2: b ii
+3: c 1
+4: d 2
+
+# steps of two
+covers: `counter-increment: page` in `@page`
+<style>@page { counter-increment: page 2; @bottom-center { content: counter(page); } }</style>
+<p>a</p><p class="n">b</p><p class="n">c</p>
+--
+1: a 2
+2: b 4
+3: c 6
+
+# pages that do not count
+<style>@page { @bottom-center { content: counter(page); } } @page a { counter-increment: page 0; }</style>
+<p>1</p><p class="a">2</p><p class="b">3</p>
+--
+1: 1 1
+2: 2 1
+3: 3 2
+
+# an element that counts a page more
+covers: `counter-increment: page` in the document
+<style>@page { @bottom-center { content: counter(page); } }</style>
+<p>a</p><p class="n" style="counter-increment: page 5">b</p><p class="n">c</p>
+--
+1: a 1
+2: b 7
+3: c 8
+
+# another counter for pages, set again by each part
+<style>html { counter-reset: s; } @page { counter-increment: page s; @bottom-center { content: counter(s) " of " counter(page); } } @page a:first { counter-set: s 1; } @page b:first { counter-set: s 1; }</style>
+<div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p><p class="n">e</p></div>
+--
+1: a 1 of 1
+2: b 2 of 2
+3: c 1 of 3
+4: d 2 of 4
+5: e 3 of 5
+
+# counter-reset of another counter in @page lasts
+known: #9
+<style>@page { counter-increment: page s; @bottom-center { content: counter(s); } } @page a:first { counter-reset: s; } @page b:first { counter-reset: s; }</style>
+<div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p></div>
+--
+1: a 1
+2: b 2
+3: c 1
+4: d 2
+
+# counter-reset of the page counter in @page lasts
+known: #9
+<style>@page { @bottom-center { content: counter(page); } } @page b:first { counter-reset: page 1; }</style>
+<div class="a"><p>a</p><p class="n">b</p></div><div class="b"><p>c</p><p class="n">d</p></div>
+--
+1: a 1
+2: b 2
+3: c 1
+4: d 2
+
+# the page of a link, forwards and backwards
+covers: `target-counter()`, also with styles and other counters
+<style>a::after { content: " p. " target-counter(attr(href), page); }</style>
+<p id="s"><a href="#e">end</a></p><p class="n">x</p><p class="n" id="e"><a href="#s">start</a></p>
+--
+1: end p. 3
+2: x
+3: start p. 1
+
+# a target in another style, by a string and by another attribute
+<style>.a1::after { content: target-counter(attr(href), page, upper-roman); } .a2::after { content: target-counter("#e", page); } .a3::after { content: target-counter(attr(data-x url), page); } .a4::after { content: target-counter(url("#e"), page); }</style>
+<p><a class="a1" href="#e">a</a> <a class="a2">b</a> <i class="a3" data-x="#e">c</i> <i class="a4">d</i></p><p class="n">x</p><p class="n" id="e">e</p>
+--
+1: aIII b3 c3 d3
+2: x
+3: e
+
+# the number of a chapter
+<style>h1 { counter-increment: c; } a::after { content: target-counter(attr(href), c); }</style>
+<p><a href="#two">see </a></p><h1>one</h1><h1 id="two">two</h1><h1>three</h1>
+--
+1: see 2 one two three
+
+# the number that is printed on the page of the target
+<style>a::after { content: target-counter(attr(href), page); }</style>
+<p><a href="#b">b</a> <a href="#c">c</a></p><p class="n" id="b">b</p><p class="n" id="c" style="counter-reset: page 1">c</p>
+--
+1: b2 c1
+2: b
+3: c
+
+# the page of an element inside a line, in a table and in columns
+<style>a::after { content: target-counter(attr(href), page); }</style>
+<p><a href="#i">i</a> <a href="#t">t</a> <a href="#c">c</a></p><p class="n">x</p><p class="n">text <b id="i">inline</b></p><table class="n"><tr><td id="t">cell</td></tr></table><div class="n" style="columns: 2"><p>one</p><p id="c">two</p></div>
+--
+1: i3 t4 c5
+2: x
+3: text inline
+4: cell
+5: one two
+
+# numbers of all levels
+covers: `target-counters()`
+<style>ol { counter-reset: i; list-style: none; margin: 0; padding: 0; } li { counter-increment: i; } a::after { content: target-counters(attr(href), i, "."); }</style>
+<p><a href="#x">see </a></p><ol><li>a</li><li>b<ol><li>c</li><li id="x">d</li></ol></li></ol>
+--
+1: see 2.2 a b c d
+
+# the text of the target
+covers: `target-text()`: `content`, `before`, `first-letter`
+<style>h1::before { content: "No. "; } .t1::after { content: target-text(attr(href)); } .t2::after { content: target-text(attr(href), before); } .t3::after { content: target-text(attr(href), first-letter); } .t4::after { content: target-text(attr(href), content); }</style>
+<p><a class="t1" href="#h">1:</a> <a class="t2" href="#h">2:</a> <a class="t3" href="#h">3:</a> <a class="t4" href="#h">4:</a></p><h1 class="n" id="h">Zeta <b>two</b></h1>
+--
+1: 1:Zeta two 2:No. 3:Z 4:Zeta two
+2: No. Zeta two
+
+# the text after the target
+covers: `target-text(…, after)`
+<style>h1::after { content: " end"; } h2::after { content: " other"; } a::after { content: target-text(attr(href), after); }</style>
+<p><a href="#h">see</a></p><h1 id="h">One</h1><h2>Two</h2>
+--
+1: see end One end Two other
+
+# dots up to the number
+covers: `leader()`
+<style>a::after { content: leader(dotted) target-counter(attr(href), page); }</style>
+<p><a href="#x">One</a></p><p><a href="#x">A longer name</a></p><p class="n" id="x">x</p>
+--
+1~ ^One ?(\. ?){20,}2 A longer name ?(\. ?){10,}2$
+2: x
+
+# other leaders
+<style>.s::after { content: leader(solid) "S"; } .w::after { content: leader(space) "W"; } .x::after { content: leader("+ ") "X"; }</style>
+<p class="s">a</p><p class="w">b</p><p class="x">c</p>
+--
+1~ ^a ?_{10,} ?S b W c ?(\+ ?){10,}X$
+right 1: W 80 25.5
+
+# two leaders in one line
+<style>p::after { content: leader(dotted) " mid " leader(dotted) "end"; }</style>
+<p>a</p>
+--
+1~ ^a ?(\. ?){8,}mid ?(\. ?){8,}end$
+at 1: mid 46 20.5
+
+# an index with ranges
+covers: Keyword index with pages, "3-7", "continued on page 9"
+<p><b>key</b></p><p class="n"><b>key</b> and <b>key</b></p><p class="n"><b>key</b></p><p class="n">x</p><p class="n"><b>key</b></p><p id="ix"></p>
+<script>addEventListener('pagelayout', e => {
+  const p = [...new Set([...document.querySelectorAll('b')].map(x => e.detail.pages.get(x)))], r = [];
+  for (const n of p) r.length && r.at(-1)[1] === n - 1 ? r.at(-1)[1] = n : r.push([n, n]);
+  ix.textContent = 'index: ' + r.map(([a, b]) => a === b ? a : a + '-' + b).join(', ') + ' of ' + e.detail.pageCount;
+});</script>
+--
+1: key
+2: key and key
+3: key
+4: x
+5: key index: 1-3, 5 of 5
+
+# the event gives the place in the file and the printed number
+<p>a</p><p class="n" id="x" style="counter-reset: page 7">b</p><p id="o"></p>
+<script>addEventListener('pagelayout', e => { o.textContent = e.detail.pages.get(x) + ' prints ' + e.detail.numbers.get(x); });</script>
+--
+1: a
+2: b 2 prints 7

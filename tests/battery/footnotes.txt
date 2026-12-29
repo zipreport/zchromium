@@ -1,0 +1,145 @@
+# a call, and a note at the foot
+covers: `float: footnote`, calls, markers
+<style>i { float: footnote; font-style: normal; }</style>
+<p>text<i>note</i> more</p><p class="n">x</p>
+--
+1: text1 more 1. note
+2: x
+right 1: note 30.9 75.5
+
+# each note is on the page of its call
+<style>i { float: footnote; font-style: normal; }</style>
+<p>a<i>na</i></p><p>b<i>nb</i></p><p class="n">c<i>nc</i></p>
+--
+1: a1 b2 1. na 2. nb
+2: c3 3. nc
+
+# a line whose note does not fit goes to the next page with it
+<style>i { float: footnote; font-style: normal; } b { display: block; height: 10mm; font-weight: normal; }</style>
+<div style="height: 45mm">x</div><p>a</p><p>b<i><b>nb</b></i></p>
+--
+1: x a
+2: b1 1. nb
+
+# a long note goes on
+covers: A long note goes on on the next page
+<style>i { float: footnote; font-style: normal; }</style>
+<div style="height: 45mm">x</div><p>a<i>n1<br>n2<br>n3<br>n4<br>n5</i></p><p class="n">y</p>
+--
+1~ ^x a1 1\. n1( n2)?$
+2~ ^y (n2 )?n3 n4 n5$
+
+# notes in a cell, a list, a heading, a grid and a flex item
+covers: Notes in table cells, lists, headings, grid and flex items
+<style>i { float: footnote; font-style: normal; } ul { list-style: none; margin: 0; padding: 0; }</style>
+<table><tr><td>t<i>nt</i></td></tr></table><ul><li>l<i>nl</i></li></ul><h1>h<i>nh</i></h1><div style="display: grid"><p>g<i>ng</i></p></div><div style="display: flex"><p>f<i>nf</i></p></div>
+--
+1: t1 l2 h3 g4 f5 1. nt 2. nl 3. nh 4. ng 5. nf
+
+# a note in a repeated table head
+covers: Note in a repeated table header
+<style>i { float: footnote; font-style: normal; } td { height: 30mm; vertical-align: top; } tr { break-inside: avoid; }</style>
+<table><thead><tr><th>H<i>nh</i></th></tr></thead><tbody><tr><td>a</td></tr><tr><td>b</td></tr></tbody></table>
+--
+1: H1 a 1. nh
+2: H1 b 1. nh
+
+# the look of the call and of the marker
+covers: `::footnote-call`, `::footnote-marker`, counter styles
+<style>i { float: footnote; font-style: normal; } i::footnote-call { content: "[" counter(footnote, upper-roman) "]"; font-size: inherit; vertical-align: baseline; } i::footnote-marker { content: counter(footnote, lower-alpha) ") "; }</style>
+<p>a<i>na</i></p><p>b<i>nb</i></p>
+--
+1: a[I] b[II] a) na b) nb
+
+# border, background, padding and margin of the area
+covers: `@footnote` border, background, padding, margin
+<style>i { float: footnote; font-style: normal; } @page { @footnote { border-top: 2mm solid #ff0000; background: #ffff00; padding: 3mm; margin-top: 10mm; } }</style>
+<p>a<i>na</i></p>
+--
+1: a1 1. na
+color 1: 50 68 ff0000
+color 1: 50 78 ffff00
+color 1: 50 62 ffffff
+at 1: na 27 72.5
+
+# the greatest height of the area
+covers: `@footnote` `max-height`
+<style>i { float: footnote; font-style: normal; } @page { @footnote { max-height: 10mm; } }</style>
+<p>a<i>n1<br>n2<br>n3<br>n4</i></p><p class="n">y</p>
+--
+1: a1 1. n1 n2
+2: y n3 n4
+
+# numbers that start again on each page
+covers: Numbers that start again on each page
+<style>i { float: footnote; font-style: normal; } @page { counter-reset: footnote; }</style>
+<p>a<i>na</i></p><p>b<i>nb</i></p><p class="n">c<i>nc</i></p><p class="n">d<i>nd</i></p>
+--
+1: a1 b2 1. na 2. nb
+2: c1 1. nc
+3: d1 1. nd
+
+# numbers that start again in the document
+covers: `counter-reset: footnote N` in the document
+<style>i { float: footnote; font-style: normal; }</style>
+<p>a<i>na</i></p><section style="counter-reset: footnote"><p>b<i>nb</i></p><p>c<i>nc</i></p></section><section style="counter-reset: footnote 9"><p>d<i>nd</i></p></section>
+--
+1: a1 b1 c2 d10 1. na 1. nb 2. nc 10. nd
+
+# a note that counts more, or not at all
+covers: `counter-increment: footnote` on a note
+<style>i { float: footnote; font-style: normal; }</style>
+<p>a<i>na</i></p><p>b<i style="counter-increment: footnote 3">nb</i></p><p>c<i style="counter-increment: footnote 0">nc</i></p>
+--
+1: a1 b4 c4 1. na 4. nb 4. nc
+
+# the line goes with its note
+covers: `footnote-policy: line`
+<style>i { float: footnote; font-style: normal; footnote-policy: line; } p { orphans: 1; widows: 1; }</style>
+<div style="height: 45mm">x</div><p>a<br>b<i>n1<br>n2</i></p>
+--
+1: x a
+2: b1 1. n1 n2
+
+# the paragraph goes with its note
+covers: `footnote-policy: block`
+<style>i { float: footnote; font-style: normal; footnote-policy: block; } p { orphans: 1; widows: 1; }</style>
+<div style="height: 45mm">x</div><p>a<br>b<i>n1<br>n2</i></p>
+--
+1: x
+2: a b1 1. n1 n2
+
+# short notes share a line
+covers: `footnote-display: inline`, `compact`
+<style>i { float: footnote; font-style: normal; footnote-display: inline; } .c i { footnote-display: compact; }</style>
+<p>a<i>na</i></p><p>b<i>nb</i></p><p class="n c">c<i>nc</i> d<i>nd</i></p>
+--
+1: a1 b2 1. na 2. nb
+2: c3 d4 3. nc 4. nd
+at 1: na 23.5 75.5
+at 2: nc 23.5 75.5
+
+# notes from right to left
+covers: Right-to-left notes
+<style>i { float: footnote; font-style: normal; }</style>
+<div dir="rtl"><p>a<i>word</i></p></div>
+--
+1~ word
+right 1: word 77 75.5
+
+# notes in vertical text
+covers: Vertical writing
+<style>html { writing-mode: vertical-rl; } i { float: footnote; font-style: normal; }</style>
+<p>text<i>note</i></p>
+--
+1~ note
+ink 1: 20 20 8 20
+ink 1: 72 20 8 20
+blank 1: 32 20 36 60
+
+# bold text, an image and a block in a note
+<style>i { float: footnote; font-style: normal; } u { display: inline-block; width: 5mm; height: 3mm; background: #ff0000; }</style>
+<p>a<i>one <b>two</b> <u></u><span style="display: block">three</span></i></p>
+--
+1: a1 1. one two three
+at 1: three 20 75.5
