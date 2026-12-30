@@ -44,6 +44,8 @@ The loop:
 
 Looking at the CSS is not looking at the page. Do not say that a layout is right before you have seen its picture.
 
+To make only the PDF, `zchromium -wait window.done template.html out.pdf` (`go install ./cmd/zchromium`) does it, and reports script errors and missing pictures.
+
 From Go, with [rod](https://github.com/go-rod/rod):
 
 ```go

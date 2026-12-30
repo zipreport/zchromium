@@ -85,7 +85,7 @@ jobs:
           sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0 # the tests run with the sandbox on
           cd dist && sha256sum -c ./*.sha256 && tar -xzf ./*.tar.gz -C "$RUNNER_TEMP"
           echo "ZCHROMIUM_BIN=$(echo "$RUNNER_TEMP"/zchromium-*/headless_shell)" >> "$GITHUB_ENV"
-      - run: go test -count=1 .
+      - run: go test -count=1 . ./cmd/...
       - run: go test -count=1 -parallel 2 .
         working-directory: tests/print
       - name: Feature checks
