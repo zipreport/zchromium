@@ -29,7 +29,7 @@ const (
 )
 
 // checksum is the SHA-256 of the archive.
-var checksum = "aef95d61631a1d143510db1ed15ef721c8589ffb64dc76fc30a690f169b15793"
+var checksum = "c7dc2581220cefec82c83ebe995394258166b9f262ab1f94248c0c9f851b45de"
 
 // Path returns the browser, and downloads it when it is not there yet.
 //

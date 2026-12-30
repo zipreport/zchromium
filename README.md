@@ -8,7 +8,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/zipreport/zchromium.svg)](https://pkg.go.dev/github.com/zipreport/zchromium)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86--64-555)](#build)
 [![Features](https://img.shields.io/badge/paged%20media-117%20features-2ea44f)](FEATURES.md)
-[![State](https://img.shields.io/badge/state-prototype-e85d14)](#state)
+[![Release](https://img.shields.io/github/v/release/zipreport/zchromium?label=release&color=e85d14)](https://github.com/zipreport/zchromium/releases)
 [![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENSE)
 
 [Examples](#examples) · [Quick start](#quick-start) · [Features](#features) · [Command line](#use-from-the-command-line) · [Making templates](AGENTS.md) · [Compatibility](COMPATIBILITY.md)
@@ -55,12 +55,26 @@ A drone, modelled in code with three.js. The same model gives the 3D pictures, t
 
 <sub>Photos of Porto: Krzysztof Golik (chapel, riverside; CC BY-SA 4.0) and Diego Delso (station; CC BY-SA 4.0), cropped. [All credits and licences](examples/README.md#licences).</sub>
 
-## State
+## Get it
 
-**A prototype, not for production.** It is built without some of the optimisation and hardening of a Chromium release, and
-**no archive to download is published yet**: [build it](#build), and name the result in `ZCHROMIUM_BIN`.
+| | |
+|---|---|
+| **With Go** | Nothing to do: `zchromium.NewLauncher` downloads the browser once and checks its SHA-256 |
+| **On the command line** | `go install github.com/zipreport/zchromium/cmd/zchromium@latest`, then `zchromium report.html report.pdf` |
+| **For anything else** | Take the archive for Linux x86-64 from the [releases](https://github.com/zipreport/zchromium/releases), and run `headless_shell` from it |
 
-Known limits: text with `blur()` or `drop-shadow()` becomes an image, and scripts do not know the number of pages before printing.
+The browser is built with the optimisation and hardening of a Chromium release (link-time and profile-guided optimisation, control-flow
+integrity), by [a public workflow](.github/workflows/release.yml), from the patches in this repository, and is published only
+when its tests pass.
+
+A bare server or container needs some system libraries, and fonts. On Debian 13 and Ubuntu 24.04:
+
+```sh
+apt-get install fontconfig fonts-liberation libnss3 libatk-bridge2.0-0t64 libdbus-1-3 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libasound2t64
+```
+
+zchromium is young: print your own documents with it and look at them before you depend on it. Known limits: text with
+`blur()` or `drop-shadow()` becomes an image, and scripts do not know the number of pages before printing.
 
 ## Quick start
 
@@ -111,12 +125,33 @@ browser := rod.New().ControlURL(l.MustLaunch()).MustConnect()
 pdf, err := zchromium.PDF(browser.MustPage(url), nil)
 ```
 
-- `ZCHROMIUM_BIN` names the browser. Without it, the first call downloads an archive from `ZCHROMIUM_URL` and checks its SHA-256.
+- `ZCHROMIUM_BIN` names another browser to use, and `ZCHROMIUM_URL` another place to download the same archive from.
 - `PDF` waits for fonts, images and the stand-in for paged.js. `Supported(page)` tells whether the browser prints paged media.
 - Where Linux does not let the browser make its sandbox (Ubuntu 23.10 and later), add an AppArmor profile for it, or use
   `NoSandbox(true)` of rod for documents that you trust.
 
 ## Use from the command line
+
+```sh
+go install github.com/zipreport/zchromium/cmd/zchromium@latest
+zchromium report.html report.pdf
+```
+
+The page is a file or an address, and `-` as the second name writes to the standard output. The first call downloads the browser.
+The PDF has bookmarks and tags. Errors of scripts and missing pictures are reported. [Its manual](cmd/zchromium/README.md) has the rest: waiting for scripts,
+messages and exit codes, the sandbox, containers.
+
+| Flag | What it does |
+|---|---|
+| `-wait window.done` | Waits until this JavaScript is true, for scripts that work after the page has loaded |
+| `-timeout 1m` | How long the page may take |
+| `-dpi 300` | See "Resolution" below |
+| `-webgl` | WebGL without a graphics card, for documents that you trust |
+| `-no-sandbox` | Where Linux does not allow the sandbox, for documents that you trust |
+
+### Without Go
+
+The browser prints by itself too:
 
 ```sh
 headless_shell --no-pdf-header-footer --print-to-pdf=out.pdf file:///path/page.html
@@ -159,8 +194,12 @@ docker run --rm --network none -v WORK:/work -v $PWD:/zchromium zchromium-build 
 docker run --rm --network none -v WORK:/work -v $PWD:/zchromium zchromium-build /zchromium/scripts/package.sh /work/src /zchromium
 ```
 
-`args.gn` turns link-time optimisation, control-flow integrity and profile-guided optimisation off, so that it builds in
-8 GB of memory. Turn them on before a release.
+`args.gn` has the settings of a release, which want 16 GB of memory. `FAST=1` (`docker run -e FAST=1 ...`) leaves out the slow optimisations:
+enough to work on the patches, and it fits in 8 GB.
+
+**To publish a build:** raise the number of `release` in `download.go`, run the workflow *release* with that tag, then put
+the SHA-256 that it reports in `download.go`. Do not change `.github/workflows`
+on `main` while it runs: GitHub can then refuse to publish.
 
 ## Tests
 
