@@ -25,8 +25,8 @@ jobs:
             [[ $RUN =~ ^[0-9]+$ ]] || fail "not the number of a run"
             # Started by hand or by the workflow "update", here: a pull request from outside can bring a workflow of the same name.
             commit=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq 'select(.event == "workflow_dispatch" and .head_repository.full_name == env.GH_REPO and (.path | split("@")[0]) == ".github/workflows/release.yml") | .head_sha')
-            [ "$(gh run view "$RUN" --json jobs --jq 'any(.jobs[]; .name == "test" and .conclusion == "success")')" = true ] || commit=
-            [ -n "$commit" ] || fail "run $RUN has no tested package"
+            [ "$(gh run view "$RUN" --json jobs --jq '["test", "attest"] - [.jobs[] | select(.conclusion == "success") | .name] == []')" = true ] || commit=
+            [ -n "$commit" ] || fail "run $RUN has no tested and signed package"
           fi
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           [ -n "$TAG" ] || exit 0
@@ -142,14 +142,18 @@ jobs:
     needs: [check, test, attest]
     if: ${{ !failure() && !cancelled() && inputs.tag != '' && (needs.test.result == 'success' || inputs.run != '') }}
     runs-on: ubuntu-24.04
-    permissions: { contents: write, actions: read }
+    permissions: { contents: write, actions: read, attestations: read }
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: "package*", merge-multiple: true, path: dist, run-id: "${{ inputs.run || github.run_id }}", github-token: "${{ github.token }}" }
+        with: { name: package, path: dist, run-id: "${{ inputs.run || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: package-go, path: dist-go, run-id: "${{ inputs.run || github.run_id }}", github-token: "${{ github.token }}" }
       - env: { TAG: "${{ inputs.tag }}", COMMIT: "${{ needs.check.outputs.commit }}", GH_TOKEN: "${{ github.token }}" }
         run: |
           (cd dist && sha256sum -c ./*.sha256)
+          # Only what this workflow has built from this commit.
+          gh attestation verify dist/*.tar.gz -R "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$COMMIT"
           sum=$(cut -d' ' -f1 dist/*.sha256)
           printf 'headless_shell of Chromium %s with CSS paged media, for Linux x86-64. Built from %s.\n\nSHA-256: `%s`\n' "${TAG%-*}" "$COMMIT" "$sum" > notes.md
-          gh release create "$TAG" dist/* -R "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$TAG" --notes-file notes.md
+          gh release create "$TAG" dist/* dist-go/zchromium-go.spdx.json -R "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$TAG" --notes-file notes.md
           echo "Now set checksum in download.go to \`$sum\`" >> "$GITHUB_STEP_SUMMARY"
