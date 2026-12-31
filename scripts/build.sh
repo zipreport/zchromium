@@ -11,9 +11,10 @@ args=$(cat "$here/args.gn")
 [ -z "${FAST:-}" ] || args+=$'\nuse_thin_lto = false\nis_cfi = false\nchrome_pgo_phase = 0'
 [ "$args" = "$(cat out/release/args.gn 2>/dev/null || true)" ] || echo "$args" > out/release/args.gn
 buildtools/linux64/gn gen out/release
-# The licences of all that is in the browser, for the package.
+# The licences and the versions of all that is in the browser, for the package.
 [ -f out/release/LICENSES.html ] || python3 tools/licenses/licenses.py credits --target-os linux --gn-out-dir out/release \
   --gn-target //headless:headless_shell out/release/LICENSES.html
+python3 "$here/scripts/sbom.py" browser . out/release/sbom.spdx.json
 target=${TARGET:-headless_shell}
 [ "$target" != none ] || exit 0
 time timeout -k 5m -s INT "${LIMIT:-0}" third_party/ninja/ninja -C out/release -j "$jobs" "$target"

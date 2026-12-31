@@ -67,6 +67,16 @@ The browser is built with the optimisation and hardening of a Chromium release (
 integrity), by [a public workflow](.github/workflows/release.yml), from the patches in this repository, and is published only
 when its tests pass.
 
+From Chromium 160 on, each release has a list of its components in SPDX (SBOM), for the browser and for the Go package, and a
+signed proof of where it was built. To check that an archive comes from this repository:
+
+```sh
+gh attestation verify zchromium-*-linux-x64.tar.gz --repo zipreport/zchromium
+```
+
+For security, watch the version of Chromium first: its fixes are published for the browser as a whole, and a scanner knows
+only some of the components.
+
 A bare server or container needs some system libraries, and fonts. On Debian 13 and Ubuntu 24.04:
 
 ```sh
