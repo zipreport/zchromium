@@ -32,7 +32,7 @@ for pdf in sorted(glob.glob(sys.argv[1] + '/*.pdf')):
         errors.append('blank pages')
     if name == 'always' and len(set(starts.values())) != 9:
         errors.append('no break')
-    if name == 'right-notes' and ('NOTEEND' not in whole or whole.count('note text') != 400):
+    if name == 'right-notes' and ('NOTEEND' not in whole or any(len(re.findall(rf'\b{w}\b', whole)) != 400 for w in ('note', 'text'))):
         errors.append('note lost')
     if name in ('right', 'left', 'recto-after', 'verso-inner', 'always') and whole.count('text ') != 143:
         errors.append(f'{whole.count("text ")} lines of 143')
