@@ -25,7 +25,8 @@ jobs:
           fi
           [[ $NEW =~ ^[0-9]+(\.[0-9]+){3}$ ]] || { echo "::error::not a version: $NEW"; exit 1; }
           title="Chromium $NEW"; branch=chromium-$NEW
-          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null || [ -n "$(gh issue list --state all --search "\"$title\" in:title" --json title --jq ".[]|select(.title==\"$title: patches do not fit\").title")" ]; then
+          # Only an issue of this workflow counts: anybody can open one with the same title.
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null || [ -n "$(gh issue list --app github-actions --state all --search "\"$title\" in:title" --json title --jq ".[]|select(.title==\"$title: patches do not fit\").title")" ]; then
             echo "$NEW is in hand already" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
           about="From $old. What Google fixed: the [stable updates](https://chromereleases.googleblog.com/search/label/Stable%20updates) and [all changes](https://chromium.googlesource.com/chromium/src/+log/$old..$NEW?pretty=fuller)."
