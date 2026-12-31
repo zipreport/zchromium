@@ -18,7 +18,7 @@ import (
 )
 
 // Version is the version of Chromium that the browser is made from.
-const Version = "159.0.8154.112"
+const Version = "160.0.8195.91"
 
 // release is the tag of the build: the version, and a number that grows with each build of it.
 const release = Version + "-1"

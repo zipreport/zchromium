@@ -4,7 +4,7 @@
 
 **Chromium that prints books, reports and magazines: CSS paged media in the engine, without a polyfill.**
 
-[![Chromium 159](https://img.shields.io/badge/Chromium-159.0.8154.112-4285F4?logo=googlechrome&logoColor=white)](CHROMIUM_VERSION)
+[![Chromium 160](https://img.shields.io/badge/Chromium-160.0.8195.91-4285F4?logo=googlechrome&logoColor=white)](CHROMIUM_VERSION)
 [![Go Reference](https://pkg.go.dev/badge/github.com/zipreport/zchromium.svg)](https://pkg.go.dev/github.com/zipreport/zchromium)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86--64-555)](#build)
 [![Features](https://img.shields.io/badge/paged%20media-117%20features-2ea44f)](FEATURES.md)

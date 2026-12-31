@@ -1,5 +1,5 @@
 diff --git a/src/core/SkCanvas.cpp b/src/core/SkCanvas.cpp
-index 35228cf..06216a0 100644
+index bf32edccfc..392c9730bf 100644
 --- a/src/core/SkCanvas.cpp
 +++ b/src/core/SkCanvas.cpp
 @@ -909,6 +909,12 @@ void SkCanvas::internalSaveLayer(const SaveLayerRec& rec,
@@ -26,10 +26,10 @@ index 35228cf..06216a0 100644
          newDevice = priorDevice->createDevice(createInfo, rec.fPaint);
      }
 diff --git a/src/core/SkDevice.h b/src/core/SkDevice.h
-index d50a632..ca48b64 100644
+index 5ee865eb2d..4160bbf8d9 100644
 --- a/src/core/SkDevice.h
 +++ b/src/core/SkDevice.h
-@@ -308,6 +308,8 @@ public:
+@@ -312,6 +312,8 @@ public:
          const SkImageInfo        fInfo;
          const SkPixelGeometry    fPixelGeometry;
          SkRasterHandleAllocator* fAllocator = nullptr;
@@ -38,7 +38,7 @@ index d50a632..ca48b64 100644
      };
  
      /**
-@@ -323,6 +325,11 @@ public:
+@@ -327,6 +329,11 @@ public:
       */
      virtual sk_sp<SkDevice> createDevice(const CreateInfo&, const SkPaint*) { return nullptr; }
  
@@ -51,7 +51,7 @@ index d50a632..ca48b64 100644
  
      // Ensure that non-RSXForm runs are passed to onDrawGlyphRunList.
 diff --git a/src/pdf/SkPDFDevice.cpp b/src/pdf/SkPDFDevice.cpp
-index 52517f5..215c3fb 100644
+index 52517f5dd2..215c3fbc9b 100644
 --- a/src/pdf/SkPDFDevice.cpp
 +++ b/src/pdf/SkPDFDevice.cpp
 @@ -66,6 +66,8 @@
@@ -282,7 +282,7 @@ index 52517f5..215c3fb 100644
          return;
      }
 diff --git a/src/pdf/SkPDFDevice.h b/src/pdf/SkPDFDevice.h
-index 7dbb2c3..715471f 100644
+index 7dbb2c3078..715471fdc5 100644
 --- a/src/pdf/SkPDFDevice.h
 +++ b/src/pdf/SkPDFDevice.h
 @@ -107,6 +107,7 @@ public:

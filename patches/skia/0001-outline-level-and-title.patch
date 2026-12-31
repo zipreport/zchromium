@@ -1,5 +1,5 @@
 diff --git a/include/docs/SkPDFDocument.h b/include/docs/SkPDFDocument.h
-index 50602bd..ebdb866 100644
+index 50602bd795..ebdb8668f4 100644
 --- a/include/docs/SkPDFDocument.h
 +++ b/include/docs/SkPDFDocument.h
 @@ -71,6 +71,14 @@ struct StructureElementNode {
@@ -18,7 +18,7 @@ index 50602bd..ebdb866 100644
  
  struct DateTime {
 diff --git a/src/pdf/SkPDFTag.cpp b/src/pdf/SkPDFTag.cpp
-index 65a4f2a..d0991fc 100644
+index 65a4f2aba8..d0991fcb06 100644
 --- a/src/pdf/SkPDFTag.cpp
 +++ b/src/pdf/SkPDFTag.cpp
 @@ -77,6 +77,8 @@ struct SkPDFStructElem {

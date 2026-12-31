@@ -1,5 +1,5 @@
 diff --git a/headless/lib/browser/headless_content_browser_client.cc b/headless/lib/browser/headless_content_browser_client.cc
-index 16e13d2d2b..f96ff380de 100644
+index bb66a80ab1..ebf92d2674 100644
 --- a/headless/lib/browser/headless_content_browser_client.cc
 +++ b/headless/lib/browser/headless_content_browser_client.cc
 @@ -79,6 +79,7 @@
@@ -10,7 +10,7 @@ index 16e13d2d2b..f96ff380de 100644
  #endif  // defined(ENABLE_PRINTING)
  
  namespace headless {
-@@ -355,6 +356,11 @@ void HeadlessContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -348,6 +349,11 @@ void HeadlessContentBrowserClient::AppendExtraCommandLineSwitches(
      static const char* const kForwardSwitches[] = {switches::kEnableGPU};
      command_line->CopySwitchesFrom(old_command_line, kForwardSwitches);
    }
@@ -39,7 +39,7 @@ index 8ed67f1607..e0b708b872 100644
    // Whether lazy loading of images and frames is enabled.
    bool lazy_load_enabled = true;
 diff --git a/printing/common/metafile_utils.cc b/printing/common/metafile_utils.cc
-index b7f98c365c..bbe14f4765 100644
+index e56b8bb391..f100f8f0ce 100644
 --- a/printing/common/metafile_utils.cc
 +++ b/printing/common/metafile_utils.cc
 @@ -4,17 +4,20 @@
@@ -93,12 +93,12 @@ index b7f98c365c..bbe14f4765 100644
  #if BUILDFLAG(IS_MAC)
    // Avoid macOS PDF-to-PostScript aborts on Skia alpha-gradient soft masks.
 diff --git a/printing/common/metafile_utils.h b/printing/common/metafile_utils.h
-index 27cc7aa198..7ef724d163 100644
+index 72f84a1c96..479cdd1f1f 100644
 --- a/printing/common/metafile_utils.h
 +++ b/printing/common/metafile_utils.h
-@@ -43,6 +43,10 @@ using TypefaceSerializationContext = ContentProxySet;
+@@ -55,6 +55,10 @@ using TypefaceSerializationContext = base::flat_set<TypefaceContentId>;
  // Stores the set of serialized image ids used by the content.
- using ImageSerializationContext = base::flat_set<uint64_t>;
+ using ImageSerializationContext = base::flat_set<ImageContentId>;
  
 +// The resolution of what a PDF can only hold as an image, such as blurred
 +// shadows. 300 without the switch.
@@ -138,10 +138,10 @@ index edcc5ac098..1f07734bfb 100755
      'std::optional<Length>',
      # Aligns like int (32 bits)
 diff --git a/third_party/blink/renderer/core/css/counters_attachment_context.cc b/third_party/blink/renderer/core/css/counters_attachment_context.cc
-index 7ebb775351..1b07abe875 100644
+index a94c6e8a89..f1100c00f2 100644
 --- a/third_party/blink/renderer/core/css/counters_attachment_context.cc
 +++ b/third_party/blink/renderer/core/css/counters_attachment_context.cc
-@@ -232,6 +232,12 @@ void CountersAttachmentContext::EnterObject(const LayoutObject& layout_object,
+@@ -239,6 +239,12 @@ void CountersAttachmentContext::EnterObject(const LayoutObject& layout_object,
           counter_directives->find(list_item_) == counter_directives->end())) {
        MaybeCreateListItemCounter(*element);
      }
@@ -154,7 +154,7 @@ index 7ebb775351..1b07abe875 100644
    }
  
    if (is_page_box) {
-@@ -300,6 +306,22 @@ void CountersAttachmentContext::LeaveObject(const LayoutObject& layout_object,
+@@ -322,6 +328,22 @@ void CountersAttachmentContext::LeaveObject(const LayoutObject& layout_object,
    }
  }
  
@@ -178,15 +178,15 @@ index 7ebb775351..1b07abe875 100644
  void CountersAttachmentContext::MaybeCreateListItemCounter(
      const Element& element) {
 diff --git a/third_party/blink/renderer/core/css/counters_attachment_context.h b/third_party/blink/renderer/core/css/counters_attachment_context.h
-index 5f0b921b39..da2a83234d 100644
+index f2fbbac29c..6c3d3a13c5 100644
 --- a/third_party/blink/renderer/core/css/counters_attachment_context.h
 +++ b/third_party/blink/renderer/core/css/counters_attachment_context.h
-@@ -117,10 +117,12 @@ class CORE_EXPORT CountersAttachmentContext {
+@@ -118,10 +118,12 @@ class CORE_EXPORT CountersAttachmentContext {
                            unsigned counter_type,
                            int counter_value);
    void MaybeCreateListItemCounter(const Element& element);
 +  void IncrementFootnoteCounter(const Element& element);
-   void EnterStyleContainmentScope();
+   void EnterStyleContainmentScope(const LayoutObject&);
    void LeaveStyleContainmentScope();
  
    AtomicString list_item_{"list-item"};
@@ -210,10 +210,10 @@ index b745bebbfc..2648280474 100644
      return CSSAttrType();
    }
 diff --git a/third_party/blink/renderer/core/css/css_identifier_value_mappings.h b/third_party/blink/renderer/core/css/css_identifier_value_mappings.h
-index 1facef2d38..e1e8b69c0b 100644
+index 360a3e59d3..0066ce8100 100644
 --- a/third_party/blink/renderer/core/css/css_identifier_value_mappings.h
 +++ b/third_party/blink/renderer/core/css/css_identifier_value_mappings.h
-@@ -547,6 +547,9 @@ inline CSSIdentifierValue::CSSIdentifierValue(EFloat e)
+@@ -548,6 +548,9 @@ inline CSSIdentifierValue::CSSIdentifierValue(EFloat e)
      case EFloat::kInlineEnd:
        value_id_ = CSSValueID::kInlineEnd;
        break;
@@ -223,7 +223,7 @@ index 1facef2d38..e1e8b69c0b 100644
    }
  }
  
-@@ -561,6 +564,8 @@ inline EFloat CSSIdentifierValue::ConvertTo() const {
+@@ -562,6 +565,8 @@ inline EFloat CSSIdentifierValue::ConvertTo() const {
        return EFloat::kInlineStart;
      case CSSValueID::kInlineEnd:
        return EFloat::kInlineEnd;
@@ -255,10 +255,10 @@ index 66cf6ce7dc..2a6438eb34 100644
    return text.ReleaseString();
  }
 diff --git a/third_party/blink/renderer/core/css/css_properties.json5 b/third_party/blink/renderer/core/css/css_properties.json5
-index d0bbf15320..6a2ee572a7 100644
+index 29f2e81b02..887f3f959d 100644
 --- a/third_party/blink/renderer/core/css/css_properties.json5
 +++ b/third_party/blink/renderer/core/css/css_properties.json5
-@@ -3298,6 +3298,67 @@
+@@ -3312,6 +3312,67 @@
        typedom_custom_ident: true,
        is_animation_affecting: true,
      },
@@ -326,7 +326,7 @@ index d0bbf15320..6a2ee572a7 100644
      {
        name: "container-type",
        property_methods: ["ParseSingleValue", "CSSValueFromComputedStyleInternal"],
-@@ -3747,7 +3808,7 @@
+@@ -3767,7 +3828,7 @@
        property_methods: ["CSSValueFromComputedStyleInternal"],
        field_template: "keyword",
        computed_style_protected_functions: ["getter"],
@@ -335,7 +335,7 @@ index d0bbf15320..6a2ee572a7 100644
        typedom_types: ["Keyword"],
        default_value: "none",
        name_for_methods: "Floating",
-@@ -4843,6 +4904,7 @@
+@@ -4872,6 +4933,7 @@
        interpolable: true,
        compositable: true,
        tracks_animated_source: true,
@@ -343,7 +343,7 @@ index d0bbf15320..6a2ee572a7 100644
        field_group: "svg",  // Not SVG, but frequently used with it.
        field_template: "primitive",
        default_value: "1.0",
-@@ -5371,6 +5433,7 @@
+@@ -5404,6 +5466,7 @@
      {
        name: "position",
        property_methods: ["CSSValueFromComputedStyleInternal"],
@@ -351,7 +351,7 @@ index d0bbf15320..6a2ee572a7 100644
        field_template: "keyword",
        keywords: [
          "static", "relative", "absolute", "fixed", "sticky"
-@@ -6058,6 +6121,24 @@
+@@ -6090,6 +6153,24 @@
        typedom_types: ["Keyword"],
        invalidate: ["paint"],
      },
@@ -377,7 +377,7 @@ index d0bbf15320..6a2ee572a7 100644
        name: "size",
        property_methods: ["ParseSingleValue"],
 diff --git a/third_party/blink/renderer/core/css/css_selector.cc b/third_party/blink/renderer/core/css/css_selector.cc
-index 3a651c4f39..54cc739748 100644
+index a124dcdca6..bf63f803cf 100644
 --- a/third_party/blink/renderer/core/css/css_selector.cc
 +++ b/third_party/blink/renderer/core/css/css_selector.cc
 @@ -376,8 +376,13 @@ unsigned CSSSelector::SpecificityForPage() const {
@@ -410,7 +410,7 @@ index 3a651c4f39..54cc739748 100644
        return kPseudoIdInterestButton;
      case kPseudoMarker:
        return kPseudoIdMarker;
-@@ -577,6 +584,8 @@ PseudoId CSSSelector::GetPseudoId(PseudoType type) {
+@@ -575,6 +582,8 @@ PseudoId CSSSelector::GetPseudoId(PseudoType type) {
      case kPseudoRelativeAnchor:
      case kPseudoRequired:
      case kPseudoRightPage:
@@ -419,7 +419,7 @@ index 3a651c4f39..54cc739748 100644
      case kPseudoRoot:
      case kPseudoScope:
      case kPseudoSeeking:
-@@ -710,6 +719,7 @@ constexpr static NameToPseudoStruct kPseudoTypeWithoutArgumentsMap[] = {
+@@ -708,6 +717,7 @@ constexpr static NameToPseudoStruct kPseudoTypeWithoutArgumentsMap[] = {
      {"autofill", CSSSelector::kPseudoAutofill},
      {"backdrop", CSSSelector::kPseudoBackdrop},
      {"before", CSSSelector::kPseudoBefore},
@@ -427,7 +427,7 @@ index 3a651c4f39..54cc739748 100644
      {"buffering", CSSSelector::kPseudoBuffering},
      {"checked", CSSSelector::kPseudoChecked},
      {"checkmark", CSSSelector::kPseudoCheckMark},
-@@ -737,6 +747,8 @@ constexpr static NameToPseudoStruct kPseudoTypeWithoutArgumentsMap[] = {
+@@ -735,6 +745,8 @@ constexpr static NameToPseudoStruct kPseudoTypeWithoutArgumentsMap[] = {
      {"focus", CSSSelector::kPseudoFocus},
      {"focus-visible", CSSSelector::kPseudoFocusVisible},
      {"focus-within", CSSSelector::kPseudoFocusWithin},
@@ -436,7 +436,7 @@ index 3a651c4f39..54cc739748 100644
      {"fullscreen", CSSSelector::kPseudoFullscreen},
      {"future", CSSSelector::kPseudoFutureCue},
      {"grammar-error", CSSSelector::kPseudoGrammarError},
-@@ -830,6 +842,7 @@ constexpr static NameToPseudoStruct kPseudoTypeWithArgumentsMap[] = {
+@@ -827,6 +839,7 @@ constexpr static NameToPseudoStruct kPseudoTypeWithArgumentsMap[] = {
      {"lang", CSSSelector::kPseudoLang},
      {"link-to", CSSSelector::kPseudoLinkTo},
      {"not", CSSSelector::kPseudoNot},
@@ -444,7 +444,7 @@ index 3a651c4f39..54cc739748 100644
      {"nth-child", CSSSelector::kPseudoNthChild},
      {"nth-last-child", CSSSelector::kPseudoNthLastChild},
      {"nth-last-of-type", CSSSelector::kPseudoNthLastOfType},
-@@ -1041,9 +1054,11 @@ void CSSSelector::UpdatePseudoPage(const AtomicString& value,
+@@ -1023,9 +1036,11 @@ void CSSSelector::UpdatePseudoPage(const AtomicString& value,
                                     const Document* document) {
    DCHECK_EQ(Match(), kPagePseudoClass);
    SetValue(value);
@@ -458,7 +458,7 @@ index 3a651c4f39..54cc739748 100644
      type = kPseudoUnknown;
    }
    bits_.set<PseudoTypeField>(type);
-@@ -1078,6 +1093,8 @@ void CSSSelector::UpdatePseudoType(AtomicString value,
+@@ -1060,6 +1075,8 @@ void CSSSelector::UpdatePseudoType(AtomicString value,
      case kPseudoExpandIcon:
      case kPseudoPickerIcon:
      case kPseudoInterestButton:
@@ -466,8 +466,8 @@ index 3a651c4f39..54cc739748 100644
 +    case kPseudoFootnoteMarker:
      case kPseudoCheckMark:
      case kPseudoBackdrop:
-     case kPseudoOverscrollBackdrop:
-@@ -1270,6 +1287,8 @@ void CSSSelector::UpdatePseudoType(AtomicString value,
+     case kPseudoCue:
+@@ -1258,6 +1275,8 @@ void CSSSelector::UpdatePseudoType(AtomicString value,
      case kPseudoFirstPage:
      case kPseudoLeftPage:
      case kPseudoRightPage:
@@ -476,7 +476,7 @@ index 3a651c4f39..54cc739748 100644
        bits_.set<PseudoTypeField>(kPseudoUnknown);
        break;
    }
-@@ -1397,7 +1416,8 @@ void CSSSelector::SerializeSimpleSelector(StringBuilder& builder,
+@@ -1385,7 +1404,8 @@ void CSSSelector::SerializeSimpleSelector(StringBuilder& builder,
        case kPseudoNthChild:
        case kPseudoNthLastChild:
        case kPseudoNthOfType:
@@ -486,7 +486,7 @@ index 3a651c4f39..54cc739748 100644
          builder.Append('(');
  
          // https://drafts.csswg.org/css-syntax/#serializing-anb
-@@ -1882,6 +1902,8 @@ bool CSSSelector::IsTreeAbidingPseudoElement() const {
+@@ -1870,6 +1890,8 @@ bool CSSSelector::IsTreeAbidingPseudoElement() const {
            GetPseudoType() == kPseudoExpandIcon ||
            GetPseudoType() == kPseudoPickerIcon ||
            GetPseudoType() == kPseudoInterestButton ||
@@ -495,7 +495,7 @@ index 3a651c4f39..54cc739748 100644
            GetPseudoType() == kPseudoMarker ||
            GetPseudoType() == kPseudoPlaceholder ||
            GetPseudoType() == kPseudoFileSelectorButton ||
-@@ -1928,6 +1950,8 @@ bool CSSSelector::IsAllowedAfterPart() const {
+@@ -1915,6 +1937,8 @@ bool CSSSelector::IsAllowedAfterPart() const {
      case kPseudoExpandIcon:
      case kPseudoPickerIcon:
      case kPseudoInterestButton:
@@ -504,7 +504,7 @@ index 3a651c4f39..54cc739748 100644
      case kPseudoPlaceholder:
      case kPseudoFileSelectorButton:
      case kPseudoFirstLine:
-@@ -2108,6 +2132,8 @@ bool CSSSelector::IsAllowedAfterPart() const {
+@@ -2094,6 +2118,8 @@ bool CSSSelector::IsAllowedAfterPart() const {
      case kPseudoFirstPage:
      case kPseudoLeftPage:
      case kPseudoRightPage:
@@ -514,7 +514,7 @@ index 3a651c4f39..54cc739748 100644
  
      // These are structural pseudo-classes, which should not be allowed.
 diff --git a/third_party/blink/renderer/core/css/css_selector.h b/third_party/blink/renderer/core/css/css_selector.h
-index 8ba25b0aa2..3ff3a13391 100644
+index 3390bef3e9..38fe4e0e7a 100644
 --- a/third_party/blink/renderer/core/css/css_selector.h
 +++ b/third_party/blink/renderer/core/css/css_selector.h
 @@ -277,6 +277,8 @@ class CORE_EXPORT CSSSelector {
@@ -536,10 +536,10 @@ index 8ba25b0aa2..3ff3a13391 100644
      kPseudoScope,
      kPseudoScrollbar,
 diff --git a/third_party/blink/renderer/core/css/css_value.cc b/third_party/blink/renderer/core/css/css_value.cc
-index 618468f498..95e0104525 100644
+index 77b1a65068..4e4e69a9c7 100644
 --- a/third_party/blink/renderer/core/css/css_value.cc
 +++ b/third_party/blink/renderer/core/css/css_value.cc
-@@ -717,6 +717,16 @@ const CSSValue& CSSValue::PopulateWithTreeScope(
+@@ -747,6 +747,16 @@ const CSSValue& CSSValue::PopulateWithTreeScope(
      case kTriggerAttachmentClass:
        return To<cssvalue::CSSTriggerAttachmentValue>(this)
            ->PopulateWithTreeScope(tree_scope);
@@ -557,7 +557,7 @@ index 618468f498..95e0104525 100644
        NOTREACHED();
    }
 diff --git a/third_party/blink/renderer/core/css/css_value_keywords.json5 b/third_party/blink/renderer/core/css/css_value_keywords.json5
-index b5ac877000..e29e317a4e 100644
+index 115d0fff3d..9707e50031 100644
 --- a/third_party/blink/renderer/core/css/css_value_keywords.json5
 +++ b/third_party/blink/renderer/core/css/css_value_keywords.json5
 @@ -495,6 +495,12 @@
@@ -604,7 +604,7 @@ index b5ac877000..e29e317a4e 100644
      // normal
      "reverse",
 diff --git a/third_party/blink/renderer/core/css/invalidation/rule_invalidation_data_visitor.cc b/third_party/blink/renderer/core/css/invalidation/rule_invalidation_data_visitor.cc
-index 23d1106c6d..1fcdd0fa86 100644
+index e363eba9e8..b871da9e7e 100644
 --- a/third_party/blink/renderer/core/css/invalidation/rule_invalidation_data_visitor.cc
 +++ b/third_party/blink/renderer/core/css/invalidation/rule_invalidation_data_visitor.cc
 @@ -100,6 +100,8 @@ bool SupportsInvalidation(CSSSelector::PseudoType type) {
@@ -616,7 +616,7 @@ index 23d1106c6d..1fcdd0fa86 100644
      case CSSSelector::kPseudoExpandIcon:
      case CSSSelector::kPseudoPickerIcon:
      case CSSSelector::kPseudoMarker:
-@@ -211,6 +213,8 @@ bool SupportsInvalidation(CSSSelector::PseudoType type) {
+@@ -210,6 +212,8 @@ bool SupportsInvalidation(CSSSelector::PseudoType type) {
      case CSSSelector::kPseudoUnknown:
      case CSSSelector::kPseudoLeftPage:
      case CSSSelector::kPseudoRightPage:
@@ -639,7 +639,7 @@ index a15e8e1d66..44d517b1b9 100644
      kTotalMarginCount
    };
 diff --git a/third_party/blink/renderer/core/css/page_rule_collector.cc b/third_party/blink/renderer/core/css/page_rule_collector.cc
-index 9d2a1719ad..042506154d 100644
+index 69de5f52ae..e74576348b 100644
 --- a/third_party/blink/renderer/core/css/page_rule_collector.cc
 +++ b/third_party/blink/renderer/core/css/page_rule_collector.cc
 @@ -63,15 +63,20 @@ PageRuleCollector::PageRuleCollector(const ComputedStyle* root_element_style,
@@ -668,20 +668,20 @@ index 9d2a1719ad..042506154d 100644
 @@ -92,15 +97,15 @@ void PageRuleCollector::MatchPageRules(RuleSet* rules,
    // TODO(crbug.com/463591206): We're only sorting within each RuleSet,
    // which seems wrong.
-   std::stable_sort(matched_page_rules.begin(), matched_page_rules.end(),
--                   [layer_map](const CascadeLayered<StyleRulePage>& r1,
-+                   [this, layer_map](const CascadeLayered<StyleRulePage>& r1,
-                                const CascadeLayered<StyleRulePage>& r2) {
-                      std::weak_ordering ordering =
-                          CascadeLayerMap::CompareLayerOrder(layer_map, r1, r2);
-                      if (ordering != 0) {
-                        return ordering < 0;
-                      }
--                     return r1.value->Selector()->Specificity() <
--                            r2.value->Selector()->Specificity();
-+                     return MatchingSpecificity(*r1.value) <
-+                            MatchingSpecificity(*r2.value);
-                    });
+   StableSort(matched_page_rules,
+-             [layer_map](const CascadeLayered<StyleRulePage>& r1,
++             [this, layer_map](const CascadeLayered<StyleRulePage>& r1,
+                          const CascadeLayered<StyleRulePage>& r2) {
+                std::weak_ordering ordering =
+                    CascadeLayerMap::CompareLayerOrder(layer_map, r1, r2);
+                if (ordering != 0) {
+                  return ordering < 0;
+                }
+-               return r1.value->Selector()->Specificity() <
+-                      r2.value->Selector()->Specificity();
++               return MatchingSpecificity(*r1.value) <
++                      MatchingSpecificity(*r2.value);
+              });
  
    if (origin == CascadeOrigin::kAuthor) {
 @@ -135,9 +140,25 @@ void PageRuleCollector::MatchPageRules(RuleSet* rules,
@@ -819,7 +819,7 @@ index 34f889e791..db13b83d59 100644
  };
  
 diff --git a/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc b/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc
-index 950447f0b2..fbbfb1a853 100644
+index 98667e1ad6..b4c445a033 100644
 --- a/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_at_rule_id.cc
 @@ -41,6 +41,7 @@ constexpr AtRuleEntry kAtRuleEntries[] = {
@@ -831,7 +831,7 @@ index 950447f0b2..fbbfb1a853 100644
      {"keyframes", CSSAtRuleID::kCSSAtRuleKeyframes, WebFeature::kCSSAtRuleKeyframes},
      {"layer", CSSAtRuleID::kCSSAtRuleLayer, WebFeature::kCSSCascadeLayers},
 diff --git a/third_party/blink/renderer/core/css/parser/css_at_rule_id.h b/third_party/blink/renderer/core/css/parser/css_at_rule_id.h
-index 132d1e1b52..a970306063 100644
+index 85da2e1083..10e21d2b1e 100644
 --- a/third_party/blink/renderer/core/css/parser/css_at_rule_id.h
 +++ b/third_party/blink/renderer/core/css/parser/css_at_rule_id.h
 @@ -58,6 +58,8 @@ enum class CSSAtRuleID {
@@ -844,46 +844,24 @@ index 132d1e1b52..a970306063 100644
    kCSSAtRuleFunction,
    kCSSAtRuleMixin,
 diff --git a/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc b/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
-index 1f7bdd720f..2c55fec898 100644
+index ab705f8d7d..c3ac6ec862 100644
 --- a/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_parser_fast_paths.cc
-@@ -1230,6 +1230,7 @@ bool CSSParserFastPaths::IsValidKeywordPropertyAndValue(
-       return value_id == CSSValueID::kLeft || value_id == CSSValueID::kRight ||
-              value_id == CSSValueID::kInlineStart ||
-              value_id == CSSValueID::kInlineEnd ||
-+             value_id == CSSValueID::kFootnote ||
-              value_id == CSSValueID::kNone;
-     case CSSPropertyID::kForcedColorAdjust:
-       return value_id == CSSValueID::kNone || value_id == CSSValueID::kAuto ||
-@@ -1297,11 +1298,18 @@ bool CSSParserFastPaths::IsValidKeywordPropertyAndValue(
-     case CSSPropertyID::kBreakBefore:
-       return value_id == CSSValueID::kAuto || value_id == CSSValueID::kAvoid ||
-              value_id == CSSValueID::kAvoidPage ||
-+             value_id == CSSValueID::kAlways ||
-              value_id == CSSValueID::kPage || value_id == CSSValueID::kLeft ||
-              value_id == CSSValueID::kRight || value_id == CSSValueID::kRecto ||
-              value_id == CSSValueID::kVerso ||
-              value_id == CSSValueID::kAvoidColumn ||
-              value_id == CSSValueID::kColumn;
-+    case CSSPropertyID::kFootnoteDisplay:
-+      return value_id == CSSValueID::kBlock ||
-+             value_id == CSSValueID::kInline || value_id == CSSValueID::kCompact;
-+    case CSSPropertyID::kFootnotePolicy:
-+      return value_id == CSSValueID::kAuto || value_id == CSSValueID::kLine ||
-+             value_id == CSSValueID::kBlock;
-     case CSSPropertyID::kBreakInside:
-       return value_id == CSSValueID::kAuto || value_id == CSSValueID::kAvoid ||
-              value_id == CSSValueID::kAvoidPage ||
-@@ -1796,6 +1804,8 @@ CSSBitset CSSParserFastPaths::handled_by_keyword_fast_paths_properties_{{
-     CSSPropertyID::kBreakAfter,
-     CSSPropertyID::kBreakBefore,
-     CSSPropertyID::kBreakInside,
-+    CSSPropertyID::kFootnoteDisplay,
-+    CSSPropertyID::kFootnotePolicy,
-     CSSPropertyID::kPageMarginSafety,
-     CSSPropertyID::kPageOrientation,
-     CSSPropertyID::kPointerEvents,
-@@ -1982,6 +1992,11 @@ static CSSValue* ParseKeywordValue(CSSPropertyID property_id,
+@@ -1141,6 +1141,13 @@ bool CSSParserFastPaths::IsValidKeywordPropertyAndValue(
+   switch (property_id) {
+     case CSSPropertyID::kAll:
+       return false;  // Only accepts css-wide keywords
++    case CSSPropertyID::kBreakAfter:
++    case CSSPropertyID::kBreakBefore:
++      // Another name for "page", and not a value of its own.
++      if (value_id == CSSValueID::kAlways) {
++        return true;
++      }
++      break;
+     case CSSPropertyID::kOutlineStyle:
+       if (value_id == CSSValueID::kAuto) {
+         return true;
+@@ -1386,6 +1393,11 @@ static CSSValue* ParseKeywordValue(CSSPropertyID property_id,
                                                           context->Mode())) {
      css_parsing_utils::CountKeywordOnlyPropertyUsage(property_id, *context,
                                                       value_id);
@@ -896,10 +874,10 @@ index 1f7bdd720f..2c55fec898 100644
    }
    css_parsing_utils::WarnInvalidKeywordPropertyUsage(property_id, *context,
 diff --git a/third_party/blink/renderer/core/css/parser/css_parser_impl.cc b/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
-index 41f796e9c3..14677b52dc 100644
+index 06884144f4..41bc24a482 100644
 --- a/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
 +++ b/third_party/blink/renderer/core/css/parser/css_parser_impl.cc
-@@ -556,44 +556,85 @@ CSSSelectorList* CSSParserImpl::ParsePageSelector(
+@@ -575,44 +575,85 @@ CSSSelectorList* CSSParserImpl::ParsePageSelector(
      const CSSParserContext& context) {
    // We only support a small subset of the css-page spec.
    stream.ConsumeWhitespace();
@@ -1018,7 +996,7 @@ index 41f796e9c3..14677b52dc 100644
    return CSSSelectorList::AdoptSelectorVector(
        base::span<CSSSelector>(selectors));
  }
-@@ -981,6 +1022,7 @@ StyleRuleBase* CSSParserImpl::ConsumeAtRuleContents(
+@@ -998,6 +1039,7 @@ StyleRuleBase* CSSParserImpl::ConsumeAtRuleContents(
      case CSSAtRuleID::kCSSAtRuleRightTop:
      case CSSAtRuleID::kCSSAtRuleRightMiddle:
      case CSSAtRuleID::kCSSAtRuleRightBottom:
@@ -1027,7 +1005,7 @@ index 41f796e9c3..14677b52dc 100644
      case CSSAtRuleID::kCSSAtRuleCustomMedia:
        return ConsumeCustomMediaRule(stream);
 diff --git a/third_party/blink/renderer/core/css/parser/css_parser_impl.h b/third_party/blink/renderer/core/css/parser/css_parser_impl.h
-index aac6d93c13..21fab8d6e9 100644
+index 50b6b8c5cd..5b81a917fa 100644
 --- a/third_party/blink/renderer/core/css/parser/css_parser_impl.h
 +++ b/third_party/blink/renderer/core/css/parser/css_parser_impl.h
 @@ -137,6 +137,7 @@ class CORE_EXPORT CSSParserImpl {
@@ -1039,10 +1017,10 @@ index aac6d93c13..21fab8d6e9 100644
  
    // Conditional rules can nest inside style rules (see kNestedGroupRules)
 diff --git a/third_party/blink/renderer/core/css/properties/computed_style_utils.cc b/third_party/blink/renderer/core/css/properties/computed_style_utils.cc
-index 5ce06f25f7..addfdc3adb 100644
+index 3a63f82a26..6f72877fa4 100644
 --- a/third_party/blink/renderer/core/css/properties/computed_style_utils.cc
 +++ b/third_party/blink/renderer/core/css/properties/computed_style_utils.cc
-@@ -3515,6 +3515,26 @@ CSSValueID ValueForQuoteType(const QuoteType quote_type) {
+@@ -3524,6 +3524,26 @@ CSSValueID ValueForQuoteType(const QuoteType quote_type) {
  
  namespace {
  
@@ -1069,7 +1047,7 @@ index 5ce06f25f7..addfdc3adb 100644
  CSSValue* CounterValueFromCounterData(const ContentData& content_data) {
    const auto& counter = To<CounterContentData>(content_data);
    auto* identifier =
-@@ -3533,6 +3553,51 @@ CSSValue* CounterValueFromCounterData(const ContentData& content_data) {
+@@ -3542,6 +3562,51 @@ CSSValue* CounterValueFromCounterData(const ContentData& content_data) {
  
  }  // namespace
  
@@ -1121,7 +1099,7 @@ index 5ce06f25f7..addfdc3adb 100644
  CSSValue* ComputedStyleUtils::ValueForContentData(const ComputedStyle& style,
                                                    bool allow_visited_style,
                                                    CSSValuePhase value_phase) {
-@@ -3565,6 +3630,9 @@ CSSValue* ComputedStyleUtils::ValueForContentData(const ComputedStyle& style,
+@@ -3574,6 +3639,9 @@ CSSValue* ComputedStyleUtils::ValueForContentData(const ComputedStyle& style,
      } else if (content_data->IsQuote()) {
        const QuoteType quote_type = To<QuoteContentData>(content_data)->Quote();
        list->Append(*CSSIdentifierValue::Create(ValueForQuoteType(quote_type)));
@@ -1145,10 +1123,10 @@ index db9c7fb687..e6783bcc0a 100644
                                         bool allow_visited_style,
                                         CSSValuePhase value_phase);
 diff --git a/third_party/blink/renderer/core/css/properties/css_parsing_utils.cc b/third_party/blink/renderer/core/css/properties/css_parsing_utils.cc
-index 59e509c07b..35582c4a40 100644
+index 51f102a4c8..12acb6738c 100644
 --- a/third_party/blink/renderer/core/css/properties/css_parsing_utils.cc
 +++ b/third_party/blink/renderer/core/css/properties/css_parsing_utils.cc
-@@ -4142,7 +4142,17 @@ const CSSValue* ParseLonghand(CSSPropertyID unresolved_property,
+@@ -4120,7 +4120,17 @@ const CSSValue* ParseLonghand(CSSPropertyID unresolved_property,
      if (CSSParserFastPaths::IsValidKeywordPropertyAndValue(
              property_id, stream.Peek().Id(), context.Mode())) {
        CountKeywordOnlyPropertyUsage(property_id, context, value_id);
@@ -1167,7 +1145,7 @@ index 59e509c07b..35582c4a40 100644
      }
      WarnInvalidKeywordPropertyUsage(property_id, context, value_id);
      return nullptr;
-@@ -9722,6 +9732,92 @@ CSSValue* ConsumeContainerName(CSSParserTokenStream& stream,
+@@ -9702,6 +9712,92 @@ CSSValue* ConsumeContainerName(CSSParserTokenStream& stream,
    return list->length() ? list : nullptr;
  }
  
@@ -1261,7 +1239,7 @@ index 59e509c07b..35582c4a40 100644
                                 const CSSParserContext& context) {
    // container-type: normal | [ [ size | inline-size ] || scroll-state ||
 diff --git a/third_party/blink/renderer/core/css/properties/css_parsing_utils.h b/third_party/blink/renderer/core/css/properties/css_parsing_utils.h
-index 2187aa3bcc..ae81ce7e16 100644
+index 96dda45c34..68faf9ff95 100644
 --- a/third_party/blink/renderer/core/css/properties/css_parsing_utils.h
 +++ b/third_party/blink/renderer/core/css/properties/css_parsing_utils.h
 @@ -31,6 +31,8 @@
@@ -1273,7 +1251,7 @@ index 2187aa3bcc..ae81ce7e16 100644
  namespace cssvalue {
  class CSSScopedKeywordValue;
  class CSSURIValue;
-@@ -857,6 +859,10 @@ CSSValue* ConsumeSingleContainerName(CSSParserTokenStream&,
+@@ -854,6 +856,10 @@ CSSValue* ConsumeSingleContainerName(CSSParserTokenStream&,
  CSSValue* ConsumeContainerName(CSSParserTokenStream&,
                                 const CSSParserContext&,
                                 CSSParserLocalContext&);
@@ -1285,10 +1263,10 @@ index 2187aa3bcc..ae81ce7e16 100644
  
  UnitlessQuirk UnitlessUnlessShorthand(CSSParserLocalContext&);
 diff --git a/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc b/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
-index 410e992a79..f94b9f150b 100644
+index 2e724fb51e..11c2cdab4f 100644
 --- a/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
 +++ b/third_party/blink/renderer/core/css/properties/longhands/longhands_custom.cc
-@@ -3145,6 +3145,30 @@ const CSSValue* ContainIntrinsicHeight::CSSValueFromComputedStyleInternal(
+@@ -3133,6 +3133,30 @@ const CSSValue* ContainIntrinsicHeight::CSSValueFromComputedStyleInternal(
        style, style.ContainIntrinsicHeight());
  }
  
@@ -1319,7 +1297,7 @@ index 410e992a79..f94b9f150b 100644
  const CSSValue* ContainerName::CSSValueFromComputedStyleInternal(
      const ComputedStyle& style,
      const LayoutObject* layout_object,
-@@ -3289,6 +3313,12 @@ const CSSValue* ParseContentValue(CSSParserTokenStream& stream,
+@@ -3277,6 +3301,12 @@ const CSSValue* ParseContentValue(CSSParserTokenStream& stream,
        } else if (stream.Peek().FunctionId() == CSSValueID::kCounters) {
          parsed_value =
              ConsumeCounterContent(stream, context, local_context, true);
@@ -1332,7 +1310,7 @@ index 410e992a79..f94b9f150b 100644
        }
      }
      if (!parsed_value) {
-@@ -3394,6 +3424,216 @@ String GetStringFromCSSStringValue(const CSSValue& value,
+@@ -3382,6 +3412,216 @@ String GetStringFromCSSStringValue(const CSSValue& value,
  
  }  // namespace
  
@@ -1549,7 +1527,7 @@ index 410e992a79..f94b9f150b 100644
  void Content::ApplyValue(StyleResolverState& state,
                           const CSSValue& value,
                           ValueModeFlags) const {
-@@ -3430,6 +3670,9 @@ void Content::ApplyValue(StyleResolverState& state,
+@@ -3418,6 +3658,9 @@ void Content::ApplyValue(StyleResolverState& state,
            counter_value->ListStyleIsSymbolsFunction()
                ? &counter_value->ListStyleSymbolsFunction()
                : nullptr);
@@ -1559,7 +1537,7 @@ index 410e992a79..f94b9f150b 100644
      } else if (auto* item_identifier_value =
                     DynamicTo<CSSIdentifierValue>(item.Get())) {
        QuoteType quote_type;
-@@ -8611,6 +8854,12 @@ const CSSValue* Position::CSSValueFromComputedStyleInternal(
+@@ -8625,6 +8868,12 @@ const CSSValue* Position::CSSValueFromComputedStyleInternal(
      const LayoutObject*,
      bool allow_visited_style,
      CSSValuePhase value_phase) const {
@@ -1572,7 +1550,7 @@ index 410e992a79..f94b9f150b 100644
    return CSSIdentifierValue::Create(style.PositionInternal());
  }
  
-@@ -9602,7 +9851,9 @@ static CSSValue* ConsumePageSize(CSSParserTokenStream& stream) {
+@@ -9604,7 +9853,9 @@ static CSSValue* ConsumePageSize(CSSParserTokenStream& stream) {
    return css_parsing_utils::ConsumeIdent<
        CSSValueID::kA3, CSSValueID::kA4, CSSValueID::kA5, CSSValueID::kB4,
        CSSValueID::kB5, CSSValueID::kJisB5, CSSValueID::kJisB4,
@@ -1583,7 +1561,7 @@ index 410e992a79..f94b9f150b 100644
  }
  
  static float MmToPx(float mm) {
-@@ -9634,11 +9885,131 @@ static gfx::SizeF GetPageSizeFromName(
+@@ -9636,11 +9887,131 @@ static gfx::SizeF GetPageSizeFromName(
        return gfx::SizeF(InchToPx(8.5), InchToPx(14));
      case CSSValueID::kLedger:
        return gfx::SizeF(InchToPx(11), InchToPx(17));
@@ -1716,10 +1694,10 @@ index 410e992a79..f94b9f150b 100644
      CSSParserTokenStream& stream,
      const CSSParserContext& context,
 diff --git a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
-index 149f5bcf59..5573eb953a 100644
+index 74e8aade61..141973c407 100644
 --- a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
 +++ b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.cc
-@@ -342,6 +342,19 @@ void ScopedStyleResolver::MatchPageRules(PageRuleCollector& collector) {
+@@ -366,6 +366,19 @@ void ScopedStyleResolver::MatchPageRules(PageRuleCollector& collector) {
    }
  }
  
@@ -1740,10 +1718,10 @@ index 149f5bcf59..5573eb953a 100644
      const ActiveStyleSheetVector& sheets) {
    cascade_layer_map_ = MakeGarbageCollected<CascadeLayerMap>(sheets);
 diff --git a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
-index 57e0856676..f6034ba005 100644
+index cf669cd2d3..fc687fe9e8 100644
 --- a/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
 +++ b/third_party/blink/renderer/core/css/resolver/scoped_style_resolver.h
-@@ -115,6 +115,7 @@ class CORE_EXPORT ScopedStyleResolver final
+@@ -117,6 +117,7 @@ class CORE_EXPORT ScopedStyleResolver final
    void CollectMatchingPartPseudoRules(ElementRuleCollector&,
                                        PartNames* part_names);
    void MatchPageRules(PageRuleCollector&);
@@ -1752,10 +1730,10 @@ index 57e0856676..f6034ba005 100644
                           HeapHashSet<Member<const StyleSheetContents>>&
                               visited_shared_style_sheet_contents) const;
 diff --git a/third_party/blink/renderer/core/css/resolver/style_adjuster.cc b/third_party/blink/renderer/core/css/resolver/style_adjuster.cc
-index 9861722a26..9652f98c5f 100644
+index 39fa2d3aa6..0748a38e43 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_adjuster.cc
 +++ b/third_party/blink/renderer/core/css/resolver/style_adjuster.cc
-@@ -1121,6 +1121,10 @@ void StyleAdjuster::AdjustComputedStyle(StyleResolverState& state,
+@@ -1158,6 +1158,10 @@ void StyleAdjuster::AdjustComputedStyle(StyleResolverState& state,
    DCHECK(state.LayoutParentStyle());
    DCHECK(state.ParentStyle());
    ComputedStyleBuilder& builder = state.StyleBuilder();
@@ -1767,10 +1745,10 @@ index 9861722a26..9652f98c5f 100644
    const ComputedStyle& layout_parent_style = *state.LayoutParentStyle();
    const auto* svg_element = DynamicTo<SVGElement>(element);
 diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver.cc b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
-index b049ae608e..3acb6c4e41 100644
+index 69cbc035ce..d54762ce44 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_resolver.cc
 +++ b/third_party/blink/renderer/core/css/resolver/style_resolver.cc
-@@ -94,6 +94,7 @@
+@@ -95,6 +95,7 @@
  #include "third_party/blink/renderer/core/css/style_sheet_contents.h"
  #include "third_party/blink/renderer/core/dom/element.h"
  #include "third_party/blink/renderer/core/dom/first_letter_pseudo_element.h"
@@ -1793,54 +1771,54 @@ index b049ae608e..3acb6c4e41 100644
  
  namespace {
 @@ -658,6 +666,47 @@ static CSSPropertyValueSet* RightToLeftDeclaration() {
-   return right_to_left_decl;
+   return *right_to_left_decl;
  }
  
 +// Default styles of ::footnote-call and ::footnote-marker. They are not in a UA
 +// sheet, as whether an element is a footnote depends on its style.
 +static CSSPropertyValueSet* FootnoteCallUserAgentDeclarations() {
-+  DEFINE_STATIC_LOCAL(
-+      Persistent<MutableCSSPropertyValueSet>, decl,
-+      (MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)));
-+  if (decl->IsEmpty()) {
-+    decl->ParseDeclarationList(
++  static base::NoDestructor<Persistent<MutableCSSPropertyValueSet>> decl{
++      MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)};
++  CHECK(IsMainThread());
++  if ((*decl)->IsEmpty()) {
++    (*decl)->ParseDeclarationList(
 +        "content: counter(footnote); font-size: 65%; vertical-align: super; "
 +        "line-height: 0",
 +        SecureContextMode::kInsecureContext,
 +        /*context_style_sheet=*/nullptr);
 +  }
-+  return decl;
++  return *decl;
 +}
 +
 +static CSSPropertyValueSet* FootnoteMarkerUserAgentDeclarations() {
-+  DEFINE_STATIC_LOCAL(
-+      Persistent<MutableCSSPropertyValueSet>, decl,
-+      (MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)));
-+  if (decl->IsEmpty()) {
-+    decl->ParseDeclarationList("content: counter(footnote) '. '",
++  static base::NoDestructor<Persistent<MutableCSSPropertyValueSet>> decl{
++      MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)};
++  CHECK(IsMainThread());
++  if ((*decl)->IsEmpty()) {
++    (*decl)->ParseDeclarationList("content: counter(footnote) '. '",
 +                               SecureContextMode::kInsecureContext,
 +                               /*context_style_sheet=*/nullptr);
 +  }
-+  return decl;
++  return *decl;
 +}
 +
 +// Space between the text and the footnotes.
 +static CSSPropertyValueSet* FootnoteAreaUserAgentDeclarations() {
-+  DEFINE_STATIC_LOCAL(
-+      Persistent<MutableCSSPropertyValueSet>, decl,
-+      (MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)));
-+  if (decl->IsEmpty()) {
-+    decl->ParseDeclarationList("margin-block-start: 12px",
++  static base::NoDestructor<Persistent<MutableCSSPropertyValueSet>> decl{
++      MakeGarbageCollected<MutableCSSPropertyValueSet>(kHTMLStandardMode)};
++  CHECK(IsMainThread());
++  if ((*decl)->IsEmpty()) {
++    (*decl)->ParseDeclarationList("margin-block-start: 12px",
 +                               SecureContextMode::kInsecureContext,
 +                               /*context_style_sheet=*/nullptr);
 +  }
-+  return decl;
++  return *decl;
 +}
 +
  static CSSPropertyValueSet* DocumentElementUserAgentDeclarations() {
-   DEFINE_STATIC_LOCAL(
-       Persistent<MutableCSSPropertyValueSet>, document_element_ua_decl,
-@@ -1349,6 +1398,23 @@ void StyleResolver::MatchAllRules(StyleResolverState& state,
+   static base::NoDestructor<Persistent<MutableCSSPropertyValueSet>>
+       document_element_ua_decl{
+@@ -1362,6 +1411,23 @@ void StyleResolver::MatchAllRules(StyleResolverState& state,
                                    bool include_smil_properties) {
    Element& element = state.GetElement();
    MatchUARules(element, collector);
@@ -1864,7 +1842,7 @@ index b049ae608e..3acb6c4e41 100644
    MatchUserRules(collector);
  
    // Now check author rules, beginning first with presentational attributes
-@@ -2427,6 +2493,51 @@ class ViewportSizeChangeScopeForPrinting {
+@@ -2438,6 +2504,51 @@ class ViewportSizeChangeScopeForPrinting {
    std::optional<PhysicalSize> document_icb_size_;
  };
  
@@ -1916,7 +1894,7 @@ index b049ae608e..3acb6c4e41 100644
  const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
                                                   const AtomicString& page_name,
                                                   float page_fitting_scale,
-@@ -2447,6 +2558,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2458,6 +2569,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    StyleResolverState state(GetDocument(), *root_element,
                             nullptr /* StyleRecalcContext */,
                             StyleRequest(parent_style));
@@ -1924,7 +1902,7 @@ index b049ae608e..3acb6c4e41 100644
    state.CreateNewStyle(InitialStyleForElement(), *parent_style);
  
    auto& builder = state.StyleBuilder();
-@@ -2461,7 +2573,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2472,7 +2584,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
  
    PageRuleCollector collector(parent_style, CSSAtRuleID::kCSSAtRulePage,
                                page_index, page_name,
@@ -1936,7 +1914,7 @@ index b049ae608e..3acb6c4e41 100644
  
    collector.MatchPageRules(CSSDefaultStyleSheets::Instance().DefaultHtmlStyle(),
                             CascadeOrigin::kUserAgent, nullptr /* tree_scope */,
-@@ -2505,6 +2620,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2516,6 +2631,7 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    if (!ignore_author_style) {
      if (ScopedStyleResolver* scoped_resolver =
              GetDocument().GetScopedStyleResolver()) {
@@ -1944,7 +1922,7 @@ index b049ae608e..3acb6c4e41 100644
        scoped_resolver->MatchPageRules(collector);
      }
    }
-@@ -2514,7 +2630,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
+@@ -2525,7 +2641,10 @@ const ComputedStyle& StyleResolver::StyleForPage(uint32_t page_index,
    state.LoadPendingResources();
  
    // Now return the style.
@@ -1956,7 +1934,7 @@ index b049ae608e..3acb6c4e41 100644
  }
  
  void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
-@@ -2548,7 +2667,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2559,7 +2678,8 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
        {PageMarginsStyle::BottomRightCorner,
         CSSAtRuleID::kCSSAtRuleBottomRightCorner},
        {PageMarginsStyle::BottomLeftCorner,
@@ -1966,7 +1944,7 @@ index b049ae608e..3acb6c4e41 100644
  
    // Temporarily set the viewport size to the size of the default page box
    // specified in the print parameters.
-@@ -2558,21 +2678,39 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2569,21 +2689,39 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
      StyleResolverState margin_state(GetDocument(), *root_element,
                                      /*StyleRecalcContext=*/nullptr,
                                      StyleRequest(&page_style));
@@ -2007,7 +1985,7 @@ index b049ae608e..3acb6c4e41 100644
        scoped_resolver->MatchPageRules(margin_rule_collector);
      }
  
-@@ -2586,15 +2724,65 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
+@@ -2597,15 +2735,65 @@ void StyleResolver::StyleForPageMargins(const ComputedStyle& page_style,
  
  void StyleResolver::LoadPaginationResources() {
    // Compute style for pages and page margins (LoadPendingResources()), to
@@ -2082,7 +2060,7 @@ index b049ae608e..3acb6c4e41 100644
  }
  
  const ComputedStyle& StyleResolver::InitialStyle() const {
-@@ -3597,6 +3785,7 @@ void StyleResolver::UpdateMediaType() {
+@@ -3635,6 +3823,7 @@ void StyleResolver::UpdateMediaType() {
  void StyleResolver::Trace(Visitor* visitor) const {
    visitor->Trace(matched_properties_cache_);
    visitor->Trace(initial_style_);
@@ -2091,7 +2069,7 @@ index b049ae608e..3acb6c4e41 100644
    visitor->Trace(document_);
    visitor->Trace(tracker_);
 diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver.h b/third_party/blink/renderer/core/css/resolver/style_resolver.h
-index e4423ca72c..f6b20c1566 100644
+index ac3e011463..c83071fa7b 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_resolver.h
 +++ b/third_party/blink/renderer/core/css/resolver/style_resolver.h
 @@ -43,6 +43,8 @@
@@ -2103,7 +2081,7 @@ index e4423ca72c..f6b20c1566 100644
  class CompositorKeyframeValue;
  class ContainerSelector;
  class CSSPropertyValueSet;
-@@ -423,6 +425,8 @@ class CORE_EXPORT StyleResolver final : public GarbageCollected<StyleResolver> {
+@@ -419,6 +421,8 @@ class CORE_EXPORT StyleResolver final : public GarbageCollected<StyleResolver> {
  
    // This member is on a hot-path for creating ComputedStyle objects.
    mutable Member<const ComputedStyle> initial_style_;
@@ -2113,7 +2091,7 @@ index e4423ca72c..f6b20c1566 100644
  
    // Micro 1-element cache.
 diff --git a/third_party/blink/renderer/core/css/resolver/style_resolver_state.h b/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
-index b7e5d5738e..ae949338bb 100644
+index dabbc886ac..d45e10c161 100644
 --- a/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
 +++ b/third_party/blink/renderer/core/css/resolver/style_resolver_state.h
 @@ -87,7 +87,13 @@ class CORE_EXPORT StyleResolverState {
@@ -2131,7 +2109,7 @@ index b7e5d5738e..ae949338bb 100644
    }
    EInsideLink ElementLinkState() const {
      return element_context_.ElementLinkState();
-@@ -325,6 +331,7 @@ class CORE_EXPORT StyleResolverState {
+@@ -327,6 +333,7 @@ class CORE_EXPORT StyleResolverState {
    Element* ContainerUnitContext() const;
  
    ElementResolveContext element_context_;
@@ -2140,7 +2118,7 @@ index b7e5d5738e..ae949338bb 100644
    Document* document_;
  
 diff --git a/third_party/blink/renderer/core/css/rule_set.cc b/third_party/blink/renderer/core/css/rule_set.cc
-index e0b4a65b38..cf9c476004 100644
+index a7332764ac..a578fc8a14 100644
 --- a/third_party/blink/renderer/core/css/rule_set.cc
 +++ b/third_party/blink/renderer/core/css/rule_set.cc
 @@ -284,6 +284,8 @@ bool ShouldStopExtractingAtPseudoElement(
@@ -2153,7 +2131,7 @@ index e0b4a65b38..cf9c476004 100644
      case CSSSelector::kPseudoMarker:
      case CSSSelector::kPseudoColumn:
 diff --git a/third_party/blink/renderer/core/css/selector_checker.cc b/third_party/blink/renderer/core/css/selector_checker.cc
-index 1648caf5a8..4e3d4738fc 100644
+index b896e7ffc1..f97ef94e37 100644
 --- a/third_party/blink/renderer/core/css/selector_checker.cc
 +++ b/third_party/blink/renderer/core/css/selector_checker.cc
 @@ -729,6 +729,8 @@ SelectorChecker::FeaturelessMatch SelectorChecker::MatchShadowHost(
@@ -2174,7 +2152,7 @@ index 1648caf5a8..4e3d4738fc 100644
      case CSSSelector::kPseudoRoot:
      case CSSSelector::kPseudoLinkTo:
      case CSSSelector::kPseudoScrollbar:
-@@ -3358,6 +3362,21 @@ bool SelectorChecker::CheckPseudoElement(const SelectorCheckingContext& context,
+@@ -3360,6 +3364,21 @@ bool SelectorChecker::CheckPseudoElement(const SelectorCheckingContext& context,
  
    Element& element = GetCandidateElement(context, result);
  
@@ -2197,20 +2175,20 @@ index 1648caf5a8..4e3d4738fc 100644
      case CSSSelector::kPseudoCue: {
        SelectorCheckingContext sub_context(context);
 diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index 96ffb8b113..ba671d950c 100644
+index 06ebbb6cb1..cd849716f9 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
-@@ -5670,7 +5670,8 @@ void Element::RecalcStyle(const StyleRecalcChange change,
+@@ -5791,7 +5791,8 @@ void Element::RecalcStyle(const StyleRecalcChange change,
+   const bool has_pseudos = RareData() && RareData()->HasAnyPseudos();
    const bool need_to_check_pseudos =
        child_change.TraversePseudoElements(*this) &&
-       ((RareData() && RareData()->HasAnyPseudos()) ||
--       (GetComputedStyle() && GetComputedStyle()->HasAnyPseudoElementStyles()));
-+       (GetComputedStyle() && (GetComputedStyle()->HasAnyPseudoElementStyles() ||
-+                               GetComputedStyle()->IsFootnote())));
+-      (has_pseudos || (style && style->HasAnyPseudoElementStyles()));
++      (has_pseudos || (style && (style->HasAnyPseudoElementStyles() ||
++                                 style->IsFootnote())));
  
    if (child_change.TraversePseudoElements(*this)) {
-     // Backdrop handling depends on feature flags.
-@@ -5765,7 +5766,8 @@ void Element::RecalcStyle(const StyleRecalcChange change,
+     // The pseudo-elements below are generated based on conditions other than
+@@ -5909,7 +5910,8 @@ void Element::RecalcStyle(const StyleRecalcChange change,
        }
  
        if (RuntimeEnabledFeatures::HTMLInterestForInterestButtonPseudoEnabled(
@@ -2220,7 +2198,7 @@ index 96ffb8b113..ba671d950c 100644
          UpdatePseudoElement(kPseudoIdInterestButton, child_change,
                              child_recalc_context);
        }
-@@ -11941,6 +11943,7 @@ bool Element::CanGeneratePseudoElement(PseudoId pseudo_id) const {
+@@ -12123,6 +12125,7 @@ bool Element::CanGeneratePseudoElement(PseudoId pseudo_id) const {
      }
    }
    if (pseudo_id == kPseudoIdInterestButton &&
@@ -2229,7 +2207,7 @@ index 96ffb8b113..ba671d950c 100644
      return false;
    }
 diff --git a/third_party/blink/renderer/core/dom/interest_button_pseudo_element.cc b/third_party/blink/renderer/core/dom/interest_button_pseudo_element.cc
-index 13b2d255aa..802ee7233b 100644
+index e464a23278..87927f86bc 100644
 --- a/third_party/blink/renderer/core/dom/interest_button_pseudo_element.cc
 +++ b/third_party/blink/renderer/core/dom/interest_button_pseudo_element.cc
 @@ -26,8 +26,6 @@ InterestButtonPseudoElement::InterestButtonPseudoElement(
@@ -2242,10 +2220,10 @@ index 13b2d255aa..802ee7233b 100644
  
  void InterestButtonPseudoElement::HandleButtonActivation() {
 diff --git a/third_party/blink/renderer/core/dom/pseudo_element.cc b/third_party/blink/renderer/core/dom/pseudo_element.cc
-index d73ee4db6f..fcb811adf9 100644
+index ca1283673a..a0b565c661 100644
 --- a/third_party/blink/renderer/core/dom/pseudo_element.cc
 +++ b/third_party/blink/renderer/core/dom/pseudo_element.cc
-@@ -123,9 +123,9 @@ PseudoElement* PseudoElement::Create(Element* parent,
+@@ -124,9 +124,9 @@ PseudoElement* PseudoElement::Create(Element* parent,
    }
  
    if (pseudo_id == kPseudoIdInterestButton) {
@@ -2259,7 +2237,7 @@ index d73ee4db6f..fcb811adf9 100644
        // elements with the `interestfor` attribute.
        return nullptr;
 diff --git a/third_party/blink/renderer/core/frame/local_frame_view.cc b/third_party/blink/renderer/core/frame/local_frame_view.cc
-index 3acca6ccb1..8d529a6c62 100644
+index 9d6ef4ec64..d37eee6509 100644
 --- a/third_party/blink/renderer/core/frame/local_frame_view.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame_view.cc
 @@ -64,6 +64,8 @@
@@ -2279,7 +2257,7 @@ index 3acca6ccb1..8d529a6c62 100644
  #include "third_party/blink/renderer/core/layout/pagination_utils.h"
  #include "third_party/blink/renderer/core/layout/physical_box_fragment.h"
  #include "third_party/blink/renderer/core/layout/svg/layout_svg_root.h"
-@@ -3945,6 +3948,55 @@ void LocalFrameView::DisableAutoSizeMode() {
+@@ -3977,6 +3980,55 @@ void LocalFrameView::DisableAutoSizeMode() {
    auto_size_info_.Clear();
  }
  
@@ -2335,7 +2313,7 @@ index 3acca6ccb1..8d529a6c62 100644
  void LocalFrameView::ForceLayoutForPagination(float maximum_shrink_factor) {
    pagination_state_ = MakeGarbageCollected<PaginationState>();
  
-@@ -3966,6 +4018,7 @@ void LocalFrameView::ForceLayoutForPagination(float maximum_shrink_factor) {
+@@ -3998,6 +4050,7 @@ void LocalFrameView::ForceLayoutForPagination(float maximum_shrink_factor) {
    // block size. A zoom factor may have been set, and it shouldn't be applied
    // when printing, e.g. when resolving @page margins.
    document.UpdateStyleAndLayoutTree();
@@ -2343,7 +2321,7 @@ index 3acca6ccb1..8d529a6c62 100644
  
    // Set up the initial containing block size for pagination. This is defined as
    // the page area size of the *first* page. [1] The size of the first page may
-@@ -4016,6 +4069,25 @@ void LocalFrameView::ForceLayoutForPagination(float maximum_shrink_factor) {
+@@ -4048,6 +4101,25 @@ void LocalFrameView::ForceLayoutForPagination(float maximum_shrink_factor) {
      layout_view->SetInitialContainingBlockSizeForPrinting(new_size);
      LayoutForPrinting();
    }
@@ -2369,7 +2347,7 @@ index 3acca6ccb1..8d529a6c62 100644
    AdjustViewSize();
    UpdateStyleAndLayout();
  }
-@@ -4771,6 +4843,14 @@ void LocalFrameView::PrintPage(GraphicsContext& context,
+@@ -4803,6 +4875,14 @@ void LocalFrameView::PrintPage(GraphicsContext& context,
    DCHECK(GetFrame().GetDocument()->Printing());
    if (pagination_state_) {
      pagination_state_->SetCurrentPageIndex(page_index);
@@ -2623,10 +2601,10 @@ index 11cb2c560d..7e575792d7 100644
  
    void Trace(Visitor*) const;
 diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
-index 4ea4814e6e..f6ff343d91 100644
+index b2af4d836a..1b6be3c01f 100644
 --- a/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
 +++ b/third_party/blink/renderer/core/frame/web_local_frame_impl.cc
-@@ -303,6 +303,18 @@
+@@ -305,6 +305,18 @@
  #include "third_party/blink/renderer/core/page/autoscroll_controller.h"
  #endif  // BUILDFLAG(IS_IOS)
  
@@ -2645,7 +2623,7 @@ index 4ea4814e6e..f6ff343d91 100644
  namespace blink {
  
  namespace {
-@@ -493,12 +505,88 @@ class ChromePrintContext : public PrintContext {
+@@ -495,12 +507,88 @@ class ChromePrintContext : public PrintContext {
  
      auto property_tree_state =
          layout_view->FirstFragment().LocalBorderBoxProperties();
@@ -2734,7 +2712,7 @@ index 4ea4814e6e..f6ff343d91 100644
    void DispatchEventsForPrintingOnAllFrames() {
      HeapVector<Member<Document>> documents;
      for (Frame* current_frame = GetFrame(); current_frame;
-@@ -2061,6 +2149,84 @@ bool WebLocalFrameImpl::WillPrintSoon() {
+@@ -2120,6 +2208,84 @@ bool WebLocalFrameImpl::WillPrintSoon() {
    return GetFrame()->GetDocument()->WillPrintSoon();
  }
  
@@ -2819,7 +2797,7 @@ index 4ea4814e6e..f6ff343d91 100644
  uint32_t WebLocalFrameImpl::PrintBegin(const WebPrintParams& print_params,
                                         const WebNode& constrain_to_node) {
    WebPluginContainerImpl* plugin_container =
-@@ -2073,6 +2239,9 @@ uint32_t WebLocalFrameImpl::PrintBegin(const WebPrintParams& print_params,
+@@ -2132,6 +2298,9 @@ uint32_t WebLocalFrameImpl::PrintBegin(const WebPrintParams& print_params,
    }
  
    print_context_->BeginPrintMode(print_params);
@@ -2830,10 +2808,10 @@ index 4ea4814e6e..f6ff343d91 100644
    return print_context_->PageCount();
  }
 diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.h b/third_party/blink/renderer/core/frame/web_local_frame_impl.h
-index 3e37a1715a..cf1eb4161d 100644
+index 81887c2bff..110750b7b7 100644
 --- a/third_party/blink/renderer/core/frame/web_local_frame_impl.h
 +++ b/third_party/blink/renderer/core/frame/web_local_frame_impl.h
-@@ -649,6 +649,7 @@ class CORE_EXPORT WebLocalFrameImpl final
+@@ -692,6 +692,7 @@ class CORE_EXPORT WebLocalFrameImpl final
    ScrollableArea* LayoutViewport() const;
  
    // A helper for DispatchBeforePrintEvent() and DispatchAfterPrintEvent().
@@ -2842,10 +2820,10 @@ index 3e37a1715a..cf1eb4161d 100644
  
    WebPluginContainerImpl* GetPluginToPrintHelper(
 diff --git a/third_party/blink/renderer/core/layout/box_fragment_builder.cc b/third_party/blink/renderer/core/layout/box_fragment_builder.cc
-index a95baa659b..fedc1c6ff0 100644
+index 3114d17255..be144506c8 100644
 --- a/third_party/blink/renderer/core/layout/box_fragment_builder.cc
 +++ b/third_party/blink/renderer/core/layout/box_fragment_builder.cc
-@@ -585,10 +585,13 @@ void BoxFragmentBuilder::PropagateBreakInfo(
+@@ -582,10 +582,13 @@ void BoxFragmentBuilder::PropagateBreakInfo(
      LayoutUnit fragmentainer_overflow =
          fragment_block_end -
          FragmentainerSpaceLeft(*this, /*is_for_children=*/false);
@@ -2862,7 +2840,7 @@ index a95baa659b..fedc1c6ff0 100644
    }
  
 diff --git a/third_party/blink/renderer/core/layout/build.gni b/third_party/blink/renderer/core/layout/build.gni
-index 3eabfae2da..adc05afce0 100644
+index cbba9e989d..38025d6ffa 100644
 --- a/third_party/blink/renderer/core/layout/build.gni
 +++ b/third_party/blink/renderer/core/layout/build.gni
 @@ -526,6 +526,8 @@ blink_core_sources_layout = [
@@ -2942,18 +2920,18 @@ index e999893638..92b1e4ad0b 100644
    // converted to the destination writing mode, if necessary).
    void SetFragmentainerBlockSizeFromAvailableSize() {
 diff --git a/third_party/blink/renderer/core/layout/fragment_builder.cc b/third_party/blink/renderer/core/layout/fragment_builder.cc
-index 6e7a445311..a5084a9f6e 100644
+index 4b5df97ab9..763a41367f 100644
 --- a/third_party/blink/renderer/core/layout/fragment_builder.cc
 +++ b/third_party/blink/renderer/core/layout/fragment_builder.cc
-@@ -553,6 +553,7 @@ void FragmentBuilder::PropagateFromFragment(
+@@ -565,6 +565,7 @@ void FragmentBuilder::PropagateFromFragment(
  
-   PropagateStickyDescendants(child);
-   PropagateSnapAreas(child);
-+  PropagateFootnotes(child);
-   PropagateScrollInitialTarget(child);
-   PropagateNamedTriggers(child);
- 
-@@ -693,12 +694,47 @@ void FragmentBuilder::AddChildInternal(const PhysicalFragment* child,
+     PropagateStickyDescendants(child);
+     PropagateSnapAreas(child);
++    PropagateFootnotes(child);
+     PropagateScrollInitialTarget(child);
+     PropagateNamedTriggers(child);
+   }
+@@ -706,12 +707,47 @@ void FragmentBuilder::AddChildInternal(const PhysicalFragment* child,
    children_.push_back(LogicalFragmentLink(*child, child_offset));
  }
  
@@ -3114,7 +3092,7 @@ index 43e72d1104..b06d6b2f83 100644
    bool is_first_clone_;
  
 diff --git a/third_party/blink/renderer/core/layout/fragmentation_utils.cc b/third_party/blink/renderer/core/layout/fragmentation_utils.cc
-index bb7cc7f6e6..141dec4682 100644
+index 31915f84c3..e0f1312e2a 100644
 --- a/third_party/blink/renderer/core/layout/fragmentation_utils.cc
 +++ b/third_party/blink/renderer/core/layout/fragmentation_utils.cc
 @@ -5,6 +5,9 @@
@@ -3127,7 +3105,7 @@ index bb7cc7f6e6..141dec4682 100644
  #include "third_party/blink/renderer/core/core_export.h"
  #include "third_party/blink/renderer/core/dom/element.h"
  #include "third_party/blink/renderer/core/layout/block_break_token.h"
-@@ -241,6 +244,17 @@ AtomicString PageNameForChildFragment(const BoxFragmentBuilder& builder,
+@@ -250,6 +253,17 @@ AtomicString PageNameForChildFragment(const BoxFragmentBuilder& builder,
    return builder.GetConstraintSpace().PageName();
  }
  
@@ -3145,7 +3123,7 @@ index bb7cc7f6e6..141dec4682 100644
  bool ShouldAvoidBreakInside(const ConstraintSpace& space,
                              const LayoutResult& result) {
    const auto& fragment = result.GetPhysicalFragment();
-@@ -248,7 +262,8 @@ bool ShouldAvoidBreakInside(const ConstraintSpace& space,
+@@ -257,7 +271,8 @@ bool ShouldAvoidBreakInside(const ConstraintSpace& space,
      return true;
    }
    return fragment.IsBox() &&
@@ -3155,7 +3133,7 @@ index bb7cc7f6e6..141dec4682 100644
  }
  
  bool IsBreakableAtStartOfResumedContainer(
-@@ -358,7 +373,8 @@ BreakAppeal CalculateBreakAppealInside(
+@@ -367,7 +382,8 @@ BreakAppeal CalculateBreakAppealInside(
    // avoided), we'll at least break at the most appealing location inside.
    if (consider_break_inside_avoidance &&
        appeal > kBreakAppealViolatingBreakAvoid &&
@@ -3165,7 +3143,7 @@ index bb7cc7f6e6..141dec4682 100644
      appeal = kBreakAppealViolatingBreakAvoid;
    return appeal;
  }
-@@ -396,6 +412,7 @@ void SetupSpaceBuilderForFragmentation(const ConstraintSpace& parent_space,
+@@ -405,6 +421,7 @@ void SetupSpaceBuilderForFragmentation(const ConstraintSpace& parent_space,
  
    builder->SetFragmentainerBlockSize(fragmentainer_block_size);
    builder->SetFragmentainerOffset(fragmentainer_offset);
@@ -3173,7 +3151,7 @@ index bb7cc7f6e6..141dec4682 100644
    if (fragmentainer_offset <= LayoutUnit())
      builder->SetIsAtFragmentainerStart();
    builder->SetFragmentationType(parent_space.BlockFragmentationType());
-@@ -447,7 +464,9 @@ void SetupSpaceBuilderForFragmentation(
+@@ -456,7 +473,9 @@ void SetupSpaceBuilderForFragmentation(
        fragmentainer_block_offset, fragmentainer_block_size,
        parent_fragment_builder.RequiresContentBeforeBreaking(), builder);
    if (IsAvoidBreakValue(parent_fragment_builder.GetConstraintSpace(),
@@ -3184,7 +3162,7 @@ index bb7cc7f6e6..141dec4682 100644
      builder->SetIsInsideBreakAvoid(true);
    }
  }
-@@ -643,6 +662,12 @@ BreakStatus FinishFragmentation(BoxFragmentBuilder* builder) {
+@@ -652,6 +671,12 @@ BreakStatus FinishFragmentation(BoxFragmentBuilder* builder) {
      }
    }
  
@@ -3197,7 +3175,7 @@ index bb7cc7f6e6..141dec4682 100644
    if (space_left != kIndefiniteSize) {
      // If intrinsic block-size is larger than space left, it means that we have
      // some tall unbreakable child content (otherwise it would already have
-@@ -895,8 +920,14 @@ BreakStatus FinishFragmentationForFragmentainer(BoxFragmentBuilder* builder) {
+@@ -904,8 +929,14 @@ BreakStatus FinishFragmentationForFragmentainer(BoxFragmentBuilder* builder) {
      LayoutUnit block_size = space.FragmentainerBlockSize();
      LayoutUnit fragmentainer_capacity =
          FragmentainerCapacity(*builder, /*is_for_children=*/false);
@@ -3214,7 +3192,7 @@ index bb7cc7f6e6..141dec4682 100644
      builder->SetConsumedBlockSize(consumed_block_size);
  
      if (previous_break_token && previous_break_token->MonolithicOverflow()) {
-@@ -1248,6 +1279,10 @@ bool MovePastBreakpoint(const ConstraintSpace& space,
+@@ -1259,6 +1290,10 @@ bool MovePastBreakpoint(const ConstraintSpace& space,
    LayoutUnit block_size =
        BlockSizeForFragmentation(layout_result, space.GetWritingDirection());
    BreakAppeal appeal_inside = CalculateBreakAppealInside(space, layout_result);
@@ -3225,7 +3203,7 @@ index bb7cc7f6e6..141dec4682 100644
  
    // If breaking before is impossible, we have to move past.
    bool move_past = refuse_break_before;
-@@ -1453,7 +1488,8 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
+@@ -1464,7 +1499,8 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
      bool balance_columns,
      BreakAppeal min_break_appeal,
      LayoutUnit block_start_annotation_space,
@@ -3235,7 +3213,7 @@ index bb7cc7f6e6..141dec4682 100644
    ConstraintSpaceBuilder space_builder(
        parent_space, parent_space.GetWritingDirection(), /* is_new_fc */ true);
    space_builder.SetAvailableSize(fragmentainer_size);
-@@ -1462,6 +1498,7 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
+@@ -1473,6 +1509,7 @@ ConstraintSpace CreateConstraintSpaceForFragmentainer(
    space_builder.SetFragmentationType(fragmentation_type);
    space_builder.SetShouldPropagateChildBreakValues();
    space_builder.SetFragmentainerBlockSize(fragmentainer_size.block_size);
@@ -3258,7 +3236,7 @@ index 247d4e7dc0..d6e5ce5c8e 100644
  // Calculate the container builder and constraint space for a multicol.
  BoxFragmentBuilder CreateContainerBuilderForMulticol(
 diff --git a/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc b/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc
-index 9bdb69c928..bbe38874f1 100644
+index bed4dcfb6b..d1de38fe43 100644
 --- a/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/inline/inline_layout_algorithm.cc
 @@ -2,6 +2,8 @@
@@ -3289,10 +3267,10 @@ index 9bdb69c928..bbe38874f1 100644
    // of items, which are needed to compute inline static positions.
    const LayoutUnit line_offset_for_text_align = ApplyTextAlign(line_info);
 diff --git a/third_party/blink/renderer/core/layout/layout_box.cc b/third_party/blink/renderer/core/layout/layout_box.cc
-index 81f60a36e5..fdd9cc6644 100644
+index 5b551a133c..e38389e6eb 100644
 --- a/third_party/blink/renderer/core/layout/layout_box.cc
 +++ b/third_party/blink/renderer/core/layout/layout_box.cc
-@@ -3572,10 +3572,10 @@ bool LayoutBox::IsMonolithic() const {
+@@ -3546,10 +3546,10 @@ bool LayoutBox::IsMonolithic() const {
    // level. (Likely same for Table and Grid).
    if (IsInline() || IsSemiReplaced() || HasUnsplittableScrollingOverflow() ||
        IsOverscrollContainer() || (Parent() && IsWritingModeRoot()) ||
@@ -3308,10 +3286,10 @@ index 81f60a36e5..fdd9cc6644 100644
    }
  
 diff --git a/third_party/blink/renderer/core/layout/layout_text.cc b/third_party/blink/renderer/core/layout/layout_text.cc
-index f1b1bcebe7..3cc68201a4 100644
+index 64f4832117..9e5347e4c8 100644
 --- a/third_party/blink/renderer/core/layout/layout_text.cc
 +++ b/third_party/blink/renderer/core/layout/layout_text.cc
-@@ -420,6 +420,15 @@ String LayoutText::PlainText() const {
+@@ -425,6 +425,15 @@ String LayoutText::PlainText() const {
      return blink::PlainText(EphemeralRange::RangeOfContents(*GetNode()));
    }
  
@@ -3328,7 +3306,7 @@ index f1b1bcebe7..3cc68201a4 100644
    // generated text.
    StringBuilder plain_text_builder;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
-index dd1a28875d..5bb491863e 100644
+index af4165b7c2..0daaea6c7b 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.cc
 @@ -24,6 +24,7 @@
@@ -3346,8 +3324,8 @@ index dd1a28875d..5bb491863e 100644
 +#include "third_party/blink/renderer/core/frame/pagination_state.h"
  #include "third_party/blink/renderer/core/view_transition/view_transition_utils.h"
  #include "third_party/blink/renderer/platform/heap/collection_support/clear_collection_scope.h"
- #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
-@@ -678,6 +680,10 @@ LayoutResult::EStatus OutOfFlowLayoutPart::Run() {
+ #include "third_party/blink/renderer/platform/heap/collection_support/stable_sort.h"
+@@ -683,6 +685,10 @@ LayoutResult::EStatus OutOfFlowLayoutPart::Run() {
      return LayoutResult::kSuccess;
    }
  
@@ -3358,7 +3336,7 @@ index dd1a28875d..5bb491863e 100644
    if (!RuntimeEnabledFeatures::FragmentedOofInCbEnabled()) {
      if (container_builder_.IsPaginatedRoot()) {
        PropagateOOFsFromPageAreas();
-@@ -766,6 +772,278 @@ LayoutResult::EStatus OutOfFlowLayoutPart::Run() {
+@@ -771,6 +777,278 @@ LayoutResult::EStatus OutOfFlowLayoutPart::Run() {
    return LayoutResult::kSuccess;
  }
  
@@ -3637,7 +3615,7 @@ index dd1a28875d..5bb491863e 100644
  void OutOfFlowLayoutPart::PropagateOOFsFromPageAreas() {
    DCHECK(!RuntimeEnabledFeatures::FragmentedOofInCbEnabled());
    DCHECK(container_builder_.IsPaginatedRoot());
-@@ -1780,6 +2058,10 @@ void OutOfFlowLayoutPart::LayoutFragmentainerDescendants(
+@@ -1818,6 +2096,10 @@ void OutOfFlowLayoutPart::LayoutFragmentainerDescendants(
              node_info.default_writing_direction.GetWritingMode(),
              node_to_layout.offset_info.node_dimensions.size.block_size,
              node_info.containing_block.ClippedContainerBlockOffset(),
@@ -3648,7 +3626,7 @@ index dd1a28875d..5bb491863e 100644
              &start_index, &node_to_layout.offset_info.offset);
          if (start_index >= descendants_to_layout.size())
            descendants_to_layout.resize(start_index + 1);
-@@ -3046,6 +3328,16 @@ const LayoutResult* OutOfFlowLayoutPart::GenerateFragment(
+@@ -3086,6 +3368,16 @@ const LayoutResult* OutOfFlowLayoutPart::GenerateFragment(
            space.FragmentainerBlockSize(),
            node_info.requires_content_before_breaking, &builder);
  
@@ -3665,7 +3643,7 @@ index dd1a28875d..5bb491863e 100644
        // Out-of-flow positioned elements whose containing block is inside
        // clipped overflow shouldn't generate any additional fragmentainers. Just
        // place everything in the last fragmentainer. This is similar to what
-@@ -3356,7 +3648,17 @@ ConstraintSpace OutOfFlowLayoutPart::GetFragmentainerConstraintSpace(
+@@ -3401,7 +3693,17 @@ ConstraintSpace OutOfFlowLayoutPart::GetFragmentainerConstraintSpace(
    return CreateConstraintSpaceForFragmentainer(
        GetConstraintSpace(), GetFragmentainerType(), fragmentainer_size,
        percentage_resolution_size, /* balance_columns */ false, min_break_appeal,
@@ -3684,7 +3662,7 @@ index dd1a28875d..5bb491863e 100644
  }
  
  // Compute in which fragmentainer the OOF element will start its layout and
-@@ -3365,6 +3667,7 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
+@@ -3410,6 +3712,7 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
      WritingMode default_writing_mode,
      LayoutUnit block_estimate,
      std::optional<LayoutUnit> clipped_container_block_offset,
@@ -3692,7 +3670,7 @@ index dd1a28875d..5bb491863e 100644
      wtf_size_t* start_index,
      LogicalOffset* offset) const {
    DCHECK(!RuntimeEnabledFeatures::FragmentedOofInCbEnabled());
-@@ -3412,6 +3715,17 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
+@@ -3457,6 +3760,17 @@ void OutOfFlowLayoutPart::ComputeStartFragmentIndexAndRelativeOffset(
        if (target_block_offset < current_max_block_size ||
            (target_block_offset == current_max_block_size &&
             block_estimate == 0)) {
@@ -3711,7 +3689,7 @@ index dd1a28875d..5bb491863e 100644
          offset->block_offset -= used_block_size;
          return;
 diff --git a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
-index 6ad3a654b9..0afde2a22f 100644
+index bdeacf3f88..449d58c8ff 100644
 --- a/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
 +++ b/third_party/blink/renderer/core/layout/out_of_flow_layout_part.h
 @@ -57,7 +57,9 @@ class CORE_EXPORT OutOfFlowLayoutPart {
@@ -3735,7 +3713,7 @@ index 6ad3a654b9..0afde2a22f 100644
    struct ColumnBalancingInfo {
      DISALLOW_NEW();
  
-@@ -451,10 +456,13 @@ class CORE_EXPORT OutOfFlowLayoutPart {
+@@ -453,10 +458,13 @@ class CORE_EXPORT OutOfFlowLayoutPart {
                               SimplifiedOofLayoutAlgorithm* algorithm,
                               HeapVector<NodeToLayout>* fragmented_descendants);
    ConstraintSpace GetFragmentainerConstraintSpace(wtf_size_t index);
@@ -3750,7 +3728,7 @@ index 6ad3a654b9..0afde2a22f 100644
        LogicalOffset* offset) const;
  
 diff --git a/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc b/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
-index 90117d6433..2131ee4199 100644
+index 90d1b76f98..99abc811cc 100644
 --- a/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc
 @@ -101,6 +101,10 @@ ConstraintSpace PageBorderBoxLayoutAlgorithm::CreateConstraintSpaceForPageArea()
@@ -3778,7 +3756,7 @@ index 0adc4e7147..ba17d37959 100644
  
  // Algorithm that generates a fragment for the border box of a page. Creates a
 diff --git a/third_party/blink/renderer/core/layout/page_container_layout_algorithm.cc b/third_party/blink/renderer/core/layout/page_container_layout_algorithm.cc
-index d67c71ae18..3454bd27bb 100644
+index cbacb14cca..237fdfac83 100644
 --- a/third_party/blink/renderer/core/layout/page_container_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/page_container_layout_algorithm.cc
 @@ -4,6 +4,7 @@
@@ -4137,7 +4115,7 @@ index d67c71ae18..3454bd27bb 100644
          page_border_box_fragment.OwnerLayoutBox()->GetLayoutResult(0);
 +    page_area_ = &GetPageArea(page_border_box_fragment);
      container_builder_.AddResult(*existing_border_box_result, target_offset,
-                                  /*margins=*/std::nullopt);
+                                  /*margins=*/BoxStrut());
      return;
 @@ -306,6 +611,8 @@ void PageContainerLayoutAlgorithm::LayoutPageBorderBox(
    // work to invoke on our own:
@@ -4146,7 +4124,7 @@ index d67c71ae18..3454bd27bb 100644
 +  page_area_ =
 +      &GetPageArea(To<PhysicalBoxFragment>(result->GetPhysicalFragment()));
    container_builder_.AddResult(*result, target_offset,
-                                /*margins=*/std::nullopt);
+                                /*margins=*/BoxStrut());
  
 @@ -313,12 +620,8 @@ void PageContainerLayoutAlgorithm::LayoutPageBorderBox(
  }
@@ -4218,7 +4196,7 @@ index d67c71ae18..3454bd27bb 100644
 @@ -416,6 +723,8 @@ void PageContainerLayoutAlgorithm::LayoutCornerMarginNode(
        physical_margins.ConvertToLogical(Style().GetWritingDirection());
    LogicalOffset offset = logical_rect.offset + logical_margins.StartOffset();
-   container_builder_.AddResult(*result, offset);
+   container_builder_.AddResult(*result, offset, /*margins=*/BoxStrut());
 +  PlaceRunningElements(corner_node, box_fragment,
 +                       converter.ToPhysical(offset, box_fragment.Size()));
  }
@@ -4655,7 +4633,7 @@ index d67c71ae18..3454bd27bb 100644
 @@ -853,6 +1475,7 @@ void PageContainerLayoutAlgorithm::LayoutEdgeMarginNode(
    LogicalOffset logical_offset =
        converter.ToLogical(offset, box_fragment.Size());
-   container_builder_.AddResult(*result, logical_offset);
+   container_builder_.AddResult(*result, logical_offset, /*margins=*/BoxStrut());
 +  PlaceRunningElements(child, box_fragment, offset);
  }
  
@@ -4745,7 +4723,7 @@ index 9c560e8fbf..a61229c0d2 100644
    bool needs_total_page_count_ = false;
 diff --git a/third_party/blink/renderer/core/layout/page_references.cc b/third_party/blink/renderer/core/layout/page_references.cc
 new file mode 100644
-index 0000000000..92e7ac802c
+index 0000000000..8212c3a417
 --- /dev/null
 +++ b/third_party/blink/renderer/core/layout/page_references.cc
 @@ -0,0 +1,707 @@
@@ -5537,7 +5515,7 @@ index 0000000000..9bf585f7f4
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_LAYOUT_PAGE_REFERENCES_H_
 diff --git a/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc b/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
-index 611884e1ef..03d3370e83 100644
+index 57bf87c502..a0965f3089 100644
 --- a/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/paginated_root_layout_algorithm.cc
 @@ -4,6 +4,8 @@
@@ -6139,10 +6117,10 @@ index b1e3a4425d..d9d9eb1fff 100644
  // size is the desired page box size (from print parameters and @page
  // properties). The output size will be the same if not fitting to paper. If
 diff --git a/third_party/blink/renderer/core/layout/physical_fragment.cc b/third_party/blink/renderer/core/layout/physical_fragment.cc
-index 2e8daa2785..31ccbe5470 100644
+index a94a078c3f..f605e8798d 100644
 --- a/third_party/blink/renderer/core/layout/physical_fragment.cc
 +++ b/third_party/blink/renderer/core/layout/physical_fragment.cc
-@@ -353,12 +353,13 @@ PhysicalFragment::PhysicalFragment(FragmentBuilder* builder,
+@@ -354,12 +354,13 @@ PhysicalFragment::PhysicalFragment(FragmentBuilder* builder,
            builder->HasOutOfFlowInFragmentainerSubtree()),
        propagated_data_((builder->sticky_descendants_ || builder->snap_areas_ ||
                          builder->scroll_start_target_ ||
@@ -6158,7 +6136,7 @@ index 2e8daa2785..31ccbe5470 100644
                             : nullptr),
        break_token_(std::move(builder->break_token_)),
        oof_data_(builder->oof_positioned_descendants_.empty() &&
-@@ -797,6 +798,7 @@ void PhysicalFragment::PropagatedData::Trace(Visitor* visitor) const {
+@@ -798,6 +799,7 @@ void PhysicalFragment::PropagatedData::Trace(Visitor* visitor) const {
    visitor->Trace(snap_areas);
    visitor->Trace(scroll_initial_target);
    visitor->Trace(named_triggers);
@@ -6207,7 +6185,7 @@ index 247cfe70a8..bbbbef762c 100644
      return std::ranges::any_of(SnapAreas(), &SnapArea::IsPending);
    }
 diff --git a/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc b/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
-index 125779a6cd..04366cd2f5 100644
+index c9ee7fd74a..792283fb09 100644
 --- a/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/simplified_oof_layout_algorithm.cc
 @@ -9,6 +9,11 @@
@@ -6248,7 +6226,7 @@ index 125779a6cd..04366cd2f5 100644
    return container_builder_.ToBoxFragment();
  }
 diff --git a/third_party/blink/renderer/core/layout/table/table_layout_algorithm.cc b/third_party/blink/renderer/core/layout/table/table_layout_algorithm.cc
-index 17577c6091..915215d3a4 100644
+index 6235c18670..6e3ab69198 100644
 --- a/third_party/blink/renderer/core/layout/table/table_layout_algorithm.cc
 +++ b/third_party/blink/renderer/core/layout/table/table_layout_algorithm.cc
 @@ -1198,6 +1198,8 @@ const LayoutResult* TableLayoutAlgorithm::GenerateFragment(
@@ -6260,9 +6238,9 @@ index 17577c6091..915215d3a4 100644
    TableChildIterator child_iterator(grouped_children, GetBreakToken());
    // Generate section fragments; and also caption fragments, if we need to
    // regenerate them (block fragmentation).
-@@ -1409,6 +1411,18 @@ const LayoutResult* TableLayoutAlgorithm::GenerateFragment(
+@@ -1407,6 +1409,18 @@ const LayoutResult* TableLayoutAlgorithm::GenerateFragment(
        LayoutUnit fragmentainer_block_offset =
-           FragmentainerOffsetForChildren() + child_block_start_margin +
+           FragmentainerOffsetForChildren() + child_margins.block_start +
            child_block_offset - repeated_header_block_size;
 +      // A caption stays with the table. If the table is at the start of a page
 +      // already, and the section after the caption should not break, moving
@@ -6279,7 +6257,7 @@ index 17577c6091..915215d3a4 100644
        BreakStatus break_status = BreakBeforeChildIfNeeded(
            child, *child_result, fragmentainer_block_offset,
            has_container_separation);
-@@ -1421,6 +1435,11 @@ const LayoutResult* TableLayoutAlgorithm::GenerateFragment(
+@@ -1419,6 +1433,11 @@ const LayoutResult* TableLayoutAlgorithm::GenerateFragment(
        }
        DCHECK_EQ(break_status, BreakStatus::kContinue);
      }
@@ -6344,10 +6322,10 @@ index e6da8dfa8b..62f31694ad 100644
  
    // When painting table cells or the view, the positioning area
 diff --git a/third_party/blink/renderer/core/paint/box_fragment_painter.cc b/third_party/blink/renderer/core/paint/box_fragment_painter.cc
-index b03abaf104..e4c5bf2b70 100644
+index 8e50774c24..a24788a25a 100644
 --- a/third_party/blink/renderer/core/paint/box_fragment_painter.cc
 +++ b/third_party/blink/renderer/core/paint/box_fragment_painter.cc
-@@ -85,6 +85,8 @@
+@@ -89,6 +89,8 @@
  #include "third_party/skia/include/utils/SkParsePath.h"
  #include "ui/gfx/geometry/size_conversions.h"
  
@@ -6356,7 +6334,7 @@ index b03abaf104..e4c5bf2b70 100644
  namespace blink {
  
  namespace {
-@@ -1309,7 +1311,29 @@ void BoxFragmentPainter::PaintCurrentPageContainer(
+@@ -1331,7 +1333,29 @@ void BoxFragmentPainter::PaintCurrentPageContainer(
    for (wtf_size_t index : indices) {
      const PhysicalFragmentLink& child = children[index];
      const auto& child_fragment = To<PhysicalBoxFragment>(*child);
@@ -6386,7 +6364,7 @@ index b03abaf104..e4c5bf2b70 100644
      BoxFragmentPainter(child_fragment).Paint(paint_info_for_descendants);
    }
  }
-@@ -1375,6 +1399,24 @@ void BoxFragmentPainter::PaintBlockChild(
+@@ -1397,6 +1421,24 @@ void BoxFragmentPainter::PaintBlockChild(
        // scope here.
        unsigned identifier = FragmentainerUniqueIdentifier(box_child_fragment);
        ScopedDisplayItemFragment scope(paint_info.context, identifier);
@@ -6411,7 +6389,7 @@ index b03abaf104..e4c5bf2b70 100644
        BoxFragmentPainter(box_child_fragment)
            .PaintObject(paint_info, child_offset);
        return;
-@@ -1548,6 +1590,28 @@ void BoxFragmentPainter::PaintBoxDecorationBackground(
+@@ -1570,6 +1612,28 @@ void BoxFragmentPainter::PaintBoxDecorationBackground(
      // The root background has a designated painter. For regular layout, this is
      // the LayoutView. For paginated layout, it's the background of the page box
      // that covers the entire area of a given page.
@@ -6440,13 +6418,13 @@ index b03abaf104..e4c5bf2b70 100644
      ViewPainter(box_fragment_).PaintBoxDecorationBackground(paint_info);
      return;
    }
-@@ -1961,6 +2025,12 @@ void BoxFragmentPainter::PaintBackground(
+@@ -1983,6 +2047,12 @@ void BoxFragmentPainter::PaintBackground(
      style_to_use = &document.GetLayoutView()->Style();
      background_color_to_use =
          style_to_use->VisitedDependentColor(GetCSSPropertyBackgroundColor());
 +    if (!box_fragment_.Style().HasBackground() &&
 +        root->GetLayoutObject()->Style().HasBackground() &&
-+        !background_color_to_use.IsOpaque()) {
++        !background_color_to_use.value.IsOpaque()) {
 +      // Already painted, with the page margins.
 +      background_color_to_use = Color::kTransparent;
 +    }
@@ -6470,7 +6448,7 @@ index 4f37a26f56..ecf2ab5646 100644
      return true;
  
 diff --git a/third_party/blink/renderer/core/paint/paint_layer_painter.cc b/third_party/blink/renderer/core/paint/paint_layer_painter.cc
-index 70e69dc74b..8b1356c5a9 100644
+index c40fcf4b94..efd5f224f0 100644
 --- a/third_party/blink/renderer/core/paint/paint_layer_painter.cc
 +++ b/third_party/blink/renderer/core/paint/paint_layer_painter.cc
 @@ -17,6 +17,8 @@
@@ -6482,7 +6460,7 @@ index 70e69dc74b..8b1356c5a9 100644
  #include "third_party/blink/renderer/core/paint/box_fragment_painter.h"
  #include "third_party/blink/renderer/core/paint/clip_path_clipper.h"
  #include "third_party/blink/renderer/core/paint/embedded_content_painter.h"
-@@ -772,6 +774,46 @@ void PaintLayerPainter::PaintFragmentWithPhase(
+@@ -789,6 +791,46 @@ void PaintLayerPainter::PaintFragmentWithPhase(
    }
  }
  
@@ -6529,7 +6507,7 @@ index 70e69dc74b..8b1356c5a9 100644
  void PaintLayerPainter::PaintWithPhase(PaintPhase phase,
                                         GraphicsContext& context,
                                         PaintFlags paint_flags) {
-@@ -795,6 +837,11 @@ void PaintLayerPainter::PaintWithPhase(PaintPhase phase,
+@@ -812,6 +854,11 @@ void PaintLayerPainter::PaintWithPhase(PaintPhase phase,
        DCHECK(physical_fragment);
      }
  
@@ -6542,10 +6520,10 @@ index 70e69dc74b..8b1356c5a9 100644
      if (fragment_idx)
        scoped_display_item_fragment.emplace(context, fragment_idx);
 diff --git a/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc b/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
-index 2207720ff2..9982ebef3a 100644
+index b71958378e..c25fbb9b0d 100644
 --- a/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
 +++ b/third_party/blink/renderer/core/paint/pre_paint_tree_walk.cc
-@@ -1057,6 +1057,22 @@ void PrePaintTreeWalk::WalkPageContainer(
+@@ -1072,6 +1072,22 @@ void PrePaintTreeWalk::WalkPageContainer(
        continue;
      }
  
@@ -6568,7 +6546,7 @@ index 2207720ff2..9982ebef3a 100644
      DCHECK_EQ(grandchild->GetBoxType(), PhysicalFragment::kPageBorderBox);
  
      // This is a page border box, which contains the page contents area fragment
-@@ -1154,6 +1170,19 @@ void PrePaintTreeWalk::WalkFragmentainer(
+@@ -1169,6 +1185,19 @@ void PrePaintTreeWalk::WalkFragmentainer(
  
    WalkChildren(parent_object, &fragmentainer, fragmentainer_context);
  
@@ -6603,10 +6581,10 @@ index eb3a5dc033..5716d82514 100644
    }
  
 diff --git a/third_party/blink/renderer/core/style/computed_style.h b/third_party/blink/renderer/core/style/computed_style.h
-index e497a938e0..9238ed011b 100644
+index 1d0bb0e594..6cf23d712a 100644
 --- a/third_party/blink/renderer/core/style/computed_style.h
 +++ b/third_party/blink/renderer/core/style/computed_style.h
-@@ -1483,7 +1483,10 @@ class ComputedStyle final : public ComputedStyleBase {
+@@ -1504,7 +1504,10 @@ class ComputedStyle final : public ComputedStyleBase {
    bool CanRenderBorderImage() const;
  
    // Float utility functions.
@@ -6618,7 +6596,7 @@ index e497a938e0..9238ed011b 100644
  
    EFloat Floating(const ComputedStyle& cb_style) const {
      return Floating(cb_style.Direction());
-@@ -2551,7 +2554,9 @@ class ComputedStyle final : public ComputedStyleBase {
+@@ -2575,7 +2578,9 @@ class ComputedStyle final : public ComputedStyleBase {
          pseudo == kPseudoIdScrollButtonBlockEnd) {
        return HasPseudoElementStyle(kPseudoIdScrollButton);
      }
@@ -6629,7 +6607,7 @@ index e497a938e0..9238ed011b 100644
        return false;
      }
      if (Display() != EDisplay::kContents) {
-@@ -3319,7 +3324,10 @@ class ComputedStyleBuilder final : public ComputedStyleBuilderBase {
+@@ -3335,7 +3340,10 @@ class ComputedStyleBuilder final : public ComputedStyleBuilderBase {
    }
  
    // float
@@ -6642,7 +6620,7 @@ index e497a938e0..9238ed011b 100644
    // font
    void SetFontDescription(const FontDescription& v) {
 diff --git a/third_party/blink/renderer/core/style/computed_style_extra_fields.json5 b/third_party/blink/renderer/core/style/computed_style_extra_fields.json5
-index 866031440e..f9e84845f9 100644
+index 4284ac154a..c4c32940eb 100644
 --- a/third_party/blink/renderer/core/style/computed_style_extra_fields.json5
 +++ b/third_party/blink/renderer/core/style/computed_style_extra_fields.json5
 @@ -66,6 +66,16 @@
@@ -6662,7 +6640,7 @@ index 866031440e..f9e84845f9 100644
      {
        name: "DisplayLayoutCustomParentName",
        field_template: "external",
-@@ -694,6 +704,30 @@
+@@ -714,6 +724,30 @@
        default_value: "gfx::Size()",
        include_paths: ["ui/gfx/geometry/size.h"],
      },
@@ -6817,10 +6795,10 @@ index 420d454d6b..5383cb3243 100644
   public:
    explicit AltTextContentData(const String& text) : text_(text) {}
 diff --git a/third_party/blink/renderer/modules/accessibility/ax_node_object.cc b/third_party/blink/renderer/modules/accessibility/ax_node_object.cc
-index 401bc33ef7..382a3a685a 100644
+index 2ba06dc399..988198b7ed 100644
 --- a/third_party/blink/renderer/modules/accessibility/ax_node_object.cc
 +++ b/third_party/blink/renderer/modules/accessibility/ax_node_object.cc
-@@ -983,6 +983,12 @@ AXObjectInclusion AXNodeObject::ShouldIncludeBasedOnSemantics(
+@@ -985,6 +985,12 @@ AXObjectInclusion AXNodeObject::ShouldIncludeBasedOnSemantics(
      return kDefaultBehavior;
    }
  
@@ -6834,18 +6812,18 @@ index 401bc33ef7..382a3a685a 100644
      if (ignored_reasons) {
        ignored_reasons->push_back(IgnoredReason(kAXUninteresting));
 diff --git a/third_party/blink/renderer/modules/accessibility/ax_object.cc b/third_party/blink/renderer/modules/accessibility/ax_object.cc
-index 94e79972ba..3574e537b0 100644
+index 700b95ece2..68b05e2567 100644
 --- a/third_party/blink/renderer/modules/accessibility/ax_object.cc
 +++ b/third_party/blink/renderer/modules/accessibility/ax_object.cc
-@@ -32,6 +32,7 @@
- 
+@@ -33,6 +33,7 @@
  #include <ostream>
+ #include <ranges>
  
 +#include "base/strings/string_number_conversions.h"
  #include "base/auto_reset.h"
  #include "base/containers/span.h"
  #include "base/containers/to_vector.h"
-@@ -117,6 +118,7 @@
+@@ -121,6 +122,7 @@
  #include "third_party/blink/renderer/core/layout/layout_box_model_object.h"
  #include "third_party/blink/renderer/core/layout/layout_embedded_content.h"
  #include "third_party/blink/renderer/core/layout/layout_image.h"
@@ -6853,7 +6831,7 @@ index 94e79972ba..3574e537b0 100644
  #include "third_party/blink/renderer/core/layout/layout_view.h"
  #include "third_party/blink/renderer/core/mathml_names.h"
  #include "third_party/blink/renderer/core/overscroll/overscroll_area_tracker.h"
-@@ -1315,6 +1317,18 @@ void AXObject::Serialize(ui::AXNodeData* node_data,
+@@ -1375,6 +1377,18 @@ void AXObject::Serialize(ui::AXNodeData* node_data,
      }
    }
  
