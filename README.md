@@ -198,7 +198,8 @@ docker run --rm --network none -v WORK:/work -v $PWD:/zchromium zchromium-build 
 enough to work on the patches, and it fits in 8 GB.
 
 **To publish a build:** raise the number of `release` in `download.go`, run the workflow *release* with that tag, then put
-the SHA-256 that it reports in `download.go`. Do not change `.github/workflows`
+the SHA-256 that it reports in `download.go`. With the number of an earlier run,
+it publishes what that run built and does not build again. Do not change `.github/workflows`
 on `main` while it runs: GitHub can then refuse to publish.
 
 ## Tests
@@ -214,6 +215,20 @@ paged.js and with zchromium.
 
 `tests/footnotes/gen.py DIR` writes HTML files; print each to a PDF of the same name in `DIR`, then
 `tests/footnotes/check.py DIR` reports notes on the wrong page, lost text and lines printed twice.
+
+## Security updates
+
+Chromium gets security fixes nearly every week, and an old browser is a risk for whoever prints pages of others. So:
+
+1. The workflow [*update*](.github/workflows/update.yml) looks every day for a new stable Chromium. It moves the patches to it, opens a pull
+   request, and starts a build with the tests. When a patch does not fit, it opens an issue with the names of the files.
+2. When the build is green, a person runs *release* with the new tag and the number of that build, puts the SHA-256 in
+   `download.go`, merges, and tags a new version of the Go package.
+
+A program gets the new browser when it takes the new version of the Go package: `go get -u github.com/zipreport/zchromium`.
+
+`scripts/update.sh VERSION` does the first step by hand, without a checkout of Chromium. GitHub stops the daily look after 60 days
+without a change in the repository, and says so by mail.
 
 ## Licence
 
